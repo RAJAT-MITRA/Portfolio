@@ -10,18 +10,49 @@ import IntroSequence from './components/IntroSequence';
 import Hero from './components/Hero';
 import TelemetryMarquee from './components/TelemetryMarquee';
 import Projects from './components/Projects';
+import PictureDeck from './components/PictureDeck';
 import SkillsMatrix from './components/SkillsMatrix';
 import Timeline from './components/Timeline';
 import Contact from './components/Contact';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const readInitialTheme = () => {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    return localStorage.getItem('rm-theme') === 'light' ? 'light' : 'dark';
+  } catch {
+    return 'dark';
+  }
+};
+
 function App() {
   const lenisRef = useRef(null);
   const navWrapRef = useRef(null);
   const [bootPhase, setBootPhase] = useState('loading'); // 'loading' -> 'flicker' -> 'ready'
+  const [theme, setTheme] = useState(readInitialTheme);
   const bootPhaseRef = useRef('loading');
   const modalOpenRef = useRef(false);
+
+  // Sync theme attribute/class on <html> and persist choice
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', theme === 'dark');
+    root.setAttribute('data-theme', theme);
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#05060A' : '#F8FAFC');
+    }
+    try {
+      localStorage.setItem('rm-theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,7 +68,6 @@ function App() {
     lenisRef.current = lenis;
     lenis.on('scroll', ScrollTrigger.update);
 
-    // Keep Lenis paused strictly while initial TerminalPreloader owns the viewport
     lenis.stop();
     document.body.style.overflow = 'hidden';
 
@@ -73,9 +103,13 @@ function App() {
     setBootPhase('ready');
     if (!modalOpenRef.current) {
       document.body.style.overflow = '';
+      lenisRef.current?.resize();
       lenisRef.current?.start();
     }
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    requestAnimationFrame(() => {
+      lenisRef.current?.resize();
+      ScrollTrigger.refresh(true);
+    });
   }, []);
 
   const handleSkipToMain = useCallback((scrollPos) => {
@@ -113,7 +147,7 @@ function App() {
   }, []);
 
   return (
-    <div className="relative min-h-svh w-full overflow-x-clip bg-[#05060A] text-[#F8FAFC]">
+    <div className="relative min-h-svh w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)] transition-colors duration-300">
       {bootPhase !== 'ready' && (
         <TerminalPreloader
           onRevealStart={handleBootRevealStart}
@@ -124,9 +158,12 @@ function App() {
       <CustomCursor />
       <CircuitBackground />
 
-      {/* Navbar wrapper fades in smoothly as IntroSequence transitions into Hero */}
       <div ref={navWrapRef} className="relative z-50">
-        <Navbar onNavigate={handleNavigate} />
+        <Navbar
+          onNavigate={handleNavigate}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+        />
       </div>
 
       <main className="relative z-10">
@@ -144,7 +181,9 @@ function App() {
         <SkillsMatrix />
         <CircuitDivider index="03" label="CHRONOLOGY_BUS // MILESTONES" flip />
         <Timeline />
-        <CircuitDivider index="04" label="UPLINK_BUS // CONTACT" />
+        <CircuitDivider index="04" label="FIELD_BUS // ARCHIVE_DECK" />
+        <PictureDeck />
+        <CircuitDivider index="05" label="UPLINK_BUS // CONTACT" flip />
       </main>
 
       <Contact onScrollTop={() => handleNavigate('#top')} />

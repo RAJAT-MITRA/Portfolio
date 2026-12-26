@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-obsidian: #05060a;
   --color-carbon: #0c101a;
@@ -14,25 +16,103 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
+/* Light Theme (crisp off-white/slate canvas + deep cobalt accents) */
+:root {
+  --bg: #f8fafc;
+  --bg-soft: #eef2f7;
+  --surface: #ffffff;
+  --surface-elevated: #f1f5f9;
+  --surface-glass: rgba(255, 255, 255, 0.9);
+  --nav-glass: rgba(248, 250, 252, 0.88);
+  --border-pcb: rgba(0, 71, 171, 0.16);
+  --border-pcb-soft: rgba(0, 71, 171, 0.11);
+  --border-pcb-strong: rgba(0, 71, 171, 0.48);
+  --accent: #0047ab;
+  --accent-electric: #1e6bff;
+  --accent-bright: #0047ab;
+  --accent-chip: #1e6bff;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --grid-line: rgba(0, 71, 171, 0.065);
+  --via-dot: rgba(0, 71, 171, 0.18);
+  --trace-base: rgba(0, 71, 171, 0.18);
+  --trace-sub: rgba(30, 107, 255, 0.12);
+  --vignette-edge: rgba(226, 232, 240, 0.82);
+  --portrait-aura: radial-gradient(circle, rgba(30, 107, 255, 0.24) 0%, rgba(0, 71, 171, 0.12) 42%, transparent 76%);
+  --portrait-filter: contrast(1.04) brightness(1.01) saturate(0.98) drop-shadow(0 12px 32px rgba(0, 71, 171, 0.22));
+  --sig-backing: radial-gradient(ellipse at center, rgba(248, 250, 252, 0.88) 0%, rgba(248, 250, 252, 0.5) 54%, transparent 78%);
+  --sig-core-start: #0f172a;
+  --sig-core-mid: #0047ab;
+  --sig-core-end: #0f172a;
+  --sig-glow-opacity: 0.48;
+  --card-shadow-hover: 0 18px 46px -20px rgba(0, 71, 171, 0.28);
+  --modal-backdrop: rgba(15, 23, 42, 0.56);
+  --viewport-bg: #070a12;
+  --marquee-bg: rgba(241, 245, 249, 0.9);
+  --stage-bg: rgba(255, 255, 255, 0.82);
+  --scroll-track: #e2e8f0;
+  color-scheme: light;
+}
+
+/* Dark Theme (Default — Matte Obsidian #05060A & Electric Cobalt #1E6BFF) */
+.dark {
+  --bg: #05060a;
+  --bg-soft: #080b13;
+  --surface: #0c101a;
+  --surface-elevated: #111726;
+  --surface-glass: rgba(12, 16, 26, 0.92);
+  --nav-glass: rgba(5, 6, 10, 0.84);
+  --border-pcb: rgba(30, 107, 255, 0.2);
+  --border-pcb-soft: rgba(30, 107, 255, 0.14);
+  --border-pcb-strong: rgba(56, 189, 248, 0.58);
+  --accent: #1e6bff;
+  --accent-electric: #1e6bff;
+  --accent-bright: #38bdf8;
+  --accent-chip: #38bdf8;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --grid-line: rgba(30, 107, 255, 0.055);
+  --via-dot: rgba(56, 189, 248, 0.16);
+  --trace-base: rgba(30, 107, 255, 0.22);
+  --trace-sub: rgba(30, 107, 255, 0.13);
+  --vignette-edge: rgba(5, 6, 10, 0.86);
+  --portrait-aura: radial-gradient(circle, rgba(30, 107, 255, 0.5) 0%, rgba(0, 71, 171, 0.3) 40%, rgba(56, 189, 248, 0.1) 60%, transparent 78%);
+  --portrait-filter: contrast(1.06) brightness(0.94) saturate(0.95) drop-shadow(0 0 34px rgba(30, 107, 255, 0.42)) drop-shadow(0 -6px 22px rgba(56, 189, 248, 0.22));
+  --sig-backing: radial-gradient(ellipse at center, rgba(5, 6, 10, 0.76) 0%, rgba(0, 71, 171, 0.18) 54%, transparent 78%);
+  --sig-core-start: #f8fafc;
+  --sig-core-mid: #e0f2fe;
+  --sig-core-end: #f8fafc;
+  --sig-glow-opacity: 0.92;
+  --card-shadow-hover: 0 16px 48px -18px rgba(30, 107, 255, 0.42);
+  --modal-backdrop: rgba(5, 6, 10, 0.88);
+  --viewport-bg: #070a12;
+  --marquee-bg: rgba(8, 11, 19, 0.86);
+  --stage-bg: rgba(8, 11, 19, 0.72);
+  --scroll-track: #05060a;
+  color-scheme: dark;
+}
+
 @layer base {
   html {
-    background-color: #05060a;
-    color: #f8fafc;
+    background-color: var(--bg);
+    color: var(--text);
     font-family: var(--font-sans);
     scroll-behavior: auto;
     overflow-x: clip;
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   body {
-    background-color: #05060a;
-    color: #f8fafc;
+    background-color: var(--bg);
+    color: var(--text);
     overflow-x: clip;
     min-height: 100svh;
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
 
   ::selection {
-    background-color: rgba(30, 107, 255, 0.35);
-    color: #f8fafc;
+    background-color: rgba(30, 107, 255, 0.3);
+    color: var(--text);
   }
 }
 
@@ -49,44 +129,37 @@
 /* Subtle architectural PCB dot & grid textures */
 .pcb-micro-grid {
   background-image:
-    linear-gradient(to right, rgba(30, 107, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 107, 255, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
 .pcb-via-dots {
-  background-image: radial-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px);
+  background-image: radial-gradient(var(--via-dot) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
-/* Hairline border tokens */
+/* Hairline border surface tokens (theme-aware) */
 .pcb-surface {
-  background: linear-gradient(
-    180deg,
-    rgba(12, 16, 26, 0.92) 0%,
-    rgba(8, 11, 18, 0.96) 100%
-  );
-  border: 1px solid rgba(30, 107, 255, 0.2);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-pcb);
 }
 
 .pcb-surface-interactive {
-  background: linear-gradient(
-    180deg,
-    rgba(12, 16, 26, 0.92) 0%,
-    rgba(8, 11, 18, 0.96) 100%
-  );
-  border: 1px solid rgba(30, 107, 255, 0.2);
+  background: var(--surface-glass);
+  border: 1px solid var(--border-pcb);
   transition:
     border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pcb-surface-interactive:hover {
-  border-color: rgba(56, 189, 248, 0.55);
+  border-color: var(--border-pcb-strong);
   box-shadow:
-    0 0 0 1px rgba(30, 107, 255, 0.25),
-    0 16px 48px -18px rgba(30, 107, 255, 0.42);
+    0 0 0 1px rgba(30, 107, 255, 0.2),
+    var(--card-shadow-hover);
 }
 
 /* Editorial chamfered corner accent */
@@ -101,7 +174,8 @@
   width: 10px;
   height: 10px;
   pointer-events: none;
-  border-color: rgba(56, 189, 248, 0.55);
+  border-color: var(--accent-bright);
+  opacity: 0.65;
   transition: all 0.3s ease;
 }
 
@@ -133,11 +207,6 @@
 /* Text stroke outline utility for kinetic display */
 .text-stroke-cobalt {
   -webkit-text-stroke: 1.5px rgba(30, 107, 255, 0.72);
-  color: transparent;
-}
-
-.text-stroke-white {
-  -webkit-text-stroke: 1px rgba(248, 250, 252, 0.28);
   color: transparent;
 }
 
@@ -253,17 +322,17 @@
   scrollbar-width: none;
 }
 
-/* Custom sleek obsidian scrollbar */
+/* Custom sleek scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #05060a;
+  background: var(--scroll-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(30, 107, 255, 0.38);
+  background: rgba(30, 107, 255, 0.42);
 }
 
 ::-webkit-scrollbar-thumb:hover {

@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Award, GraduationCap, Mic, Users } from 'lucide-react';
+import { Award, GraduationCap, Mic, ShieldCheck, Users } from 'lucide-react';
 import { ADDITIONAL_HONORS, TIMELINE_ITEMS } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const NODE_ICONS = {
+  'design-reg': ShieldCheck,
   acpcon: Mic,
-  'tech-defenders': Users,
+  risers: Users,
   education: GraduationCap,
 };
 
-const TiltPortrait = ({ src, alt, caption }) => {
+const TiltPortrait = ({ src, alt, caption, contain = false }) => {
   const frameRef = useRef(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
@@ -29,28 +30,37 @@ const TiltPortrait = ({ src, alt, caption }) => {
       ref={frameRef}
       onPointerMove={handleMove}
       onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
-      data-cursor-label="LIVE"
-      className="relative mx-auto w-full max-w-[340px] corner-ticks border border-[#1E6BFF]/35 bg-[#05060A] p-2 shadow-[0_24px_60px_-20px_rgba(0,71,171,0.55)] transition-transform duration-300 ease-out"
+      data-cursor-label={contain ? 'PATENT' : 'LIVE'}
+      className="relative mx-auto w-full max-w-[340px] corner-ticks border border-[var(--border-pcb-strong)]/60 bg-[var(--bg)] p-2 shadow-[0_24px_60px_-20px_rgba(0,71,171,0.42)] transition-transform duration-300 ease-out"
       style={{
         transform: `perspective(950px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
       }}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#070A12]">
+      <div
+        className={`relative w-full overflow-hidden bg-[#070A12] ${
+          contain ? 'aspect-[4/3]' : 'aspect-[4/5]'
+        }`}
+      >
+        {contain && <div className="pcb-micro-grid pointer-events-none absolute inset-0 opacity-75" />}
         <img
           src={src}
           alt={alt}
           loading="lazy"
-          className="h-full w-full object-cover object-top [filter:contrast(1.06)_saturate(0.88)]"
+          className={`relative z-10 h-full w-full ${
+            contain
+              ? 'object-contain p-5 [filter:hue-rotate(92deg)_saturate(1.2)_brightness(1.05)_drop-shadow(0_14px_24px_rgba(30,107,255,0.35))]'
+              : 'object-cover object-top [filter:contrast(1.06)_saturate(0.88)]'
+          }`}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 z-20"
           style={{
             background:
               'linear-gradient(180deg, transparent 58%, rgba(5, 6, 10, 0.88) 100%)',
           }}
         />
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center gap-2 font-mono text-[9px] tracking-[0.16em] text-[#38BDF8] uppercase">
+        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-30 flex items-center gap-2 font-mono text-[9px] tracking-[0.16em] text-[#38BDF8] uppercase">
           <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-led-pulse" />
           <span>{caption}</span>
         </div>
@@ -85,7 +95,6 @@ const Timeline = () => {
         },
       });
 
-      // Scroll-scrubbed vertical PCB circuit spine fill
       gsap.fromTo(
         spineFillRef.current,
         { scaleY: 0 },
@@ -101,7 +110,6 @@ const Timeline = () => {
         }
       );
 
-      // Reveal timeline cards & light up circuit via nodes
       const entries = sectionRef.current.querySelectorAll('[data-timeline-entry]');
       entries.forEach((entry) => {
         const dot = entry.querySelector('[data-timeline-dot]');
@@ -162,11 +170,11 @@ const Timeline = () => {
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
         {/* Chapter Header */}
         <div data-timeline-header className="max-w-5xl">
-          <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[#38BDF8] uppercase">
+          <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
             <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
             <span>03 // MILESTONES_LOG</span>
           </div>
-          <h2 className="font-display text-[clamp(1.9rem,5.4vw,4.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[#F8FAFC]">
+          <h2 className="font-display text-[clamp(1.9rem,5.4vw,4.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
             <span className="sm:whitespace-nowrap">MILESTONES &amp;</span>
             <br />
             <span className="text-[#1E6BFF]">LEADERSHIP</span>
@@ -175,12 +183,10 @@ const Timeline = () => {
 
         {/* Vertical Circuit-Line Timeline */}
         <div ref={spineTrackRef} className="relative mt-14 pl-10 sm:pl-16 lg:pl-20">
-          {/* Base dim copper track */}
           <div
             aria-hidden="true"
-            className="absolute bottom-2 left-[15px] top-2 w-[2px] bg-[#1E6BFF]/18 sm:left-[23px] lg:left-[27px]"
+            className="absolute bottom-2 left-[15px] top-2 w-[2px] bg-[#1E6BFF]/20 sm:left-[23px] lg:left-[27px]"
           />
-          {/* Scroll-illuminated active cobalt trace */}
           <div
             ref={spineFillRef}
             aria-hidden="true"
@@ -200,12 +206,12 @@ const Timeline = () => {
                   <div
                     data-timeline-dot
                     aria-hidden="true"
-                    className="absolute -left-[40px] top-7 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#1E6BFF]/40 bg-[#05060A] text-[#38BDF8] sm:-left-[64px] sm:h-12 sm:w-12 lg:-left-[80px] lg:h-14 lg:w-14"
+                    className="absolute -left-[40px] top-7 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#1E6BFF]/40 bg-[var(--bg)] text-[#1E6BFF] dark:text-[#38BDF8] sm:-left-[64px] sm:h-12 sm:w-12 lg:-left-[80px] lg:h-14 lg:w-14"
                   >
                     <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.75} />
                   </div>
 
-                  {/* Horizontal branch trace connecting spine to card */}
+                  {/* Horizontal branch trace */}
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute -left-[8px] top-[43px] h-px w-[8px] bg-[#1E6BFF]/50 sm:-left-[16px] sm:top-[51px] sm:w-[16px] lg:-left-[24px] lg:top-[55px] lg:w-[24px]"
@@ -223,16 +229,20 @@ const Timeline = () => {
                       <div className={item.image ? 'lg:col-span-7' : ''}>
                         {/* Metadata Header */}
                         <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.2em] uppercase">
-                          <span className="border border-[#1E6BFF]/40 bg-[#1E6BFF]/12 px-2.5 py-1 text-[#38BDF8]">
+                          <span className="border border-[#1E6BFF]/40 bg-[#1E6BFF]/10 px-2.5 py-1 text-[var(--accent-bright)]">
                             {item.period}
                           </span>
                           <span className="text-[#1E6BFF]">{item.nodeCode}</span>
-                          <span className="text-[#94A3B8]">// {item.tag}</span>
+                          <span className="text-[var(--text-muted)]">// {item.tag}</span>
                         </div>
 
                         <div className="mt-5 flex items-center gap-4">
                           {item.logo && (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-[#1E6BFF]/35 bg-[#0A1424] p-1">
+                            <div
+                              className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-[var(--border-pcb)] p-1 ${
+                                item.logoLightBg ? 'bg-white' : 'bg-[#0A1424]'
+                              }`}
+                            >
                               <img
                                 src={item.logo}
                                 alt={item.logoAlt}
@@ -242,25 +252,47 @@ const Timeline = () => {
                             </div>
                           )}
                           <div>
-                            <h3 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#F8FAFC] sm:text-3xl lg:text-4xl">
+                            <h3 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[var(--text)] sm:text-3xl lg:text-4xl">
                               {item.title}
                             </h3>
-                            <p className="mt-1 font-mono text-[11px] tracking-[0.12em] text-[#38BDF8] uppercase">
+                            <p className="mt-1 font-mono text-[11px] tracking-[0.12em] text-[var(--accent-bright)] uppercase">
                               {item.organization}
                             </p>
                           </div>
                         </div>
 
-                        <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[#94A3B8] sm:text-base">
+                        <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
                           {item.description}
                         </p>
 
-                        {item.highlights && (
+                        {/* Official Patent Office Registration Metadata Grid */}
+                        {item.officialSpecs && (
+                          <div className="mt-6 grid grid-cols-2 gap-px border border-[var(--border-pcb)] bg-[var(--border-pcb)] sm:grid-cols-3">
+                            {item.officialSpecs.map((spec) => (
+                              <div key={spec.label} className="bg-[var(--bg)] px-3.5 py-2.5">
+                                <div className="font-mono text-[8.5px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
+                                  {spec.label}
+                                </div>
+                                <div className="mt-0.5 font-mono text-xs font-semibold tracking-[0.06em] text-[var(--text)]">
+                                  {spec.value}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {item.applicants && (
+                          <p className="mt-4 border-l-2 border-[#1E6BFF]/45 pl-3.5 font-mono text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+                            {item.applicants}
+                          </p>
+                        )}
+
+                        {item.highlights && !item.officialSpecs && (
                           <div className="mt-6 flex flex-wrap gap-2">
                             {item.highlights.map((chip) => (
                               <span
                                 key={chip}
-                                className="border border-[#1E6BFF]/25 bg-[#05060A] px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#F8FAFC]/80 uppercase"
+                                className="border border-[var(--border-pcb)] bg-[var(--bg)] px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[var(--text)]/85 uppercase"
                               >
                                 {chip}
                               </span>
@@ -275,6 +307,7 @@ const Timeline = () => {
                             src={item.image}
                             alt={item.imageAlt}
                             caption={item.imageCaption}
+                            contain={item.imageContain}
                           />
                         </div>
                       )}
@@ -287,25 +320,25 @@ const Timeline = () => {
         </div>
 
         {/* Verified Honors & Internship Telemetry Strip */}
-        <div data-honors-grid className="mt-16 border-t border-[#1E6BFF]/20 pt-10">
-          <div className="mb-6 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.22em] text-[#94A3B8] uppercase">
-            <Award size={14} className="text-[#38BDF8]" />
+        <div data-honors-grid className="mt-16 border-t border-[var(--border-pcb)] pt-10">
+          <div className="mb-6 flex items-center gap-2.5 font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
+            <Award size={14} className="text-[var(--accent-bright)]" />
             <span>ADDITIONAL_RECOGNITION // VERIFIED_LOGS</span>
           </div>
-          <div className="grid grid-cols-1 gap-px border border-[#1E6BFF]/20 bg-[#1E6BFF]/20 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-px border border-[var(--border-pcb)] bg-[var(--border-pcb)] sm:grid-cols-2 lg:grid-cols-4">
             {ADDITIONAL_HONORS.map((honor) => (
               <div
                 key={honor.title}
                 data-honor-item
-                className="bg-[#080B13] p-5 transition-colors hover:bg-[#0C101A]"
+                className="bg-[var(--bg-soft)] p-5 transition-colors hover:bg-[var(--surface)]"
               >
-                <div className="font-mono text-[10px] tracking-[0.18em] text-[#38BDF8]">
+                <div className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-bright)]">
                   {honor.year}
                 </div>
-                <div className="mt-2 font-display text-sm font-bold uppercase tracking-tight text-[#F8FAFC]">
+                <div className="mt-2 font-display text-sm font-bold uppercase tracking-tight text-[var(--text)]">
                   {honor.title}
                 </div>
-                <div className="mt-1 font-mono text-[10px] text-[#94A3B8]">
+                <div className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
                   {honor.detail}
                 </div>
               </div>

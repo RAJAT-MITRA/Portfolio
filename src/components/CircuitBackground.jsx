@@ -59,12 +59,12 @@ export const CircuitDivider = ({ label = 'BUS_LINK', index = '01', flip = false 
   return (
     <div ref={wrapRef} className="relative z-10 w-full overflow-hidden py-4 select-none">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
-        <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] tracking-[0.22em] text-[#94A3B8]/70 uppercase">
+        <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
           <span className="flex items-center gap-2">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#1E6BFF]" />
             {index} // {label}
           </span>
-          <span className="hidden sm:inline text-[#38BDF8]/65">SIG_ROUTED 45°</span>
+          <span className="hidden sm:inline text-[var(--accent-bright)]">SIG_ROUTED 45°</span>
         </div>
 
         <svg
@@ -127,7 +127,7 @@ export const CircuitDivider = ({ label = 'BUS_LINK', index = '01', flip = false 
                 cx={pt.cx}
                 cy={pt.cy}
                 r="5"
-                fill="#05060A"
+                fill="var(--bg)"
                 stroke="#1E6BFF"
                 strokeWidth="1.4"
               />
@@ -219,7 +219,7 @@ const CircuitBackground = () => {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#05060A]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--bg)] transition-colors duration-300"
     >
       {/* Subtle atmospheric cobalt pools */}
       <div
@@ -298,7 +298,7 @@ const CircuitBackground = () => {
                 cx={mappedCx}
                 cy={cy}
                 r="5.5"
-                fill="#05060A"
+                fill="var(--bg)"
                 stroke="#1E6BFF"
                 strokeWidth="1.4"
               />
@@ -369,7 +369,7 @@ const CircuitBackground = () => {
                 cx={mappedCx}
                 cy={cy}
                 r="5.5"
-                fill="#05060A"
+                fill="var(--bg)"
                 stroke="#1E6BFF"
                 strokeWidth="1.4"
               />

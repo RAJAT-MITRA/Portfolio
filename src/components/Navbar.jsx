@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 const NAV_LINKS = [
   { label: 'BUILDS', href: '#projects', num: '01' },
   { label: 'MATRIX', href: '#skills', num: '02' },
   { label: 'TIMELINE', href: '#timeline', num: '03' },
-  { label: 'CONTACT', href: '#contact', num: '04' },
+  { label: 'DECK', href: '#gallery', num: '04' },
+  { label: 'CONTACT', href: '#contact', num: '05' },
 ];
 
-const Navbar = ({ onNavigate }) => {
+const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
@@ -17,7 +18,7 @@ const Navbar = ({ onNavigate }) => {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
-      const sectionIds = ['projects', 'skills', 'timeline', 'contact'];
+      const sectionIds = ['projects', 'skills', 'timeline', 'gallery', 'contact'];
       let current = '';
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -47,11 +48,13 @@ const Navbar = ({ onNavigate }) => {
     }
   };
 
+  const isDark = theme === 'dark';
+
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'border-b border-[#1E6BFF]/20 bg-[#05060A]/82 backdrop-blur-xl'
+          ? 'border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] backdrop-blur-xl'
           : 'border-b border-transparent bg-transparent'
       }`}
     >
@@ -61,19 +64,19 @@ const Navbar = ({ onNavigate }) => {
           href="#top"
           onClick={(e) => handleLinkClick(e, '#top')}
           data-cursor-label="TOP"
-          className="group flex items-center gap-3 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#38BDF8]"
+          className="group flex items-center gap-3 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#1E6BFF]"
         >
-          <span className="relative flex h-10 w-10 items-center justify-center border border-[#1E6BFF]/45 bg-[#0C101A] font-display text-sm font-extrabold tracking-tight text-[#F8FAFC] transition-all duration-300 group-hover:border-[#38BDF8] group-hover:shadow-[0_0_20px_rgba(30,107,255,0.45)]">
+          <span className="relative flex h-10 w-10 items-center justify-center border border-[var(--border-pcb-strong)]/60 bg-[var(--surface)] font-display text-sm font-extrabold tracking-tight text-[var(--text)] transition-all duration-300 group-hover:border-[#1E6BFF] group-hover:shadow-[0_0_20px_rgba(30,107,255,0.4)]">
             {PROFILE.monogram}
-            <span className="absolute -right-[2px] -top-[2px] h-1.5 w-1.5 bg-[#38BDF8]" />
+            <span className="absolute -right-[2px] -top-[2px] h-1.5 w-1.5 bg-[#1E6BFF] dark:bg-[#38BDF8]" />
           </span>
-          <span className="hidden font-mono text-[11px] tracking-[0.2em] text-[#94A3B8] uppercase transition-colors group-hover:text-[#F8FAFC] sm:inline">
+          <span className="hidden font-mono text-[11px] tracking-[0.2em] text-[var(--text-muted)] uppercase transition-colors group-hover:text-[var(--text)] sm:inline">
             RAJAT<span className="text-[#1E6BFF]">.</span>MITRA
           </span>
         </a>
 
         {/* Desktop Links */}
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-6 lg:flex xl:gap-8">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.href;
             return (
@@ -81,11 +84,13 @@ const Navbar = ({ onNavigate }) => {
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
-                className={`group relative flex items-center gap-1.5 py-2 font-mono text-[11px] tracking-[0.18em] uppercase transition-colors ${
-                  isActive ? 'text-[#F8FAFC]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                className={`group relative flex items-center gap-1.5 py-2 font-mono text-[11px] tracking-[0.16em] uppercase transition-colors ${
+                  isActive
+                    ? 'text-[var(--text)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                 }`}
               >
-                <span className={`text-[10px] ${isActive ? 'text-[#38BDF8]' : 'text-[#1E6BFF]/80'}`}>
+                <span className={`text-[10px] ${isActive ? 'text-[var(--accent-bright)]' : 'text-[#1E6BFF]/85'}`}>
                   {link.num}
                 </span>
                 <span>{link.label}</span>
@@ -99,31 +104,38 @@ const Navbar = ({ onNavigate }) => {
           })}
         </nav>
 
-        {/* Status Badge + Mobile Trigger */}
-        <div className="flex items-center gap-3">
-          <div className="hidden items-center gap-2.5 border border-[#1E6BFF]/25 bg-[#0C101A]/90 px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-[#F8FAFC] uppercase xl:flex">
+        {/* Status Badge + Theme Toggle + Mobile Trigger */}
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="hidden items-center gap-2.5 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] text-[var(--text)] uppercase xl:flex">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#38BDF8] opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#38BDF8]" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#1E6BFF] dark:bg-[#38BDF8]" />
             </span>
             <span>{PROFILE.status}</span>
           </div>
 
-          <a
-            href="#contact"
-            onClick={(e) => handleLinkClick(e, '#contact')}
-            data-cursor-label="PING"
-            className="hidden border border-[#1E6BFF]/50 bg-[#1E6BFF]/10 px-4 py-2 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#F8FAFC] uppercase transition-all duration-300 hover:border-[#38BDF8] hover:bg-[#1E6BFF] sm:inline-flex xl:hidden"
+          {/* Sleek Light / Dark Theme Toggle */}
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            data-cursor-label={isDark ? 'LIGHT' : 'DARK'}
+            className="group relative flex h-10 w-10 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-all duration-300 hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] hover:shadow-[0_0_18px_rgba(30,107,255,0.4)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#1E6BFF]"
           >
-            SYS.ONLINE
-          </a>
+            {isDark ? (
+              <Sun size={16} className="transition-transform duration-300 group-hover:rotate-45" />
+            ) : (
+              <Moon size={16} className="transition-transform duration-300 group-hover:-rotate-12" />
+            )}
+          </button>
 
           <button
             type="button"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center border border-[#1E6BFF]/35 bg-[#0C101A] text-[#F8FAFC] transition-colors hover:border-[#38BDF8] md:hidden"
+            className="flex h-10 w-10 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] lg:hidden"
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
@@ -132,21 +144,24 @@ const Navbar = ({ onNavigate }) => {
 
       {/* Mobile Dropdown Drawer */}
       <div
-        className={`overflow-hidden border-b border-[#1E6BFF]/25 bg-[#05060A]/96 backdrop-blur-2xl transition-all duration-300 md:hidden ${
-          mobileOpen ? 'max-h-[420px] opacity-100' : 'max-h-0 border-b-0 opacity-0'
+        className={`overflow-hidden border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] backdrop-blur-2xl transition-all duration-300 lg:hidden ${
+          mobileOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 border-b-0 opacity-0'
         }`}
       >
         <nav className="flex flex-col gap-1 px-6 py-6" aria-label="Mobile">
-          <div className="mb-4 flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-[#38BDF8] uppercase">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-led-pulse" />
-            {PROFILE.status}
+          <div className="mb-4 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[var(--accent-bright)] uppercase">
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1E6BFF] dark:bg-[#38BDF8] animate-led-pulse" />
+              {PROFILE.status}
+            </span>
+            <span className="text-[var(--text-muted)]">{isDark ? 'DARK' : 'LIGHT'}</span>
           </div>
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={(e) => handleLinkClick(e, link.href)}
-              className="flex items-center justify-between border-b border-[#1E6BFF]/12 py-3.5 font-display text-2xl font-bold tracking-tight text-[#F8FAFC] uppercase transition-colors hover:text-[#38BDF8]"
+              className="flex items-center justify-between border-b border-[var(--border-pcb-soft)] py-3.5 font-display text-2xl font-bold tracking-tight text-[var(--text)] uppercase transition-colors hover:text-[var(--accent-bright)]"
             >
               <span>{link.label}</span>
               <span className="font-mono text-xs text-[#1E6BFF]">{link.num}</span>

@@ -399,6 +399,205 @@ const ProjectVisuals = ({ project }) => {
         </div>
       );
 
+    case 'svg-furyfly':
+      return (
+        <div className="relative h-full w-full overflow-hidden bg-[#070A12]">
+          <div className="pcb-micro-grid absolute inset-0 opacity-70" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 46% 52%, rgba(30, 107, 255, 0.25) 0%, transparent 60%)',
+            }}
+          />
+          <svg viewBox="0 0 560 300" className="relative z-10 h-full w-full" fill="none" aria-hidden="true">
+            {/* X-Frame Carbon Arms */}
+            <path d="M168 84 L322 218 M322 84 L168 218" stroke="#1E6BFF" strokeWidth="6" strokeLinecap="round" strokeOpacity="0.6" />
+            <path d="M168 84 L322 218 M322 84 L168 218" stroke="#38BDF8" strokeWidth="1.5" strokeLinecap="round" />
+
+            {/* 4 Spinning Micro Rotors */}
+            {[
+              { x: 168, y: 84, id: 'M1' },
+              { x: 322, y: 84, id: 'M2' },
+              { x: 168, y: 218, id: 'M3' },
+              { x: 322, y: 218, id: 'M4' },
+            ].map((m, idx) => (
+              <g key={m.id} transform={`translate(${m.x}, ${m.y})`}>
+                <circle
+                  r="42"
+                  stroke="#38BDF8"
+                  strokeOpacity="0.55"
+                  strokeWidth="1.2"
+                  strokeDasharray="10 8"
+                  className={idx % 2 === 0 ? 'animate-orbit-slow' : 'animate-orbit-reverse'}
+                  style={{ transformOrigin: '0px 0px' }}
+                />
+                <circle r="30" stroke="#1E6BFF" strokeOpacity="0.28" strokeWidth="1" />
+                <circle r="9" fill="#0C101A" stroke="#38BDF8" strokeWidth="1.5" />
+                <circle r="3" fill="#38BDF8" />
+                <text x="14" y="-32" fill="#94A3B8" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+                  {m.id}
+                </text>
+              </g>
+            ))}
+
+            {/* Center Flight Controller PCB Stack */}
+            <rect x="218" y="124" width="54" height="54" rx="4" fill="#0C101A" stroke="#38BDF8" strokeWidth="1.6" />
+            <rect x="228" y="134" width="34" height="34" fill="#05060A" stroke="#1E6BFF" strokeWidth="1" />
+            <circle cx="245" cy="151" r="6" stroke="#38BDF8" strokeWidth="1" strokeDasharray="2 2" />
+            <circle cx="245" cy="151" r="2" fill="#38BDF8" />
+
+            {/* Telemetry Spec Panel */}
+            <g transform="translate(388, 76)">
+              <rect width="148" height="148" fill="rgba(12, 16, 26, 0.88)" stroke="rgba(30, 107, 255, 0.35)" />
+              <text x="14" y="24" fill="#38BDF8" fontSize="9" fontFamily="JetBrains Mono, monospace" letterSpacing="1.4">
+                AUW // BUDGET
+              </text>
+              <text x="14" y="60" fill="#F8FAFC" fontSize="30" fontWeight="700" fontFamily="Syne, sans-serif">
+                35g
+              </text>
+              <text x="14" y="84" fill="#94A3B8" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+                X-FRAME: CARBON
+              </text>
+              <text x="14" y="102" fill="#94A3B8" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+                LOOP: 4kHz PID
+              </text>
+              <line x1="14" y1="118" x2="134" y2="118" stroke="rgba(30, 107, 255, 0.25)" />
+              <text x="14" y="136" fill="#38BDF8" fontSize="8.5" fontFamily="JetBrains Mono, monospace">
+                ARMED ● IMU_LOCK
+              </text>
+            </g>
+
+            <text x="26" y="28" fill="#38BDF8" fontSize="10" fontFamily="JetBrains Mono, monospace" letterSpacing="1.8">
+              MICRO_UAV // FURYFLY_FC
+            </text>
+          </svg>
+        </div>
+      );
+
+    case 'svg-slipstream':
+      return (
+        <div className="relative flex h-full w-full flex-col justify-between overflow-hidden bg-[#05060A] p-3 sm:p-5">
+          <div className="pcb-micro-grid pointer-events-none absolute inset-0 opacity-65" />
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 34% 55%, rgba(30, 107, 255, 0.24) 0%, transparent 58%)',
+            }}
+          />
+
+          {/* Top bar label */}
+          <div className="relative z-10 font-mono text-[8.5px] tracking-[0.16em] text-[#38BDF8] uppercase sm:text-[10px]">
+            CIRCUIT_AI // CURVATURE_SPLINE
+          </div>
+
+          {/* Side-by-side circuit spline + Flexbox telemetry readout (visible & overlap-free on mobile & desktop) */}
+          <div className="relative z-10 mt-1.5 grid flex-1 grid-cols-[0.88fr_1.12fr] items-center gap-2.5 sm:mt-2 sm:grid-cols-[1.22fr_1fr] sm:gap-4">
+            <svg viewBox="0 0 360 220" className="h-full max-h-[210px] w-full" fill="none" aria-hidden="true">
+              {/* Circuit Track Spline */}
+              <path
+                d="M28 178 L128 178 C176 178 190 146 156 120 L102 82 C74 62 94 34 142 36 L236 40 C278 42 292 74 258 98 L230 120 C208 136 228 180 272 182 L316 182"
+                stroke="rgba(148, 163, 184, 0.22)"
+                strokeWidth="20"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M28 178 L128 178 C176 178 190 146 156 120 L102 82 C74 62 94 34 142 36 L236 40 C278 42 292 74 258 98 L230 120 C208 136 228 180 272 182 L316 182"
+                stroke="#1E6BFF"
+                strokeWidth="2.4"
+                strokeDasharray="12 8"
+                className="animate-signal-dash"
+              />
+              {/* Apex Curvature Markers */}
+              {[
+                { x: 170, y: 140, label: 'APEX_01', dx: 11, dy: 4 },
+                { x: 96, y: 56, label: 'AI_BRAKE', dx: 11, dy: 14 },
+                { x: 274, y: 68, label: 'APEX_02', dx: -52, dy: -10 },
+              ].map((pt) => (
+                <g key={pt.label}>
+                  <circle cx={pt.x} cy={pt.y} r="6" fill="#05060A" stroke="#38BDF8" strokeWidth="1.4" />
+                  <circle cx={pt.x} cy={pt.y} r="2.2" fill="#38BDF8" />
+                  <text
+                    x={pt.x + pt.dx}
+                    y={pt.y + pt.dy}
+                    fill="#94A3B8"
+                    fontSize="8.5"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    {pt.label}
+                  </text>
+                </g>
+              ))}
+            </svg>
+
+            {/* Car HUD & Procedural V8 Telemetry Panel */}
+            <div className="flex flex-col justify-between gap-2 border border-[#1E6BFF]/35 bg-[#0C101A]/90 p-2.5 sm:gap-3 sm:p-4">
+              <div className="truncate font-mono text-[7px] tracking-[0.14em] text-[#38BDF8] uppercase sm:text-[9px]">
+                UE5 // SLIPSTREAM_TELEM
+              </div>
+
+              {/* Gear & Speed — Flexbox spacing prevents Syne width collision */}
+              <div className="flex items-baseline justify-between gap-x-2.5 sm:gap-x-4">
+                <span className="shrink-0 font-display text-lg font-extrabold leading-none tracking-tight text-[#F8FAFC] sm:text-[1.7rem]">
+                  G6
+                </span>
+                <div className="flex shrink-0 items-baseline gap-1 font-mono sm:gap-1.5">
+                  <span className="text-sm font-bold leading-none text-[#38BDF8] sm:text-xl">
+                    284
+                  </span>
+                  <span className="text-[7px] tracking-[0.1em] text-[#94A3B8] uppercase sm:text-[8.5px]">
+                    KM/H
+                  </span>
+                </div>
+              </div>
+
+              {/* RPM Shift Lights */}
+              <div className="grid grid-cols-10 gap-0.5 sm:gap-1" aria-hidden="true">
+                {Array.from({ length: 10 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="h-1 w-full sm:h-1.5"
+                    style={{
+                      backgroundColor:
+                        i < 8 ? (i < 5 ? '#1E6BFF' : '#38BDF8') : 'rgba(148,163,184,0.2)',
+                    }}
+                  />
+                ))}
+              </div>
+
+              {/* Procedural V8 Audio Waveform */}
+              <div>
+                <div className="truncate font-mono text-[6.5px] tracking-[0.1em] text-[#94A3B8] uppercase sm:text-[8px]">
+                  METASOUNDS // PROC_V8_SYNTH
+                </div>
+                <svg viewBox="0 0 184 34" className="mt-1 h-5 w-full sm:mt-1.5 sm:h-7" fill="none" aria-hidden="true">
+                  <path
+                    d="M2 18 L14 6 L26 28 L38 4 L50 30 L62 12 L74 26 L86 4 L98 30 L110 10 L122 26 L134 6 L146 28 L158 12 L170 24 L182 16"
+                    stroke="#38BDF8"
+                    strokeWidth="1.5"
+                    strokeDasharray="240"
+                    className="animate-signal-dash"
+                  />
+                </svg>
+              </div>
+
+              {/* Rewind Timeline */}
+              <div>
+                <div className="relative h-[2px] w-full bg-[#1E6BFF]/28">
+                  <span className="absolute right-0 top-0 h-full w-[44%] bg-[#38BDF8]" />
+                  <span className="absolute right-[44%] top-1/2 h-1.5 w-1.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-[#38BDF8] sm:h-2 sm:w-2" />
+                </div>
+                <div className="mt-1.5 truncate font-mono text-[6.5px] tracking-[0.08em] text-[#94A3B8] uppercase sm:mt-2 sm:text-[8px]">
+                  &lt;&lt; REWIND BUFFER: 12.0s
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+
     default:
       return null;
   }

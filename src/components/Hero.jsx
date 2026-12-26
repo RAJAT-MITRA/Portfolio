@@ -80,13 +80,16 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) return;
 
+    const introStage = document.getElementById('intro-stage');
+    if (!introStage) return;
+
     const ctx = gsap.context(() => {
       const layers = explodeRef.current.querySelectorAll('[data-chip-layer]');
       gsap.to(layers, {
         z: (i) => i * 24 + 14,
         ease: 'none',
         scrollTrigger: {
-          trigger: '#intro-stage',
+          trigger: introStage,
           start: 'top top',
           end: '+=250%',
           scrub: 0.8,
@@ -103,23 +106,23 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       data-cursor-label={videoSrc ? '3D' : 'CORE'}
-      className="relative flex aspect-square w-full max-w-[235px] items-center justify-center corner-ticks border border-[#1E6BFF]/24 bg-[#080B13]/72 backdrop-blur-sm sm:max-w-[380px] lg:max-w-[470px]"
+      className="relative flex aspect-square w-full max-w-[235px] items-center justify-center corner-ticks border border-[var(--border-pcb)] bg-[var(--stage-bg)] backdrop-blur-sm transition-colors duration-300 sm:max-w-[380px] lg:max-w-[470px]"
     >
       {/* Corner fiducial telemetry */}
-      <div className="pointer-events-none absolute inset-x-3 top-2.5 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[#94A3B8]/80 uppercase sm:inset-x-4 sm:top-3 sm:text-[9px] sm:tracking-[0.2em]">
+      <div className="pointer-events-none absolute inset-x-3 top-2.5 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-4 sm:top-3 sm:text-[9px] sm:tracking-[0.2em]">
         <span className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-led-pulse" />
-          <span className="sm:hidden">{videoSrc ? 'WEBM' : 'RM-X27'}</span>
-          <span className="hidden sm:inline">{videoSrc ? 'WEBM_RENDER // ACTIVE' : 'SOC_PREVIEW // RM-X27'}</span>
+          <span className="sm:hidden">{videoSrc ? 'WEBM' : 'RM-X76'}</span>
+          <span className="hidden sm:inline">{videoSrc ? 'WEBM_RENDER // ACTIVE' : 'SOC_PREVIEW // RM-X76'}</span>
         </span>
-        <span className="text-[#38BDF8]/80">
+        <span className="text-[var(--accent-bright)]">
           <span className="sm:hidden">64-BIT</span>
           <span className="hidden sm:inline">64-BIT // EDGE</span>
         </span>
       </div>
 
       {/* Bottom stage spec bar */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[#94A3B8]/70 uppercase sm:inset-x-4 sm:bottom-3 sm:text-[9px] sm:tracking-[0.18em]">
+      <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-4 sm:bottom-3 sm:text-[9px] sm:tracking-[0.18em]">
         <span>SLOT: WEBM_3D</span>
         <span className="text-[#1E6BFF]">READY</span>
       </div>
@@ -286,7 +289,7 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
                   <div className="absolute inset-1 border border-[#1E6BFF]/40 sm:inset-1.5" />
                   <Cpu className="mb-1 h-4 w-4 text-[#38BDF8] drop-shadow-[0_0_8px_rgba(56,189,248,0.85)] sm:mb-1.5 sm:h-6 sm:w-6" />
                   <span className="whitespace-nowrap font-display text-sm font-extrabold tracking-[0.1em] text-[#F8FAFC] sm:text-xl sm:tracking-[0.14em]">
-                    RM-27
+                    RM-76
                   </span>
                   <span className="mt-0.5 whitespace-nowrap font-mono text-[6.5px] tracking-[0.18em] text-[#38BDF8] uppercase sm:text-[8px] sm:tracking-[0.22em]">
                     AI // IOT // 3D
@@ -332,7 +335,7 @@ const Hero = ({ onNavigate }) => {
         {/* Top Telemetry Bar */}
         <div
           data-hero-eyebrow
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#1E6BFF]/18 pb-2.5 font-mono text-[9.5px] tracking-[0.2em] text-[#94A3B8] uppercase sm:mb-7 sm:pb-4 sm:text-[11px] sm:tracking-[0.22em]"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-pcb)] pb-2.5 font-mono text-[9.5px] tracking-[0.2em] text-[var(--text-muted)] uppercase sm:mb-7 sm:pb-4 sm:text-[11px] sm:tracking-[0.22em]"
         >
           <div className="flex items-center gap-3">
             <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" />
@@ -340,7 +343,7 @@ const Hero = ({ onNavigate }) => {
           </div>
           <div className="flex items-center gap-5">
             <span className="hidden sm:inline">{PROFILE.coords}</span>
-            <span className="text-[#38BDF8]">{PROFILE.classOf}</span>
+            <span className="text-[var(--accent-bright)]">{PROFILE.classOf}</span>
           </div>
         </div>
 
@@ -348,7 +351,7 @@ const Hero = ({ onNavigate }) => {
         <div className="grid grid-cols-1 items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-8">
           {/* Left Typography Column */}
           <div className="min-w-0 lg:col-span-7">
-            <h1 className="font-display font-extrabold uppercase tracking-[-0.04em] leading-[0.9] text-[#F8FAFC]">
+            <h1 className="font-display font-extrabold uppercase tracking-[-0.04em] leading-[0.9] text-[var(--text)]">
               <span className="block overflow-hidden">
                 <span
                   data-hero-line
@@ -374,14 +377,14 @@ const Hero = ({ onNavigate }) => {
             {/* Positioning sub-headline */}
             <p
               data-hero-meta
-              className="mt-4 max-w-xl border-l-2 border-[#1E6BFF] pl-3.5 text-sm font-medium leading-relaxed text-[#F8FAFC]/90 sm:mt-7 sm:pl-5 sm:text-xl"
+              className="mt-4 max-w-xl border-l-2 border-[#1E6BFF] pl-3.5 text-sm font-medium leading-relaxed text-[var(--text)]/90 sm:mt-7 sm:pl-5 sm:text-xl"
             >
               {PROFILE.roleLine}
             </p>
 
             <p
               data-hero-meta
-              className="mt-2 max-w-lg pl-3.5 font-mono text-[11px] leading-relaxed tracking-[0.03em] text-[#94A3B8] sm:mt-3 sm:pl-5 sm:text-[13px] sm:tracking-[0.06em]"
+              className="mt-2 max-w-lg pl-3.5 font-mono text-[11px] leading-relaxed tracking-[0.03em] text-[var(--text-muted)] sm:mt-3 sm:pl-5 sm:text-[13px] sm:tracking-[0.06em]"
             >
               B.Tech AI/ML · {PROFILE.institution} — engineering autonomous hardware, full-stack ML pipelines, and real-time 3D worlds.
             </p>
@@ -405,12 +408,12 @@ const Hero = ({ onNavigate }) => {
                 href="#contact"
                 onClick={(e) => handleCta(e, '#contact')}
                 data-cursor-label="PING"
-                className="group inline-flex items-center gap-2 border border-[#1E6BFF]/40 bg-[#0C101A]/85 px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.15em] text-[#F8FAFC] uppercase transition-all duration-300 hover:border-[#38BDF8] hover:bg-[#1E6BFF]/14 sm:gap-3 sm:px-7 sm:py-3.5 sm:text-xs sm:tracking-[0.18em]"
+                className="group inline-flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.15em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[var(--accent-bright)] hover:bg-[#1E6BFF]/10 sm:gap-3 sm:px-7 sm:py-3.5 sm:text-xs sm:tracking-[0.18em]"
               >
                 <span>LET&apos;S BUILD</span>
                 <ArrowUpRight
                   size={14}
-                  className="text-[#38BDF8] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  className="text-[var(--accent-bright)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
               </a>
             </div>
@@ -430,22 +433,22 @@ const Hero = ({ onNavigate }) => {
           <div className="relative h-9 w-[2px] overflow-hidden bg-[#1E6BFF]/20 sm:h-14">
             <span className="animate-scroll-drop absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-transparent via-[#38BDF8] to-[#1E6BFF]" />
           </div>
-          <div className="font-mono text-[10px] tracking-[0.22em] text-[#94A3B8] uppercase">
-            <div className="text-[#F8FAFC]">SCROLL TO ROUTE</div>
-            <div className="mt-0.5 text-[#38BDF8]/80">CHAPTER 01 — 04</div>
+          <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
+            <div className="text-[var(--text)]">SCROLL TO ROUTE</div>
+            <div className="mt-0.5 text-[var(--accent-bright)]">CHAPTER 01 — 05</div>
           </div>
         </div>
 
-        <div className="hidden items-center gap-6 font-mono text-[10px] tracking-[0.2em] text-[#94A3B8] uppercase sm:flex">
+        <div className="hidden items-center gap-6 font-mono text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase sm:flex">
           <span>
-            <strong className="font-semibold text-[#F8FAFC]">08</strong> BUILDS
+            <strong className="font-semibold text-[var(--text)]">10</strong> BUILDS
           </span>
-          <span className="h-3 w-px bg-[#1E6BFF]/35" />
+          <span className="h-3 w-px bg-[var(--border-pcb)]" />
           <span>
-            <strong className="font-semibold text-[#F8FAFC]">13</strong> CORE NODES
+            <strong className="font-semibold text-[var(--text)]">12</strong> CORE NODES
           </span>
-          <span className="h-3 w-px bg-[#1E6BFF]/35" />
-          <span className="text-[#38BDF8]">ACPCON &apos;26</span>
+          <span className="h-3 w-px bg-[var(--border-pcb)]" />
+          <span className="text-[var(--accent-bright)]">DESIGN REG.</span>
         </div>
       </div>
     </section>

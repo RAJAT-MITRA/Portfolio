@@ -7,11 +7,10 @@ import {
   BrainCircuit,
   CircuitBoard,
   Cpu,
-  Database,
   Gamepad2,
-  Layers,
   Microchip,
   Radio,
+  Ruler,
   ScanEye,
   Terminal,
   Wifi,
@@ -24,16 +23,15 @@ const ICON_MAP = {
   Terminal,
   Braces,
   Cpu,
-  Layers,
-  Database,
   BrainCircuit,
   ScanEye,
+  Gamepad2,
   CircuitBoard,
   Microchip,
   Radio,
   Wifi,
-  Gamepad2,
   Box,
+  Ruler,
 };
 
 const SkillNode = ({ skill }) => {
@@ -54,7 +52,7 @@ const SkillNode = ({ skill }) => {
       onPointerMove={handlePointerMove}
       data-skill-node
       data-cursor-label="NODE"
-      className="group relative overflow-hidden border border-[#1E6BFF]/22 bg-[#0C101A]/92 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/70 hover:shadow-[0_0_28px_rgba(30,107,255,0.28)] sm:p-5"
+      className="group relative overflow-hidden border border-[var(--border-pcb)] bg-[var(--surface-glass)] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--border-pcb-strong)] hover:shadow-[0_0_28px_rgba(30,107,255,0.24)] sm:p-5"
       style={{ '--mx': '50%', '--my': '50%' }}
     >
       {/* Dynamic cursor-tracked cobalt glow */}
@@ -70,34 +68,34 @@ const SkillNode = ({ skill }) => {
       {/* Micro PCB pin ticks on top edge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-4 top-0 flex gap-1.5 opacity-40 transition-opacity group-hover:opacity-100"
+        className="pointer-events-none absolute left-4 top-0 flex gap-1.5 opacity-45 transition-opacity group-hover:opacity-100"
       >
-        <span className="h-1 w-0.5 bg-[#1E6BFF] group-hover:bg-[#38BDF8]" />
-        <span className="h-1 w-0.5 bg-[#1E6BFF] group-hover:bg-[#38BDF8]" />
-        <span className="h-1 w-0.5 bg-[#1E6BFF] group-hover:bg-[#38BDF8]" />
+        <span className="h-1 w-0.5 bg-[#1E6BFF] dark:group-hover:bg-[#38BDF8]" />
+        <span className="h-1 w-0.5 bg-[#1E6BFF] dark:group-hover:bg-[#38BDF8]" />
+        <span className="h-1 w-0.5 bg-[#1E6BFF] dark:group-hover:bg-[#38BDF8]" />
       </div>
 
       {/* Top metadata row */}
       <div className="relative z-10 flex items-center justify-between font-mono text-[9px] tracking-[0.18em] uppercase">
-        <span className="text-[#94A3B8]/80 transition-colors group-hover:text-[#38BDF8]">
+        <span className="text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-bright)]">
           {skill.pin}
         </span>
-        <span className="flex items-center gap-1.5 text-[#1E6BFF] transition-colors group-hover:text-[#38BDF8]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#1E6BFF] transition-all duration-300 group-hover:bg-[#38BDF8] group-hover:shadow-[0_0_8px_#38BDF8]" />
+        <span className="flex items-center gap-1.5 text-[#1E6BFF] transition-colors group-hover:text-[var(--accent-bright)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#1E6BFF] transition-all duration-300 group-hover:shadow-[0_0_8px_#38BDF8] dark:group-hover:bg-[#38BDF8]" />
           {skill.bus}
         </span>
       </div>
 
       {/* Main Node Content */}
       <div className="relative z-10 mt-4 flex items-center gap-3.5">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#1E6BFF]/30 bg-[#05060A] text-[#1E6BFF] transition-all duration-300 group-hover:border-[#38BDF8] group-hover:text-[#38BDF8] group-hover:shadow-[0_0_16px_rgba(56,189,248,0.3)]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[#1E6BFF] transition-all duration-300 group-hover:border-[var(--accent-bright)] group-hover:text-[var(--accent-bright)] group-hover:shadow-[0_0_16px_rgba(30,107,255,0.28)]">
           <Icon size={20} strokeWidth={1.7} />
         </div>
         <div className="min-w-0">
-          <h4 className="truncate font-display text-base font-bold uppercase tracking-tight text-[#F8FAFC] sm:text-lg">
+          <h4 className="truncate font-display text-base font-bold uppercase tracking-tight text-[var(--text)] sm:text-lg">
             {skill.name}
           </h4>
-          <p className="mt-0.5 truncate font-mono text-[10px] tracking-[0.08em] text-[#94A3B8]">
+          <p className="mt-0.5 truncate font-mono text-[10px] tracking-[0.08em] text-[var(--text-muted)]">
             {skill.role}
           </p>
         </div>
@@ -169,11 +167,11 @@ const SkillsMatrix = () => {
         {/* Chapter Header */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div data-skills-header>
-            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[#38BDF8] uppercase">
+            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
               <span>02 // TECH_MATRIX</span>
             </div>
-            <h2 className="font-display text-[clamp(2.05rem,6vw,5.1rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[#F8FAFC]">
+            <h2 className="font-display text-[clamp(2.05rem,6vw,5.1rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
               STACK &amp;
               <br />
               <span className="text-[#1E6BFF]">HARDWARE</span>
@@ -182,28 +180,28 @@ const SkillsMatrix = () => {
 
           <p
             data-skills-header
-            className="max-w-md border-l border-[#1E6BFF]/40 pl-4 font-mono text-xs leading-relaxed tracking-[0.06em] text-[#94A3B8]"
+            className="max-w-md border-l border-[#1E6BFF]/40 pl-4 font-mono text-xs leading-relaxed tracking-[0.06em] text-[var(--text-muted)]"
           >
-            Dual-domain architecture spanning software intelligence and physical computing. Hover any IC node to inspect active bus illumination.
+            Symmetrical dual-domain architecture spanning software/AI systems and physical hardware/CAD. Hover any IC node to inspect active bus illumination.
           </p>
         </div>
 
-        {/* Dual-Column Matrix with Central Bus Bridge */}
+        {/* Dual-Column Matrix */}
         <div
           data-skills-grid
           className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8"
         >
-          {/* Left Panel: Software & AI */}
+          {/* Left Panel: Software & AI (06 nodes) */}
           <div className="lg:col-span-6">
-            <div className="mb-5 flex items-center justify-between border-b border-[#1E6BFF]/25 pb-3">
+            <div className="mb-5 flex items-center justify-between border-b border-[var(--border-pcb)] pb-3">
               <div className="flex items-center gap-3">
-                <span className="h-2.5 w-2.5 bg-[#1E6BFF] shadow-[0_0_12px_rgba(30,107,255,0.85)]" />
-                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[#F8FAFC] sm:text-2xl">
+                <span className="h-2.5 w-2.5 bg-[#1E6BFF] shadow-[0_0_12px_rgba(30,107,255,0.75)]" />
+                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[var(--text)] sm:text-2xl">
                   Software &amp; AI
                 </h3>
               </div>
-              <span className="font-mono text-[10px] tracking-[0.18em] text-[#38BDF8] uppercase">
-                BUS_A // 07 NODES
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-bright)] uppercase">
+                BUS_A // {String(SKILLS_SOFTWARE.length).padStart(2, '0')} NODES
               </span>
             </div>
 
@@ -214,17 +212,17 @@ const SkillsMatrix = () => {
             </div>
           </div>
 
-          {/* Right Panel: Hardware & 3D */}
+          {/* Right Panel: Hardware & 3D (06 nodes) */}
           <div className="lg:col-span-6">
-            <div className="mb-5 flex items-center justify-between border-b border-[#1E6BFF]/25 pb-3">
+            <div className="mb-5 flex items-center justify-between border-b border-[var(--border-pcb)] pb-3">
               <div className="flex items-center gap-3">
-                <span className="h-2.5 w-2.5 border border-[#38BDF8] bg-[#38BDF8]/30 shadow-[0_0_12px_rgba(56,189,248,0.75)]" />
-                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[#F8FAFC] sm:text-2xl">
+                <span className="h-2.5 w-2.5 border border-[#1E6BFF] bg-[#1E6BFF]/25 shadow-[0_0_12px_rgba(56,189,248,0.6)] dark:border-[#38BDF8] dark:bg-[#38BDF8]/30" />
+                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[var(--text)] sm:text-2xl">
                   Hardware &amp; 3D
                 </h3>
               </div>
-              <span className="font-mono text-[10px] tracking-[0.18em] text-[#38BDF8] uppercase">
-                BUS_B // 06 NODES
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-bright)] uppercase">
+                BUS_B // {String(SKILLS_HARDWARE.length).padStart(2, '0')} NODES
               </span>
             </div>
 
@@ -233,20 +231,20 @@ const SkillsMatrix = () => {
                 <SkillNode key={skill.pin} skill={skill} />
               ))}
             </div>
-
-            {/* Inter-bus Telemetry Bridge Footer Block */}
-            <div className="mt-3.5 flex items-center justify-between border border-dashed border-[#1E6BFF]/30 bg-[#080B13]/90 px-5 py-4 font-mono text-[10px] tracking-[0.18em] uppercase">
-              <span className="text-[#94A3B8]">
-                BRIDGE: <span className="text-[#F8FAFC]">ML_MODEL</span>
-              </span>
-              <div className="mx-4 flex flex-1 items-center gap-1">
-                <span className="h-px flex-1 bg-gradient-to-r from-[#1E6BFF] to-[#38BDF8]" />
-                <span className="h-1.5 w-1.5 rotate-45 bg-[#38BDF8]" />
-                <span className="h-px flex-1 bg-gradient-to-r from-[#38BDF8] to-[#1E6BFF]" />
-              </div>
-              <span className="text-[#38BDF8]">EDGE_ACTUATION</span>
-            </div>
           </div>
+        </div>
+
+        {/* Full-Width Inter-bus Telemetry Bridge */}
+        <div className="mt-6 flex items-center justify-between border border-dashed border-[var(--border-pcb)] bg-[var(--surface-glass)] px-5 py-4 font-mono text-[10px] tracking-[0.18em] uppercase">
+          <span className="text-[var(--text-muted)]">
+            BRIDGE: <span className="text-[var(--text)]">AI_ENGINE</span>
+          </span>
+          <div className="mx-4 flex flex-1 items-center gap-1">
+            <span className="h-px flex-1 bg-gradient-to-r from-[#1E6BFF] to-[#38BDF8]" />
+            <span className="h-1.5 w-1.5 rotate-45 bg-[#1E6BFF] dark:bg-[#38BDF8]" />
+            <span className="h-px flex-1 bg-gradient-to-r from-[#38BDF8] to-[#1E6BFF]" />
+          </div>
+          <span className="text-[var(--accent-bright)]">EDGE_ACTUATION</span>
         </div>
       </div>
     </section>

@@ -25,32 +25,32 @@ const ProjectModal = ({ project, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-[#05060A]/88 p-4 backdrop-blur-xl sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-[var(--modal-backdrop)] p-4 backdrop-blur-xl sm:p-6"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto corner-ticks border border-[#1E6BFF]/45 bg-[#0C101A] shadow-[0_0_80px_rgba(0,71,171,0.45)]"
+        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto corner-ticks border border-[var(--border-pcb-strong)] bg-[var(--surface)] shadow-[0_0_80px_rgba(0,71,171,0.38)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#1E6BFF]/22 bg-[#0C101A]/95 px-6 py-4 backdrop-blur-md">
-          <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.22em] text-[#38BDF8] uppercase">
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--border-pcb)] bg-[var(--surface-glass)] px-6 py-4 backdrop-blur-md">
+          <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
             <span>{project.code}</span>
             <span className="text-[#1E6BFF]">//</span>
-            <span className="text-[#94A3B8]">{project.categoryLabel}</span>
+            <span className="text-[var(--text-muted)]">{project.categoryLabel}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="flex h-9 w-9 items-center justify-center border border-[#1E6BFF]/35 bg-[#05060A] text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8]"
+            className="flex h-9 w-9 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
           >
             <X size={16} />
           </button>
         </div>
 
         {/* Visual Stage */}
-        <div className="group aspect-[16/8.2] w-full border-b border-[#1E6BFF]/20 bg-[#05060A]">
+        <div className="group aspect-[16/8.2] w-full border-b border-[var(--border-pcb)] bg-[#070A12]">
           <ProjectVisuals project={project} />
         </div>
 
@@ -60,15 +60,15 @@ const ProjectModal = ({ project, onClose }) => {
             <div>
               <h3
                 id="project-modal-title"
-                className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#F8FAFC] sm:text-4xl"
+                className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[var(--text)] sm:text-4xl"
               >
                 {project.title}
               </h3>
-              <p className="mt-1.5 font-mono text-xs tracking-[0.14em] text-[#38BDF8] uppercase">
+              <p className="mt-1.5 font-mono text-xs tracking-[0.14em] text-[var(--accent-bright)] uppercase">
                 {project.subtitle}
               </p>
             </div>
-            <span className="border border-[#1E6BFF]/30 bg-[#05060A] px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[#94A3B8] uppercase">
+            <span className="border border-[var(--border-pcb)] bg-[var(--bg)] px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
               {project.year}
             </span>
           </div>
@@ -78,7 +78,7 @@ const ProjectModal = ({ project, onClose }) => {
               <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-[#1E6BFF] uppercase">
                 OVERVIEW
               </div>
-              <p className="text-sm leading-relaxed text-[#F8FAFC]/88 sm:text-[15px]">
+              <p className="text-sm leading-relaxed text-[var(--text)]/90 sm:text-[15px]">
                 {project.summary}
               </p>
             </div>
@@ -86,20 +86,20 @@ const ProjectModal = ({ project, onClose }) => {
               <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-[#1E6BFF] uppercase">
                 SYSTEM ARCHITECTURE
               </div>
-              <p className="text-sm leading-relaxed text-[#94A3B8] sm:text-[15px]">
+              <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15px]">
                 {project.architecture}
               </p>
             </div>
           </div>
 
           {/* Metrics Row */}
-          <div className="mt-7 grid grid-cols-1 gap-px border border-[#1E6BFF]/20 bg-[#1E6BFF]/20 sm:grid-cols-3">
+          <div className="mt-7 grid grid-cols-1 gap-px border border-[var(--border-pcb)] bg-[var(--border-pcb)] sm:grid-cols-3">
             {project.metrics.map((m) => (
-              <div key={m.label} className="bg-[#05060A] px-4 py-3.5">
-                <div className="font-mono text-[9px] tracking-[0.2em] text-[#94A3B8] uppercase">
+              <div key={m.label} className="bg-[var(--bg)] px-4 py-3.5">
+                <div className="font-mono text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase">
                   {m.label}
                 </div>
-                <div className="mt-1 font-display text-sm font-bold tracking-wide text-[#F8FAFC] uppercase">
+                <div className="mt-1 font-display text-sm font-bold tracking-wide text-[var(--text)] uppercase">
                   {m.value}
                 </div>
               </div>
@@ -107,12 +107,12 @@ const ProjectModal = ({ project, onClose }) => {
           </div>
 
           {/* Stack & Repo Link */}
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#1E6BFF]/18 pt-6">
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-pcb)] pt-6">
             <div className="flex flex-wrap gap-2">
               {project.stack.map((tech) => (
                 <span
                   key={tech}
-                  className="border border-[#1E6BFF]/28 bg-[#05060A] px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[#94A3B8] uppercase"
+                  className="border border-[var(--border-pcb)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase"
                 >
                   {tech}
                 </span>
@@ -123,7 +123,7 @@ const ProjectModal = ({ project, onClose }) => {
               href={project.repoUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/15 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#F8FAFC] uppercase transition-all hover:bg-[#1E6BFF]"
+              className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
             >
               <Github size={14} />
               <span>VIEW ON GITHUB</span>
@@ -236,11 +236,11 @@ const Projects = ({ onModalChange }) => {
         {/* Editorial Chapter Header */}
         <div className="flex flex-col justify-between gap-7 xl:flex-row xl:items-end">
           <div data-projects-reveal className="min-w-0">
-            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[#38BDF8] uppercase">
+            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
               <span>01 // SELECTED_BUILDS</span>
             </div>
-            <h2 className="font-display text-[clamp(2rem,4.6vw,4.35rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[#F8FAFC]">
+            <h2 className="font-display text-[clamp(2rem,4.6vw,4.35rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
               ENGINEERED
               <br />
               <span className="text-[#1E6BFF]">SYSTEMS</span>
@@ -265,8 +265,8 @@ const Projects = ({ onModalChange }) => {
                   onClick={() => setActiveCategory(cat.id)}
                   className={`flex items-center gap-2 whitespace-nowrap border px-3 py-2 font-mono text-[10px] tracking-[0.14em] uppercase transition-all duration-300 ${
                     active
-                      ? 'border-[#38BDF8] bg-[#1E6BFF] text-[#F8FAFC] shadow-[0_0_24px_rgba(30,107,255,0.45)]'
-                      : 'border-[#1E6BFF]/25 bg-[#0C101A]/90 text-[#94A3B8] hover:border-[#38BDF8]/55 hover:text-[#F8FAFC]'
+                      ? 'border-[#1E6BFF] bg-[#1E6BFF] text-[#F8FAFC] shadow-[0_0_24px_rgba(30,107,255,0.42)] dark:border-[#38BDF8]'
+                      : 'border-[var(--border-pcb)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:border-[var(--accent-bright)] hover:text-[var(--text)]'
                   }`}
                 >
                   <span>{cat.label}</span>
@@ -307,18 +307,18 @@ const Projects = ({ onModalChange }) => {
                 className={`group pcb-surface-interactive corner-ticks flex flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#38BDF8] ${colSpan}`}
               >
                 {/* Top Metadata Bar */}
-                <div className="flex items-center justify-between border-b border-[#1E6BFF]/16 px-5 py-3 font-mono text-[10px] tracking-[0.18em] uppercase">
+                <div className="flex items-center justify-between border-b border-[var(--border-pcb)] px-5 py-3 font-mono text-[10px] tracking-[0.18em] uppercase">
                   <div className="flex items-center gap-2.5">
-                    <span className="text-[#38BDF8]">{project.code}</span>
+                    <span className="text-[var(--accent-bright)]">{project.code}</span>
                     <span className="text-[#1E6BFF]/60">/</span>
-                    <span className="text-[#94A3B8]">{project.categoryLabel}</span>
+                    <span className="text-[var(--text-muted)]">{project.categoryLabel}</span>
                   </div>
-                  <span className="text-[#94A3B8]/80">{project.year}</span>
+                  <span className="text-[var(--text-muted)]">{project.year}</span>
                 </div>
 
                 {/* Visual Viewport */}
                 <div
-                  className={`relative w-full overflow-hidden border-b border-[#1E6BFF]/16 ${
+                  className={`relative w-full overflow-hidden border-b border-[var(--border-pcb)] bg-[#070A12] ${
                     isWide ? 'aspect-[16/8.6]' : 'aspect-[16/10]'
                   }`}
                 >
@@ -330,14 +330,14 @@ const Projects = ({ onModalChange }) => {
                   <div>
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <h3 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#F8FAFC] transition-colors group-hover:text-[#38BDF8] sm:text-[1.7rem]">
+                        <h3 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[var(--text)] transition-colors group-hover:text-[var(--accent-bright)] sm:text-[1.7rem]">
                           {project.title}
                         </h3>
                         <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#1E6BFF] uppercase sm:text-[11px]">
                           {project.subtitle}
                         </p>
                       </div>
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#1E6BFF]/30 bg-[#05060A] text-[#94A3B8] transition-all duration-300 group-hover:border-[#38BDF8] group-hover:bg-[#1E6BFF] group-hover:text-[#F8FAFC]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text-muted)] transition-all duration-300 group-hover:border-[#1E6BFF] group-hover:bg-[#1E6BFF] group-hover:text-[#F8FAFC]">
                         <ArrowUpRight
                           size={16}
                           className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
@@ -345,24 +345,24 @@ const Projects = ({ onModalChange }) => {
                       </span>
                     </div>
 
-                    <p className="mt-4 text-sm leading-relaxed text-[#94A3B8]">
+                    <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
                       {project.summary}
                     </p>
                   </div>
 
                   {/* Tech Stack Chips */}
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E6BFF]/14 pt-4">
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-pcb-soft)] pt-4">
                     <div className="flex flex-wrap gap-1.5">
                       {project.stack.slice(0, 4).map((tech) => (
                         <span
                           key={tech}
-                          className="border border-[#1E6BFF]/22 bg-[#05060A]/90 px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-[#94A3B8] uppercase transition-colors group-hover:border-[#1E6BFF]/45 group-hover:text-[#F8FAFC]/85"
+                          className="border border-[var(--border-pcb)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-[var(--text-muted)] uppercase transition-colors group-hover:border-[#1E6BFF]/45 group-hover:text-[var(--text)]"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
-                    <span className="font-mono text-[9px] tracking-[0.16em] text-[#38BDF8]/70 uppercase">
+                    <span className="font-mono text-[9px] tracking-[0.16em] text-[var(--accent-bright)] uppercase">
                       {String(idx + 1).padStart(2, '0')} // OPEN
                     </span>
                   </div>
