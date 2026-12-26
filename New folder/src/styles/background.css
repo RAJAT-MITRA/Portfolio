@@ -1,0 +1,195 @@
+/* =========================================
+   1. MAIN CONTAINER
+   ========================================= */
+.circuit-bg-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -10;
+  background-color: #0d0d14; /* Deep, rich tech black */
+  overflow: hidden;
+  pointer-events: none; /* Let clicks pass through to your portfolio buttons */
+}
+
+.svg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* =========================================
+   2. SVG STYLING (The Lines)
+   ========================================= */
+/* Faint Base Traces */
+.trace-base {
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 2px;
+  color: rgba(255, 255, 255, 0.12); 
+}
+
+/* Neon Glow Traces (for both Pulses and Flashlight) */
+.trace-glow {
+  stroke: #3ee6e6; 
+  stroke-width: 2.5px; 
+  color: #3ee6e6;
+  filter: drop-shadow(0 0 8px rgba(62, 230, 230, 0.8)); 
+}
+
+/* =========================================
+   3. THE FLASHLIGHT HOVER EFFECT
+   ========================================= */
+.flashlight-mask-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  
+  /* Masks the bright cyan traces so they ONLY appear near your mouse */
+  -webkit-mask-image: radial-gradient(
+    350px circle at var(--mouse-x) var(--mouse-y), 
+    black 0%, 
+    rgba(0, 0, 0, 0.3) 40%,
+    transparent 70%
+  );
+  mask-image: radial-gradient(
+    350px circle at var(--mouse-x) var(--mouse-y), 
+    black 0%, 
+    rgba(0, 0, 0, 0.3) 40%,
+    transparent 70%
+  );
+}
+
+/* =========================================
+   4. THE RANDOM MOVING PULSES
+   ========================================= */
+.pulses-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.electric-pulse {
+  position: absolute;
+  border-radius: 50%;
+  background: #3ee6e6; /* Bright cyan data bursts */
+  filter: blur(12px);
+  opacity: 0;
+}
+
+/* Large horizontal sweep */
+.sweep-x-1 {
+  width: 600px;
+  height: 50px;
+  top: 30%;
+  left: -600px;
+  animation: sweep-right 12s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Vertical downward flow */
+.sweep-y-1 {
+  width: 50px;
+  height: 600px;
+  top: -600px;
+  left: 60%;
+  animation: sweep-down 15s cubic-bezier(0.4, 0, 0.2, 1) infinite 3s;
+}
+
+/* Small, quick localized node flash */
+.localized-burst-1 {
+  width: 100px;
+  height: 100px;
+  top: 70%;
+  left: 20%;
+  background: #ffffff; /* White variant */
+  animation: random-burst 8s infinite 2s;
+}
+
+/* Concentrated data flash */
+.localized-burst-2 {
+  width: 200px;
+  height: 50px;
+  top: 45%;
+  left: 65%;
+  animation: random-burst 10s infinite 5s;
+}
+
+/* Massive diagonal scan */
+.sweep-diag-1 {
+  width: 1000px;
+  height: 60px;
+  top: -200px;
+  left: -200px;
+  transform: rotate(45deg);
+  animation: sweep-diag 18s ease-in-out infinite 4s;
+}
+
+/* --- ANIMATION KEYFRAMES --- */
+/* (Updated sizes to guarantee they cross the giant 1920x1080 canvas) */
+@keyframes sweep-right {
+  0% { transform: translateX(0); opacity: 0; }
+  10% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  100% { transform: translateX(2500px); opacity: 0; }
+}
+
+@keyframes sweep-down {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.7; }
+  100% { transform: translateY(1800px); opacity: 0; }
+}
+
+@keyframes random-burst {
+  0% { opacity: 0; }
+  10% { opacity: 0.7; transform: scale(0.9); }
+  20% { opacity: 0; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.1); }
+}
+
+@keyframes sweep-diag {
+  0% { transform: translate(0, 0) rotate(45deg); opacity: 0; }
+  20% { opacity: 0.5; }
+  80% { opacity: 0.5; }
+  100% { transform: translate(2500px, 2500px) rotate(45deg); opacity: 0; }
+}
+.circuit-bg-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -10;
+  
+  /* 1. A deep radial gradient instead of flat black */
+  background: radial-gradient(circle at center, #13131c 0%, #08080b 100%);
+  
+  /* 2. The microscopic tech dot-grid */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+
+  background-size: 40px 40px; /* Spaces the dots out nicely */
+  
+  overflow: hidden;
+  pointer-events: none; 
+}
+/* Makes the little connection dots pulse softly */
+.trace-base circle {
+  animation: node-breathe 4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Stagger the blinking so they don't all pulse at the exact same time */
+.trace-base circle:nth-child(odd) {
+  animation-delay: 2s;
+  animation-duration: 5s;
+}
+
+@keyframes node-breathe {
+  0% { opacity: 0.3; fill: rgba(255, 255, 255, 0.12); }
+  50% { opacity: 1; fill: #3ee6e6; filter: drop-shadow(0 0 5px #3ee6e6); }
+  100% { opacity: 0.3; fill: rgba(255, 255, 255, 0.12); }
+}

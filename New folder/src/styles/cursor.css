@@ -1,0 +1,53 @@
+/* 1. HIDE THE DEFAULT SYSTEM CURSOR globally */
+body, a, button, .project-card, .stack-card, .team-horizontal-card, .contact-item {
+  cursor: none !important; 
+}
+
+/* 2. THE INNER DOT (Smooth & Glowing) */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  
+  width: 6px;
+  height: 6px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  
+  /* Centers the 6px dot perfectly */
+  margin-top: -3px;
+  margin-left: -3px;
+  
+  /* The nice tight glow */
+  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  z-index: 10000;
+  mix-blend-mode: difference;
+}
+/* 3. THE OUTER RING (Larger, Responsive) */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  
+  width: 30px;
+  height: 30px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  
+  /* Centers the ring */
+  margin-top: -15px;
+  margin-left: -15px;
+  
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  transition: none; /* Remove transition for smooth tracking */
+}
+
+/* 4. SMOOTH TRACKING WITHOUT LAG */
+.cursor-dot,
+.cursor-ring {
+  will-change: transform;
+  transform: translate3d(0, 0, 0); /* GPU acceleration */
+}

@@ -1,0 +1,256 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  Box,
+  Braces,
+  BrainCircuit,
+  CircuitBoard,
+  Cpu,
+  Database,
+  Gamepad2,
+  Layers,
+  Microchip,
+  Radio,
+  ScanEye,
+  Terminal,
+  Wifi,
+} from 'lucide-react';
+import { SKILLS_HARDWARE, SKILLS_SOFTWARE } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const ICON_MAP = {
+  Terminal,
+  Braces,
+  Cpu,
+  Layers,
+  Database,
+  BrainCircuit,
+  ScanEye,
+  CircuitBoard,
+  Microchip,
+  Radio,
+  Wifi,
+  Gamepad2,
+  Box,
+};
+
+const SkillNode = ({ skill }) => {
+  const Icon = ICON_MAP[skill.icon] || Cpu;
+  const nodeRef = useRef(null);
+
+  const handlePointerMove = (e) => {
+    const el = nodeRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
+  return (
+    <div
+      ref={nodeRef}
+      onPointerMove={handlePointerMove}
+      data-skill-node
+      data-cursor-label="NODE"
+      className="group relative overflow-hidden border border-[#1E6BFF]/22 bg-[#0C101A]/92 p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#38BDF8]/70 hover:shadow-[0_0_28px_rgba(30,107,255,0.28)] sm:p-5"
+      style={{ '--mx': '50%', '--my': '50%' }}
+    >
+      {/* Dynamic cursor-tracked cobalt glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        style={{
+          background:
+            'radial-gradient(220px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.16), rgba(30, 107, 255, 0.08) 40%, transparent 72%)',
+        }}
+      />
+
+      {/* Micro PCB pin ticks on top edge */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-4 top-0 flex gap-1.5 opacity-40 transition-opacity group-hover:opacity-100"
+      >
+        <span className="h-1 w-0.5 bg-[#1E6BFF] group-hover:bg-[#38BDF8]" />
+        <span className="h-1 w-0.5 bg-[#1E6BFF] group-hover:bg-[#38BDF8]" />
+        <span className="h-1 w-0.5 bg-[#1E6BFF] group-hover:bg-[#38BDF8]" />
+      </div>
+
+      {/* Top metadata row */}
+      <div className="relative z-10 flex items-center justify-between font-mono text-[9px] tracking-[0.18em] uppercase">
+        <span className="text-[#94A3B8]/80 transition-colors group-hover:text-[#38BDF8]">
+          {skill.pin}
+        </span>
+        <span className="flex items-center gap-1.5 text-[#1E6BFF] transition-colors group-hover:text-[#38BDF8]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#1E6BFF] transition-all duration-300 group-hover:bg-[#38BDF8] group-hover:shadow-[0_0_8px_#38BDF8]" />
+          {skill.bus}
+        </span>
+      </div>
+
+      {/* Main Node Content */}
+      <div className="relative z-10 mt-4 flex items-center gap-3.5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#1E6BFF]/30 bg-[#05060A] text-[#1E6BFF] transition-all duration-300 group-hover:border-[#38BDF8] group-hover:text-[#38BDF8] group-hover:shadow-[0_0_16px_rgba(56,189,248,0.3)]">
+          <Icon size={20} strokeWidth={1.7} />
+        </div>
+        <div className="min-w-0">
+          <h4 className="truncate font-display text-base font-bold uppercase tracking-tight text-[#F8FAFC] sm:text-lg">
+            {skill.name}
+          </h4>
+          <p className="mt-0.5 truncate font-mono text-[10px] tracking-[0.08em] text-[#94A3B8]">
+            {skill.role}
+          </p>
+        </div>
+      </div>
+
+      {/* Bottom animated trace line */}
+      <span
+        aria-hidden="true"
+        className="absolute bottom-0 left-0 h-[1.5px] w-0 bg-gradient-to-r from-[#0047AB] via-[#1E6BFF] to-[#38BDF8] transition-all duration-500 ease-out group-hover:w-full"
+      />
+    </div>
+  );
+};
+
+const SkillsMatrix = () => {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '[data-skills-header]',
+        { y: 26, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 90%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        '[data-skill-node]',
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.5,
+          stagger: { amount: 0.35, from: 'start' },
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 88%',
+            once: true,
+          },
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      id="skills"
+      ref={sectionRef}
+      className="relative z-10 w-full py-20 sm:py-28 lg:py-32"
+    >
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+        {/* Chapter Header */}
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div data-skills-header>
+            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[#38BDF8] uppercase">
+              <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
+              <span>02 // TECH_MATRIX</span>
+            </div>
+            <h2 className="font-display text-[clamp(2.05rem,6vw,5.1rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[#F8FAFC]">
+              STACK &amp;
+              <br />
+              <span className="text-[#1E6BFF]">HARDWARE</span>
+            </h2>
+          </div>
+
+          <p
+            data-skills-header
+            className="max-w-md border-l border-[#1E6BFF]/40 pl-4 font-mono text-xs leading-relaxed tracking-[0.06em] text-[#94A3B8]"
+          >
+            Dual-domain architecture spanning software intelligence and physical computing. Hover any IC node to inspect active bus illumination.
+          </p>
+        </div>
+
+        {/* Dual-Column Matrix with Central Bus Bridge */}
+        <div
+          data-skills-grid
+          className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8"
+        >
+          {/* Left Panel: Software & AI */}
+          <div className="lg:col-span-6">
+            <div className="mb-5 flex items-center justify-between border-b border-[#1E6BFF]/25 pb-3">
+              <div className="flex items-center gap-3">
+                <span className="h-2.5 w-2.5 bg-[#1E6BFF] shadow-[0_0_12px_rgba(30,107,255,0.85)]" />
+                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[#F8FAFC] sm:text-2xl">
+                  Software &amp; AI
+                </h3>
+              </div>
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[#38BDF8] uppercase">
+                BUS_A // 07 NODES
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              {SKILLS_SOFTWARE.map((skill) => (
+                <SkillNode key={skill.pin} skill={skill} />
+              ))}
+            </div>
+          </div>
+
+          {/* Right Panel: Hardware & 3D */}
+          <div className="lg:col-span-6">
+            <div className="mb-5 flex items-center justify-between border-b border-[#1E6BFF]/25 pb-3">
+              <div className="flex items-center gap-3">
+                <span className="h-2.5 w-2.5 border border-[#38BDF8] bg-[#38BDF8]/30 shadow-[0_0_12px_rgba(56,189,248,0.75)]" />
+                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[#F8FAFC] sm:text-2xl">
+                  Hardware &amp; 3D
+                </h3>
+              </div>
+              <span className="font-mono text-[10px] tracking-[0.18em] text-[#38BDF8] uppercase">
+                BUS_B // 06 NODES
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              {SKILLS_HARDWARE.map((skill) => (
+                <SkillNode key={skill.pin} skill={skill} />
+              ))}
+            </div>
+
+            {/* Inter-bus Telemetry Bridge Footer Block */}
+            <div className="mt-3.5 flex items-center justify-between border border-dashed border-[#1E6BFF]/30 bg-[#080B13]/90 px-5 py-4 font-mono text-[10px] tracking-[0.18em] uppercase">
+              <span className="text-[#94A3B8]">
+                BRIDGE: <span className="text-[#F8FAFC]">ML_MODEL</span>
+              </span>
+              <div className="mx-4 flex flex-1 items-center gap-1">
+                <span className="h-px flex-1 bg-gradient-to-r from-[#1E6BFF] to-[#38BDF8]" />
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#38BDF8]" />
+                <span className="h-px flex-1 bg-gradient-to-r from-[#38BDF8] to-[#1E6BFF]" />
+              </div>
+              <span className="text-[#38BDF8]">EDGE_ACTUATION</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default SkillsMatrix;

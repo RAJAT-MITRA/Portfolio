@@ -1,0 +1,384 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, Github, X } from 'lucide-react';
+import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
+import ProjectVisuals from './ProjectVisuals';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const ProjectModal = ({ project, onClose }) => {
+  useEffect(() => {
+    if (!project) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [project, onClose]);
+
+  if (!project || typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-[#05060A]/88 p-4 backdrop-blur-xl sm:p-6"
+      onClick={onClose}
+    >
+      <div
+        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto corner-ticks border border-[#1E6BFF]/45 bg-[#0C101A] shadow-[0_0_80px_rgba(0,71,171,0.45)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header Bar */}
+        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#1E6BFF]/22 bg-[#0C101A]/95 px-6 py-4 backdrop-blur-md">
+          <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.22em] text-[#38BDF8] uppercase">
+            <span>{project.code}</span>
+            <span className="text-[#1E6BFF]">//</span>
+            <span className="text-[#94A3B8]">{project.categoryLabel}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close project details"
+            className="flex h-9 w-9 items-center justify-center border border-[#1E6BFF]/35 bg-[#05060A] text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8]"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {/* Visual Stage */}
+        <div className="group aspect-[16/8.2] w-full border-b border-[#1E6BFF]/20 bg-[#05060A]">
+          <ProjectVisuals project={project} />
+        </div>
+
+        {/* Content */}
+        <div className="p-6 sm:p-9">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h3
+                id="project-modal-title"
+                className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[#F8FAFC] sm:text-4xl"
+              >
+                {project.title}
+              </h3>
+              <p className="mt-1.5 font-mono text-xs tracking-[0.14em] text-[#38BDF8] uppercase">
+                {project.subtitle}
+              </p>
+            </div>
+            <span className="border border-[#1E6BFF]/30 bg-[#05060A] px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[#94A3B8] uppercase">
+              {project.year}
+            </span>
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+              <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-[#1E6BFF] uppercase">
+                OVERVIEW
+              </div>
+              <p className="text-sm leading-relaxed text-[#F8FAFC]/88 sm:text-[15px]">
+                {project.summary}
+              </p>
+            </div>
+            <div>
+              <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-[#1E6BFF] uppercase">
+                SYSTEM ARCHITECTURE
+              </div>
+              <p className="text-sm leading-relaxed text-[#94A3B8] sm:text-[15px]">
+                {project.architecture}
+              </p>
+            </div>
+          </div>
+
+          {/* Metrics Row */}
+          <div className="mt-7 grid grid-cols-1 gap-px border border-[#1E6BFF]/20 bg-[#1E6BFF]/20 sm:grid-cols-3">
+            {project.metrics.map((m) => (
+              <div key={m.label} className="bg-[#05060A] px-4 py-3.5">
+                <div className="font-mono text-[9px] tracking-[0.2em] text-[#94A3B8] uppercase">
+                  {m.label}
+                </div>
+                <div className="mt-1 font-display text-sm font-bold tracking-wide text-[#F8FAFC] uppercase">
+                  {m.value}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Stack & Repo Link */}
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#1E6BFF]/18 pt-6">
+            <div className="flex flex-wrap gap-2">
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="border border-[#1E6BFF]/28 bg-[#05060A] px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[#94A3B8] uppercase"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/15 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#F8FAFC] uppercase transition-all hover:bg-[#1E6BFF]"
+            >
+              <Github size={14} />
+              <span>VIEW ON GITHUB</span>
+              <ArrowUpRight size={14} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
+const Projects = ({ onModalChange }) => {
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [selectedProject, setSelectedProject] = useState(null);
+  const sectionRef = useRef(null);
+  const gridRef = useRef(null);
+
+  const filteredProjects = useMemo(() => {
+    if (activeCategory === 'all') return PROJECTS;
+    return PROJECTS.filter((p) => p.category === activeCategory);
+  }, [activeCategory]);
+
+  const counts = useMemo(() => {
+    const map = { all: PROJECTS.length };
+    for (const cat of PROJECT_CATEGORIES) {
+      if (cat.id !== 'all') {
+        map[cat.id] = PROJECTS.filter((p) => p.category === cat.id).length;
+      }
+    }
+    return map;
+  }, []);
+
+  useEffect(() => {
+    onModalChange?.(Boolean(selectedProject));
+  }, [selectedProject, onModalChange]);
+
+  // Initial scroll reveal for section header
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('[data-projects-reveal]', {
+        y: 34,
+        opacity: 0,
+        duration: 0.85,
+        stagger: 0.1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 78%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Alternating left/right slide-in animations for each project card
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cards = gridRef.current?.querySelectorAll('[data-project-card]');
+    if (!cards?.length) return;
+
+    if (reduced) {
+      gsap.set(cards, { x: 0, opacity: 1 });
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      cards.forEach((card, index) => {
+        const fromX = index % 2 === 0 ? -120 : 120;
+        gsap.fromTo(
+          card,
+          { x: fromX, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'willChange',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 90%',
+              toggleActions: 'play none none reverse',
+              invalidateOnRefresh: true,
+            },
+          }
+        );
+      });
+    }, gridRef);
+
+    const timer = setTimeout(() => ScrollTrigger.refresh(), 100);
+    return () => {
+      clearTimeout(timer);
+      ctx.revert();
+    };
+  }, [activeCategory]);
+
+  return (
+    <section
+      id="projects"
+      ref={sectionRef}
+      className="relative z-10 w-full overflow-x-hidden py-20 sm:py-28 lg:py-32"
+    >
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+        {/* Editorial Chapter Header */}
+        <div className="flex flex-col justify-between gap-7 xl:flex-row xl:items-end">
+          <div data-projects-reveal className="min-w-0">
+            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[#38BDF8] uppercase">
+              <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
+              <span>01 // SELECTED_BUILDS</span>
+            </div>
+            <h2 className="font-display text-[clamp(2rem,4.6vw,4.35rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[#F8FAFC]">
+              ENGINEERED
+              <br />
+              <span className="text-[#1E6BFF]">SYSTEMS</span>
+            </h2>
+          </div>
+
+          {/* Category Filter Tabs */}
+          <div
+            data-projects-reveal
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap gap-2 xl:shrink-0 xl:flex-nowrap"
+          >
+            {PROJECT_CATEGORIES.map((cat) => {
+              const active = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`flex items-center gap-2 whitespace-nowrap border px-3 py-2 font-mono text-[10px] tracking-[0.14em] uppercase transition-all duration-300 ${
+                    active
+                      ? 'border-[#38BDF8] bg-[#1E6BFF] text-[#F8FAFC] shadow-[0_0_24px_rgba(30,107,255,0.45)]'
+                      : 'border-[#1E6BFF]/25 bg-[#0C101A]/90 text-[#94A3B8] hover:border-[#38BDF8]/55 hover:text-[#F8FAFC]'
+                  }`}
+                >
+                  <span>{cat.label}</span>
+                  <span className={active ? 'text-[#F8FAFC]/80' : 'text-[#1E6BFF]'}>
+                    {String(counts[cat.id]).padStart(2, '0')}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Asymmetric Editorial Bento Grid */}
+        <div
+          ref={gridRef}
+          className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-12 md:gap-6"
+        >
+          {filteredProjects.map((project, idx) => {
+            const colSpan =
+              activeCategory === 'all' ? project.span : 'md:col-span-6';
+            const isWide =
+              activeCategory === 'all' && project.span.includes('col-span-7');
+
+            return (
+              <article
+                key={project.id}
+                data-project-card
+                role="button"
+                tabIndex={0}
+                data-cursor-label="SPEC"
+                onClick={() => setSelectedProject(project)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedProject(project);
+                  }
+                }}
+                className={`group pcb-surface-interactive corner-ticks flex flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#38BDF8] ${colSpan}`}
+              >
+                {/* Top Metadata Bar */}
+                <div className="flex items-center justify-between border-b border-[#1E6BFF]/16 px-5 py-3 font-mono text-[10px] tracking-[0.18em] uppercase">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-[#38BDF8]">{project.code}</span>
+                    <span className="text-[#1E6BFF]/60">/</span>
+                    <span className="text-[#94A3B8]">{project.categoryLabel}</span>
+                  </div>
+                  <span className="text-[#94A3B8]/80">{project.year}</span>
+                </div>
+
+                {/* Visual Viewport */}
+                <div
+                  className={`relative w-full overflow-hidden border-b border-[#1E6BFF]/16 ${
+                    isWide ? 'aspect-[16/8.6]' : 'aspect-[16/10]'
+                  }`}
+                >
+                  <ProjectVisuals project={project} />
+                </div>
+
+                {/* Card Copy */}
+                <div className="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[#F8FAFC] transition-colors group-hover:text-[#38BDF8] sm:text-[1.7rem]">
+                          {project.title}
+                        </h3>
+                        <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#1E6BFF] uppercase sm:text-[11px]">
+                          {project.subtitle}
+                        </p>
+                      </div>
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#1E6BFF]/30 bg-[#05060A] text-[#94A3B8] transition-all duration-300 group-hover:border-[#38BDF8] group-hover:bg-[#1E6BFF] group-hover:text-[#F8FAFC]">
+                        <ArrowUpRight
+                          size={16}
+                          className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        />
+                      </span>
+                    </div>
+
+                    <p className="mt-4 text-sm leading-relaxed text-[#94A3B8]">
+                      {project.summary}
+                    </p>
+                  </div>
+
+                  {/* Tech Stack Chips */}
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#1E6BFF]/14 pt-4">
+                    <div className="flex flex-wrap gap-1.5">
+                      {project.stack.slice(0, 4).map((tech) => (
+                        <span
+                          key={tech}
+                          className="border border-[#1E6BFF]/22 bg-[#05060A]/90 px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-[#94A3B8] uppercase transition-colors group-hover:border-[#1E6BFF]/45 group-hover:text-[#F8FAFC]/85"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="font-mono text-[9px] tracking-[0.16em] text-[#38BDF8]/70 uppercase">
+                      {String(idx + 1).padStart(2, '0')} // OPEN
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
+    </section>
+  );
+};
+
+export default Projects;

@@ -1,0 +1,158 @@
+/* Card Styles */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.glass-card {
+  background: rgba(10, 31, 60, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--highlight-neon);
+}
+
+.card-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+}
+
+.card-text {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* Timeline Styles */
+.timeline {
+  border-left: 2px solid var(--accent-dark-blue);
+  padding-left: 2rem;
+  margin-left: 1rem;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 2.5rem;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -35px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--highlight-neon);
+}
+
+.timeline-date {
+  font-size: 0.85rem;
+  color: var(--highlight-neon);
+  margin-bottom: 0.5rem;
+}
+
+/* Skills Grid */
+.skills-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.skill-tag {
+  background: rgba(30, 144, 255, 0.1);
+  color: var(--text-primary);
+  border: 1px solid rgba(30, 144, 255, 0.2);
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+}
+/* Image Container Styles */
+.card-image-wrapper {
+  width: 100%;
+  height: 200px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  background-color: var(--bg-deep-black);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.glass-card:hover .card-image {
+  transform: scale(1.05);
+}
+
+/* Specific height for Team banners */
+.team-image-wrapper {
+  height: 150px;
+}
+project-card {
+  padding: 0; /* Remove default padding */
+  overflow: hidden; /* Keep rounded corners clean */
+  display: flex;
+  flex-direction: column;
+  background: rgba(10, 31, 60, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--highlight-neon);
+}
+
+.project-image-container {
+  width: 100%;
+  height: 220px; /* Adjust this to make the image area taller or shorter */
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.project-image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.project-card:hover .project-image-container img {
+  transform: scale(1.05); /* Subtle zoom on hover */
+}
+
+.project-content {
+  padding: 1.5rem;
+  flex: 1; /* Ensures buttons or bottom text align nicely if heights differ */
+  display: flex;
+  flex-direction: column;
+}
+/* Centered Title Modifier */
+.section-title.centered {
+  display: block;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+  width: fit-content;
+}
+
+.section-title.centered::after {
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px; /* Creates a clean, uniform centered underline */
+}

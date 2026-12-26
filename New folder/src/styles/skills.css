@@ -1,0 +1,93 @@
+/* =========================================
+   1. SECTION WRAPPER & HEADER
+   ========================================= */
+.skills-section {
+  padding: 80px 40px 80px 40px; /* Accounts for the 260px navbar on the left */
+  min-height: 100vh;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.skills-header {
+  margin-bottom: 3rem;
+}
+
+.skills-header h2 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: 1px;
+  margin-left: 600px;
+}
+
+/* =========================================
+   2. THE 3-TOP, 2-BOTTOM CENTERED LAYOUT
+   ========================================= */
+.skills-container {
+  display: flex;
+  flex-wrap: wrap; /* Allows cards to drop to the next line */
+  justify-content: center; /* PERFECTLY centers the cards on the bottom row */
+  gap: 40px; /* Space between cards */
+  max-width: 1200px; /* Keeps the grid from stretching too far on ultra-wide screens */
+  margin: 0 auto; /* Centers the whole container */
+}
+
+/* =========================================
+   3. THE GLASSMORPHIC CARDS
+   ========================================= */
+.skill-card {
+  /* Fixing the width forces exactly 3 cards per row, pushing the last 2 down */
+  width: 340px; 
+  flex-grow: 0; /* Prevents cards from stretching to fill empty space */
+  
+  background: rgba(13, 15, 22, 0.6); /* Deep dark blue/black transparent background */
+  border: 1px solid rgba(255, 255, 255, 0.05); /* Very subtle border */
+  border-radius: 16px;
+  padding: 30px;
+  backdrop-filter: blur(10px);
+  
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+/* Hover effect: lifts the card slightly and adds a cyan glow */
+.skill-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(62, 230, 230, 0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px rgba(62, 230, 230, 0.1);
+}
+
+.skill-category-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+/* =========================================
+   4. THE PILL TAGS
+   ========================================= */
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.skill-tag {
+  background: rgba(16, 30, 48, 0.8); /* Dark slate blue pill background */
+  border: 1px solid rgba(62, 230, 230, 0.15); /* Faint cyan outline */
+  color: #e2e8f0; /* Crisp light grey/white text */
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 20px; /* Gives the perfect pill shape */
+  transition: all 0.3s ease;
+  cursor: default;
+}
+
+/* Hover effect on individual skill tags */
+.skill-tag:hover {
+  background: rgba(62, 230, 230, 0.1);
+  border-color: rgba(62, 230, 230, 0.5);
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(62, 230, 230, 0.2);
+}

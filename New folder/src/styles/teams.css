@@ -1,0 +1,193 @@
+/* =========================================
+   1. LAYOUT
+   ========================================= */
+.teams-section {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   2. TOP PART: HORIZONTAL CARDS
+   ========================================= */
+.teams-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  /* Max width keeps it from stretching too far on huge monitors */
+  max-width: 2100px; 
+}
+
+.team-horizontal-card {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  background: #111116; /* Deep dark background */
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 1.5rem;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.team-horizontal-card:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  transform: translateY(-3px);
+}
+
+/* THE LOGO BOX */
+.team-logo-box {
+  width: 150px;
+  height: 150px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 10px;
+}
+
+/* Helper classes for the logo backgrounds seen in your image */
+.bg-white { background-color: #ffffff; }
+.bg-dark-blue { background-color: #2b394e; }
+
+.team-logo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* CARD TEXT CONTENT */
+.team-card-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.team-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 0.2rem;
+}
+
+.team-role {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #c9c9d1;
+  margin-bottom: 0.8rem;
+}
+
+.team-desc {
+  font-size: 0.9rem;
+  color: #8b8b99;
+  line-height: 1.6;
+}
+
+/* Responsive fix: Stack vertically on phones */
+@media (max-width: 768px) {
+  .team-horizontal-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+
+/* =========================================
+   3. BOTTOM PART: STACKED IMAGE CARDS
+   ========================================= */
+
+/* Forces the entire stack section into the exact middle of the screen */
+.centered-stack-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6rem;
+  width: 100%;
+}
+
+.image-stack-header {
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.image-stack-container {
+  position: relative; 
+  width: 100%;
+  max-width: 800px; /* Limits spread so left/right cards stay anchored */
+  height: 500px; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 5rem;
+}
+
+/* INDIVIDUAL STACKED CARDS */
+.stack-card {
+  position: absolute; 
+  width: 300px; 
+  height: 400px; 
+  background: #1A1A24;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden; 
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+              border-color 0.3s ease, 
+              box-shadow 0.3s ease, 
+              z-index 0s; 
+  cursor: pointer;
+}
+
+.stack-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; 
+  display: block;
+}
+
+/* Base states for positioning */
+.stack-card--center {
+  z-index: 2; 
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%) scale(1); 
+}
+
+.stack-card--left {
+  z-index: 1; 
+  top: 25px; 
+  left: 50%;
+  transform: translateX(-50%) translateX(-270px) scale(1); 
+}
+
+.stack-card--right {
+  z-index: 1; 
+  top: 25px; 
+  left: 50%;
+  transform: translateX(-50%) translateX(270px) scale(1); 
+}
+
+/* HOVER "POP UP" EFFECTS */
+.stack-card--center:hover {
+  transform: translateX(-50%) scale(1.1);
+  z-index: 10;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+}
+
+.stack-card--left:hover {
+  transform: translateX(-50%) translateX(-270px) scale(1.1);
+  z-index: 10;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+}
+
+.stack-card--right:hover {
+  transform: translateX(-50%) translateX(270px) scale(1.1);
+  z-index: 10;
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+}

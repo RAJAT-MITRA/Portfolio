@@ -1,0 +1,283 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #05060a;
+  --color-carbon: #0c101a;
+  --color-carbon-elevated: #111726;
+  --color-cobalt-deep: #0047ab;
+  --color-cobalt: #1e6bff;
+  --color-circuit: #38bdf8;
+  --color-ink: #f8fafc;
+  --color-ink-muted: #94a3b8;
+  --font-display: "Syne", "Space Grotesk", sans-serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #05060a;
+    color: #f8fafc;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #05060a;
+    color: #f8fafc;
+    overflow-x: clip;
+    min-height: 100svh;
+  }
+
+  ::selection {
+    background-color: rgba(30, 107, 255, 0.35);
+    color: #f8fafc;
+  }
+}
+
+/* Custom cursor active only on fine pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor a,
+  body.has-custom-cursor button,
+  body.has-custom-cursor [role="button"] {
+    cursor: none;
+  }
+}
+
+/* Subtle architectural PCB dot & grid textures */
+.pcb-micro-grid {
+  background-image:
+    linear-gradient(to right, rgba(30, 107, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 107, 255, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.pcb-via-dots {
+  background-image: radial-gradient(rgba(56, 189, 248, 0.16) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Hairline border tokens */
+.pcb-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 16, 26, 0.92) 0%,
+    rgba(8, 11, 18, 0.96) 100%
+  );
+  border: 1px solid rgba(30, 107, 255, 0.2);
+}
+
+.pcb-surface-interactive {
+  background: linear-gradient(
+    180deg,
+    rgba(12, 16, 26, 0.92) 0%,
+    rgba(8, 11, 18, 0.96) 100%
+  );
+  border: 1px solid rgba(30, 107, 255, 0.2);
+  transition:
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pcb-surface-interactive:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(30, 107, 255, 0.25),
+    0 16px 48px -18px rgba(30, 107, 255, 0.42);
+}
+
+/* Editorial chamfered corner accent */
+.corner-ticks {
+  position: relative;
+}
+
+.corner-ticks::before,
+.corner-ticks::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-color: rgba(56, 189, 248, 0.55);
+  transition: all 0.3s ease;
+}
+
+.corner-ticks::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.corner-ticks::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+/* Subtle CRT/display scanline sheen (very restrained) */
+.scan-grid-overlay {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.015) 0px,
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* Text stroke outline utility for kinetic display */
+.text-stroke-cobalt {
+  -webkit-text-stroke: 1.5px rgba(30, 107, 255, 0.72);
+  color: transparent;
+}
+
+.text-stroke-white {
+  -webkit-text-stroke: 1px rgba(248, 250, 252, 0.28);
+  color: transparent;
+}
+
+/* 3D Chip stage keyframes (pure GPU transform/opacity) */
+@keyframes chipFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes orbitSpinSlow {
+  from {
+    transform: rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+
+@keyframes orbitSpinReverse {
+  from {
+    transform: rotateZ(360deg);
+  }
+  to {
+    transform: rotateZ(0deg);
+  }
+}
+
+@keyframes signalDash {
+  from {
+    stroke-dashoffset: 240;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ledPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes scrollPulseDrop {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(220%);
+    opacity: 0;
+  }
+}
+
+.animate-chip-float {
+  animation: chipFloat 6s ease-in-out infinite;
+}
+
+.animate-orbit-slow {
+  animation: orbitSpinSlow 28s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: orbitSpinReverse 18s linear infinite;
+}
+
+.animate-signal-dash {
+  animation: signalDash 3.6s linear infinite;
+}
+
+.animate-led-pulse {
+  animation: ledPulse 2.4s ease-in-out infinite;
+}
+
+.animate-scroll-drop {
+  animation: scrollPulseDrop 2.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Marquee base track */
+@keyframes marqueeTrack {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  animation: marqueeTrack 34s linear infinite;
+}
+
+/* Hide scrollbars cleanly where used */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom sleek obsidian scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05060a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(30, 107, 255, 0.38);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1e6bff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-chip-float,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .animate-signal-dash,
+  .animate-led-pulse,
+  .animate-scroll-drop,
+  .animate-marquee {
+    animation: none !important;
+  }
+}
