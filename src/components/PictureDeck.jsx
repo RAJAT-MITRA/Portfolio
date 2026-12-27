@@ -67,7 +67,7 @@ const PictureDeck = () => {
           <div data-deck-reveal>
             <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
-              <span>04 // FIELD_DECK</span>
+              <span>05 // FIELD_DECK</span>
             </div>
             <h2 className="font-display text-[clamp(2rem,5.4vw,4.6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
               BUILD <span className="text-[#1E6BFF]">ARCHIVE</span>

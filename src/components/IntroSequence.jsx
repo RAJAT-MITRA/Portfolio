@@ -281,15 +281,15 @@ const IntroSequence = ({
         id="intro-stage"
         className="relative h-svh w-full overflow-hidden bg-[var(--bg)] transition-colors duration-300"
       >
-        {/* Ambient Blurred Cobalt Aura behind Portrait */}
+        {/* Ambient Blurred Cobalt Aura behind Portrait (pure radial gradient — zero blur pass) */}
         <div
           ref={portraitGlowRef}
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[72svh] w-[72svh] max-w-[95vw] -translate-x-1/2 -translate-y-1/2 will-change-transform"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[92svh] w-[92svh] max-w-[110vw] -translate-x-1/2 -translate-y-1/2 will-change-transform"
         >
           <div
             ref={flickerAuraRef}
-            className="h-full w-full rounded-full opacity-0 blur-[58px]"
+            className="h-full w-full rounded-full opacity-0"
             style={{ background: 'var(--portrait-aura)' }}
           />
         </div>
@@ -309,13 +309,13 @@ const IntroSequence = ({
           ref={introHudTopRef}
           className="pointer-events-none absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1440px] items-center justify-between px-5 pt-6 font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase sm:px-8 lg:px-14"
         >
-          <span className="flex items-center gap-2.5 border border-[var(--border-pcb)] bg-[var(--surface-glass)] py-1.5 pl-1.5 pr-3 backdrop-blur-md">
+          <span className="flex items-center gap-2.5 border border-[var(--border-pcb)] bg-[var(--surface-glass)] py-1.5 pl-1.5 pr-3">
             <span className="flex h-7 w-7 items-center justify-center border border-[#1E6BFF]/45 bg-[var(--bg)] font-display text-xs font-extrabold text-[var(--text)]">
               {PROFILE.monogram}
             </span>
             <span className="hidden text-[var(--text)] sm:inline">IDENTITY // {PROFILE.name}</span>
           </span>
-          <span className="flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3 py-2 text-[var(--accent-bright)] backdrop-blur-md">
+          <span className="flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3 py-2 text-[var(--accent-bright)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#1E6BFF] animate-led-pulse dark:bg-[#38BDF8]" />
             <span>{PROFILE.status}</span>
           </span>
@@ -331,12 +331,6 @@ const IntroSequence = ({
             className="relative flex h-full w-full items-end justify-center pb-[18svh] pt-14 will-change-transform sm:pb-0 sm:pt-10"
             style={{ opacity: bootPhase === 'loading' ? 0 : 1 }}
           >
-            <div
-              aria-hidden="true"
-              className="absolute bottom-[18svh] h-[54svh] w-[50svh] max-w-[86vw] rounded-full blur-[52px] sm:bottom-[10%] sm:h-[62svh]"
-              style={{ background: 'var(--portrait-aura)' }}
-            />
-
             <div className="relative z-10 flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_66%,transparent_98%)]">
               <img
                 src={portraitSrc}
@@ -358,7 +352,7 @@ const IntroSequence = ({
           <div className="relative w-full max-w-[330px] sm:max-w-[460px] lg:max-w-[540px]">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-x-10 -inset-y-5 rounded-full blur-[34px]"
+              className="pointer-events-none absolute -inset-x-12 -inset-y-8 rounded-full"
               style={{ background: 'var(--sig-backing)' }}
             />
 
@@ -440,7 +434,7 @@ const IntroSequence = ({
           ref={scrollCueRef}
           className="pointer-events-none absolute inset-x-0 bottom-7 z-30 flex flex-col items-center gap-2.5"
         >
-          <span className="border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3.5 py-1.5 font-mono text-[10px] tracking-[0.28em] text-[var(--text)] uppercase backdrop-blur-md sm:text-[11px]">
+          <span className="border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3.5 py-1.5 font-mono text-[10px] tracking-[0.28em] text-[var(--text)] uppercase sm:text-[11px]">
             SCROLL TO INITIALIZE
           </span>
           <div className="relative h-8 w-[1.5px] overflow-hidden bg-[#1E6BFF]/30">
@@ -454,7 +448,7 @@ const IntroSequence = ({
           type="button"
           onClick={handleSkip}
           data-cursor-label="SKIP"
-          className="absolute bottom-7 right-5 z-40 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3 py-1.5 font-mono text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase backdrop-blur-sm transition-colors hover:border-[var(--accent-bright)] hover:text-[var(--text)] sm:right-8 lg:right-14"
+          className="absolute bottom-7 right-5 z-40 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3 py-1.5 font-mono text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase transition-colors hover:border-[var(--accent-bright)] hover:text-[var(--text)] sm:right-8 lg:right-14"
         >
           SKIP ↓
         </button>

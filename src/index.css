@@ -38,7 +38,7 @@
   --trace-base: rgba(0, 71, 171, 0.18);
   --trace-sub: rgba(30, 107, 255, 0.12);
   --vignette-edge: rgba(226, 232, 240, 0.82);
-  --portrait-aura: radial-gradient(circle, rgba(30, 107, 255, 0.24) 0%, rgba(0, 71, 171, 0.12) 42%, transparent 76%);
+  --portrait-aura: radial-gradient(circle, rgba(30, 107, 255, 0.24) 0%, rgba(0, 71, 171, 0.09) 38%, transparent 68%);
   --portrait-filter: contrast(1.04) brightness(1.01) saturate(0.98) drop-shadow(0 12px 32px rgba(0, 71, 171, 0.22));
   --sig-backing: radial-gradient(ellipse at center, rgba(248, 250, 252, 0.88) 0%, rgba(248, 250, 252, 0.5) 54%, transparent 78%);
   --sig-core-start: #0f172a;
@@ -46,7 +46,7 @@
   --sig-core-end: #0f172a;
   --sig-glow-opacity: 0.48;
   --card-shadow-hover: 0 18px 46px -20px rgba(0, 71, 171, 0.28);
-  --modal-backdrop: rgba(15, 23, 42, 0.56);
+  --modal-backdrop: rgba(15, 23, 42, 0.72);
   --viewport-bg: #070a12;
   --marquee-bg: rgba(241, 245, 249, 0.9);
   --stage-bg: rgba(255, 255, 255, 0.82);
@@ -76,7 +76,7 @@
   --trace-base: rgba(30, 107, 255, 0.22);
   --trace-sub: rgba(30, 107, 255, 0.13);
   --vignette-edge: rgba(5, 6, 10, 0.86);
-  --portrait-aura: radial-gradient(circle, rgba(30, 107, 255, 0.5) 0%, rgba(0, 71, 171, 0.3) 40%, rgba(56, 189, 248, 0.1) 60%, transparent 78%);
+  --portrait-aura: radial-gradient(circle, rgba(30, 107, 255, 0.36) 0%, rgba(0, 71, 171, 0.18) 34%, rgba(56, 189, 248, 0.05) 52%, transparent 68%);
   --portrait-filter: contrast(1.06) brightness(0.94) saturate(0.95) drop-shadow(0 0 34px rgba(30, 107, 255, 0.42)) drop-shadow(0 -6px 22px rgba(56, 189, 248, 0.22));
   --sig-backing: radial-gradient(ellipse at center, rgba(5, 6, 10, 0.76) 0%, rgba(0, 71, 171, 0.18) 54%, transparent 78%);
   --sig-core-start: #f8fafc;
@@ -84,7 +84,7 @@
   --sig-core-end: #f8fafc;
   --sig-glow-opacity: 0.92;
   --card-shadow-hover: 0 16px 48px -18px rgba(30, 107, 255, 0.42);
-  --modal-backdrop: rgba(5, 6, 10, 0.88);
+  --modal-backdrop: rgba(5, 6, 10, 0.92);
   --viewport-bg: #070a12;
   --marquee-bg: rgba(8, 11, 19, 0.86);
   --stage-bg: rgba(8, 11, 19, 0.72);
@@ -337,6 +337,30 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #1e6bff;
+}
+
+/* Styled thin cobalt scrollbar for Project Spec Modal */
+.modal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #1e6bff var(--scroll-track);
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-track {
+  background: var(--scroll-track);
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(30, 107, 255, 0.55);
+  border-radius: 999px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
 }
 
 @media (prefers-reduced-motion: reduce) {

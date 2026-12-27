@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 
+/**
+ * Zero-latency GPU-composited custom cursor (dot + smooth trailing cobalt ring).
+ * - Uses only `transform` (`translate3d`, `scale`) and `opacity` — zero layout
+ *   reflow (`width`/`height`) and zero nested `backdrop-blur` repaints.
+ * - Inner dot snaps 1:1 to pointer coordinates on every `pointermove`.
+ * - Outer ring trails smoothly via a single lightweight `requestAnimationFrame`
+ *   lerp loop that automatically idles when stationary.
+ */
 const CustomCursor = () => {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
@@ -23,101 +30,115 @@ const CustomCursor = () => {
     const label = labelRef.current;
     if (!dot || !ring || !label) return;
 
-    gsap.set([dot, ring], { xPercent: -50, yPercent: -50, opacity: 0 });
-
-    const dotX = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power3.out' });
-    const dotY = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power3.out' });
-    const ringX = gsap.quickTo(ring, 'x', { duration: 0.28, ease: 'power3.out' });
-    const ringY = gsap.quickTo(ring, 'y', { duration: 0.28, ease: 'power3.out' });
-
     let visible = false;
+    let pointerX = -100;
+    let pointerY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let targetScale = 1;
+    let ringScale = 1;
+    let pressed = false;
+    let currentInteractive = null;
     let currentLabel = '';
+    let rafId = 0;
 
-    const setCursorState = (interactive, text = '') => {
-      if (interactive) {
-        gsap.to(ring, {
-          width: text ? 74 : 48,
-          height: text ? 74 : 48,
-          borderColor: 'rgba(56, 189, 248, 0.85)',
-          backgroundColor: text ? 'rgba(30, 107, 255, 0.14)' : 'rgba(30, 107, 255, 0.08)',
-          duration: 0.25,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-        gsap.to(dot, {
-          scale: text ? 0 : 1.4,
-          backgroundColor: '#38BDF8',
-          duration: 0.2,
-          overwrite: 'auto',
-        });
-        if (text !== currentLabel) {
-          currentLabel = text;
-          label.textContent = text;
-        }
-        gsap.to(label, {
-          opacity: text ? 1 : 0,
-          scale: text ? 1 : 0.7,
-          duration: 0.2,
-          overwrite: 'auto',
-        });
+    const applyTransforms = () => {
+      dot.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%) scale(${currentLabel ? 0 : currentInteractive ? 1.35 : 1})`;
+      const effectiveScale = ringScale * (pressed ? 0.86 : 1);
+      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${effectiveScale})`;
+    };
+
+    const tick = () => {
+      const dx = pointerX - ringX;
+      const dy = pointerY - ringY;
+      const ds = targetScale - ringScale;
+
+      ringX += dx * 0.24;
+      ringY += dy * 0.24;
+      ringScale += ds * 0.22;
+
+      applyTransforms();
+
+      if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1 || Math.abs(ds) > 0.002) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        ringX = pointerX;
+        ringY = pointerY;
+        ringScale = targetScale;
+        applyTransforms();
+        rafId = 0;
+      }
+    };
+
+    const scheduleTick = () => {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    };
+
+    const updateState = (target) => {
+      if (target === currentInteractive) return;
+      currentInteractive = target;
+
+      if (target) {
+        const text = target.getAttribute('data-cursor-label') || '';
+        currentLabel = text;
+        targetScale = text ? 2.15 : 1.42;
+        ring.style.borderColor = 'rgba(56, 189, 248, 0.88)';
+        ring.style.backgroundColor = text
+          ? 'rgba(30, 107, 255, 0.14)'
+          : 'rgba(30, 107, 255, 0.08)';
+        label.textContent = text;
+        label.style.opacity = text ? '1' : '0';
+        // Counter-scale label so text stays sharp & constant size as ring scales up
+        label.style.transform = `scale(${text ? 1 / 2.15 : 0.7})`;
       } else {
         currentLabel = '';
-        gsap.to(ring, {
-          width: 34,
-          height: 34,
-          borderColor: 'rgba(30, 107, 255, 0.65)',
-          backgroundColor: 'rgba(30, 107, 255, 0)',
-          duration: 0.28,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-        gsap.to(dot, {
-          scale: 1,
-          backgroundColor: '#38BDF8',
-          duration: 0.2,
-          overwrite: 'auto',
-        });
-        gsap.to(label, {
-          opacity: 0,
-          scale: 0.7,
-          duration: 0.18,
-          overwrite: 'auto',
-        });
+        targetScale = 1;
+        ring.style.borderColor = 'rgba(30, 107, 255, 0.65)';
+        ring.style.backgroundColor = 'rgba(30, 107, 255, 0)';
+        label.style.opacity = '0';
+        label.style.transform = 'scale(0.5)';
       }
+
+      applyTransforms();
+      scheduleTick();
     };
 
     const handleMove = (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+
       if (!visible) {
         visible = true;
-        gsap.to([dot, ring], { opacity: 1, duration: 0.25 });
+        ringX = pointerX;
+        ringY = pointerY;
+        dot.style.opacity = '1';
+        ring.style.opacity = '1';
       }
-      dotX(e.clientX);
-      dotY(e.clientY);
-      ringX(e.clientX);
-      ringY(e.clientY);
+
+      // Snap dot immediately on pointermove for zero perceptible mouse latency
+      dot.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0) translate(-50%, -50%) scale(${currentLabel ? 0 : currentInteractive ? 1.35 : 1})`;
+      scheduleTick();
     };
 
     const handleOver = (e) => {
-      const target = e.target.closest('a, button, [role="button"], [data-cursor]');
-      if (target) {
-        const text = target.getAttribute('data-cursor-label') || '';
-        setCursorState(true, text);
-      } else {
-        setCursorState(false);
-      }
+      const target = e.target.closest?.('a, button, [role="button"], [data-cursor]') || null;
+      updateState(target);
     };
 
     const handleDown = () => {
-      gsap.to(ring, { scale: 0.86, duration: 0.12, ease: 'power2.out' });
+      pressed = true;
+      applyTransforms();
     };
 
     const handleUp = () => {
-      gsap.to(ring, { scale: 1, duration: 0.2, ease: 'power2.out' });
+      pressed = false;
+      applyTransforms();
     };
 
     const handleLeave = () => {
       visible = false;
-      gsap.to([dot, ring], { opacity: 0, duration: 0.2 });
+      dot.style.opacity = '0';
+      ring.style.opacity = '0';
     };
 
     window.addEventListener('pointermove', handleMove, { passive: true });
@@ -127,6 +148,7 @@ const CustomCursor = () => {
     document.documentElement.addEventListener('pointerleave', handleLeave);
 
     return () => {
+      if (rafId) cancelAnimationFrame(rafId);
       document.body.classList.remove('has-custom-cursor');
       window.removeEventListener('pointermove', handleMove);
       document.removeEventListener('pointerover', handleOver);
@@ -139,25 +161,26 @@ const CustomCursor = () => {
   if (!enabled) return null;
 
   return (
-    <>
+    <div className="pointer-events-none fixed inset-0 z-[99999] [contain:layout_style]">
       <div
         ref={ringRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[100] flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#1E6BFF]/65 backdrop-blur-[1px] will-change-transform"
-        style={{ opacity: 0 }}
+        className="pointer-events-none fixed left-0 top-0 z-[99999] flex h-[34px] w-[34px] items-center justify-center rounded-full border border-[#1E6BFF]/65 transition-[opacity,border-color,background-color] duration-150 will-change-transform"
+        style={{ opacity: 0, transform: 'translate3d(-100px, -100px, 0)' }}
       >
         <span
           ref={labelRef}
-          className="font-mono text-[9px] font-semibold tracking-[0.18em] text-[#38BDF8] uppercase opacity-0"
+          className="font-mono text-[9px] font-semibold tracking-[0.18em] text-[#38BDF8] uppercase transition-opacity duration-150"
+          style={{ opacity: 0 }}
         />
       </div>
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed left-0 top-0 z-[101] h-[5px] w-[5px] rounded-full bg-[#38BDF8] shadow-[0_0_12px_rgba(56,189,248,0.95)] will-change-transform"
-        style={{ opacity: 0 }}
+        className="pointer-events-none fixed left-0 top-0 z-[100000] h-[5px] w-[5px] rounded-full bg-[#38BDF8] shadow-[0_0_10px_rgba(56,189,248,0.9)] transition-opacity duration-150 will-change-transform"
+        style={{ opacity: 0, transform: 'translate3d(-100px, -100px, 0)' }}
       />
-    </>
+    </div>
   );
 };
 

@@ -221,19 +221,19 @@ const CircuitBackground = () => {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[var(--bg)] transition-colors duration-300"
     >
-      {/* Subtle atmospheric cobalt pools */}
+      {/* Subtle atmospheric cobalt pools (pure radial gradients — zero full-screen blur raster cost) */}
       <div
-        className="absolute -top-[22%] right-[-10%] h-[78vh] w-[62vw] rounded-full opacity-45 blur-[130px]"
+        className="absolute -top-[22%] right-[-10%] h-[88vh] w-[72vw]"
         style={{
           background:
-            'radial-gradient(circle, rgba(30, 107, 255, 0.22) 0%, rgba(0, 71, 171, 0.12) 45%, transparent 75%)',
+            'radial-gradient(circle, rgba(30, 107, 255, 0.14) 0%, rgba(0, 71, 171, 0.06) 40%, transparent 70%)',
         }}
       />
       <div
-        className="absolute bottom-[-18%] left-[-12%] h-[64vh] w-[50vw] rounded-full opacity-35 blur-[120px]"
+        className="absolute bottom-[-18%] left-[-12%] h-[78vh] w-[60vw]"
         style={{
           background:
-            'radial-gradient(circle, rgba(0, 71, 171, 0.26) 0%, rgba(56, 189, 248, 0.06) 50%, transparent 75%)',
+            'radial-gradient(circle, rgba(0, 71, 171, 0.16) 0%, rgba(56, 189, 248, 0.04) 44%, transparent 70%)',
         }}
       />
 

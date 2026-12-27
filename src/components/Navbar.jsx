@@ -6,8 +6,9 @@ const NAV_LINKS = [
   { label: 'BUILDS', href: '#projects', num: '01' },
   { label: 'MATRIX', href: '#skills', num: '02' },
   { label: 'TIMELINE', href: '#timeline', num: '03' },
-  { label: 'DECK', href: '#gallery', num: '04' },
-  { label: 'CONTACT', href: '#contact', num: '05' },
+  { label: 'CERTS', href: '#certificates', num: '04' },
+  { label: 'DECK', href: '#gallery', num: '05' },
+  { label: 'CONTACT', href: '#contact', num: '06' },
 ];
 
 const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
@@ -18,7 +19,7 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 40);
-      const sectionIds = ['projects', 'skills', 'timeline', 'gallery', 'contact'];
+      const sectionIds = ['projects', 'skills', 'timeline', 'certificates', 'gallery', 'contact'];
       let current = '';
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -54,7 +55,7 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] backdrop-blur-xl'
+          ? 'border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] backdrop-blur-[4px]'
           : 'border-b border-transparent bg-transparent'
       }`}
     >
@@ -144,7 +145,7 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
 
       {/* Mobile Dropdown Drawer */}
       <div
-        className={`overflow-hidden border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] backdrop-blur-2xl transition-all duration-300 lg:hidden ${
+        className={`overflow-hidden border-b border-[var(--border-pcb)] bg-[var(--surface)] transition-all duration-300 lg:hidden ${
           mobileOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 border-b-0 opacity-0'
         }`}
       >

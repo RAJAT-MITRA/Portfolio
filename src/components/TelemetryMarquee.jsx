@@ -4,7 +4,7 @@ const TelemetryMarquee = () => {
   const repeated = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
 
   return (
-    <div className="relative z-10 w-full overflow-hidden border-y border-[var(--border-pcb)] bg-[var(--marquee-bg)] py-4 backdrop-blur-sm select-none transition-colors duration-300">
+    <div className="relative z-10 w-full overflow-hidden border-y border-[var(--border-pcb)] bg-[var(--marquee-bg)] py-4 select-none transition-colors duration-300">
       <div className="flex w-max animate-marquee items-center hover:[animation-play-state:paused]">
         {repeated.map((item, i) => (
           <div key={`${item}-${i}`} className="flex items-center gap-8 px-6">

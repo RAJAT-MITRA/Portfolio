@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDownRight, ArrowUpRight, Cpu } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Cpu, FileText } from 'lucide-react';
 import { PROFILE } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -15,7 +15,8 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
   const tiltRef = useRef(null);
   const explodeRef = useRef(null);
   const videoRef = useRef(null);
-  const [tilt, setTilt] = useState({ rx: 56, rz: -34 });
+  const rectRef = useRef(null);
+  const tiltStateRef = useRef({ tx: 56, tz: -34, cx: 56, cz: -34, raf: 0 });
 
   // Scroll-scrubbed WebM playback hook (active when videoSrc is provided)
   useEffect(() => {
@@ -59,19 +60,55 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
     return () => cleanup?.();
   }, [videoSrc, stageRef]);
 
-  // Cursor-driven subtle isometric tilt
+  // Zero-rerender cursor-driven isometric tilt via direct rAF transform updates
+  const scheduleTilt = () => {
+    const s = tiltStateRef.current;
+    if (s.raf) return;
+    const step = () => {
+      s.cx += (s.tx - s.cx) * 0.16;
+      s.cz += (s.tz - s.cz) * 0.16;
+      if (tiltRef.current) {
+        tiltRef.current.style.transform = `rotateX(${s.cx.toFixed(2)}deg) rotateZ(${s.cz.toFixed(2)}deg)`;
+      }
+      if (Math.abs(s.tx - s.cx) > 0.05 || Math.abs(s.tz - s.cz) > 0.05) {
+        s.raf = requestAnimationFrame(step);
+      } else {
+        s.cx = s.tx;
+        s.cz = s.tz;
+        if (tiltRef.current) {
+          tiltRef.current.style.transform = `rotateX(${s.tx}deg) rotateZ(${s.tz}deg)`;
+        }
+        s.raf = 0;
+      }
+    };
+    s.raf = requestAnimationFrame(step);
+  };
+
+  useEffect(() => {
+    const s = tiltStateRef.current;
+    return () => {
+      if (s.raf) cancelAnimationFrame(s.raf);
+    };
+  }, []);
+
+  const handleEnter = (e) => {
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
+
   const handleMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+    const rect = rectRef.current || e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rx: 56 - ny * 16,
-      rz: -34 + nx * 24,
-    });
+    tiltStateRef.current.tx = 56 - ny * 16;
+    tiltStateRef.current.tz = -34 + nx * 24;
+    scheduleTilt();
   };
 
   const handleLeave = () => {
-    setTilt({ rx: 56, rz: -34 });
+    rectRef.current = null;
+    tiltStateRef.current.tx = 56;
+    tiltStateRef.current.tz = -34;
+    scheduleTilt();
   };
 
       // Scroll-driven layer lift once pinned stage releases into main content
@@ -103,10 +140,11 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
   return (
     <div
       ref={stageRef}
+      onPointerEnter={handleEnter}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       data-cursor-label={videoSrc ? '3D' : 'CORE'}
-      className="relative flex aspect-square w-full max-w-[235px] items-center justify-center corner-ticks border border-[var(--border-pcb)] bg-[var(--stage-bg)] backdrop-blur-sm transition-colors duration-300 sm:max-w-[380px] lg:max-w-[470px]"
+      className="relative flex aspect-square w-full max-w-[200px] items-center justify-center corner-ticks border border-[var(--border-pcb)] bg-[var(--stage-bg)] transition-colors duration-300 [contain:layout_paint] sm:max-w-[380px] lg:max-w-[470px]"
     >
       {/* Corner fiducial telemetry */}
       <div className="pointer-events-none absolute inset-x-3 top-2.5 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-4 sm:top-3 sm:text-[9px] sm:tracking-[0.2em]">
@@ -132,13 +170,13 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
       <div className="pointer-events-none absolute left-1/2 top-5 bottom-5 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#1E6BFF]/20 to-transparent sm:top-6 sm:bottom-6" />
       <div className="pointer-events-none absolute inset-x-5 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-[#1E6BFF]/20 to-transparent sm:inset-x-6" />
 
-      {/* Center Cobalt Backlight */}
+      {/* Center Cobalt Backlight (pure radial gradient — zero blur pass) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-52 w-52 rounded-full opacity-55 blur-[64px] sm:h-64 sm:w-64 sm:blur-[72px]"
+        className="pointer-events-none absolute h-[86%] w-[86%] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(30, 107, 255, 0.58) 0%, rgba(0, 71, 171, 0.25) 45%, transparent 72%)',
+            'radial-gradient(circle, rgba(30, 107, 255, 0.34) 0%, rgba(0, 71, 171, 0.14) 42%, transparent 70%)',
         }}
       />
 
@@ -203,9 +241,9 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
           <div className="animate-chip-float relative z-10 flex scale-[0.76] items-center justify-center [perspective:1200px] sm:scale-100">
             <div
               ref={tiltRef}
-              className="relative h-[154px] w-[154px] transition-transform duration-500 ease-out [transform-style:preserve-3d] sm:h-[208px] sm:w-[208px] lg:h-[224px] lg:w-[224px]"
+              className="relative h-[154px] w-[154px] will-change-transform [transform-style:preserve-3d] sm:h-[208px] sm:w-[208px] lg:h-[224px] lg:w-[224px]"
               style={{
-                transform: `rotateX(${tilt.rx}deg) rotateZ(${tilt.rz}deg)`,
+                transform: 'rotateX(56deg) rotateZ(-34deg)',
               }}
             >
               <div ref={explodeRef} className="relative h-full w-full [transform-style:preserve-3d]">
@@ -265,7 +303,7 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
                 {/* Layer 2: Interposer Cobalt Bus Ring */}
                 <div
                   data-chip-layer
-                  className="absolute inset-4 border border-[#38BDF8]/45 bg-[#0047AB]/22 backdrop-blur-[1px] sm:inset-6"
+                  className="absolute inset-4 border border-[#38BDF8]/45 bg-[#0047AB]/22 sm:inset-6"
                   style={{ transform: 'translateZ(26px)' }}
                 >
                   <div className="absolute inset-1.5 border border-dashed border-[#38BDF8]/35 sm:inset-2" />
@@ -287,7 +325,7 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
                   style={{ transform: 'translateZ(56px)' }}
                 >
                   <div className="absolute inset-1 border border-[#1E6BFF]/40 sm:inset-1.5" />
-                  <Cpu className="mb-1 h-4 w-4 text-[#38BDF8] drop-shadow-[0_0_8px_rgba(56,189,248,0.85)] sm:mb-1.5 sm:h-6 sm:w-6" />
+                  <Cpu className="mb-1 h-4 w-4 text-[#38BDF8] sm:mb-1.5 sm:h-6 sm:w-6" />
                   <span className="whitespace-nowrap font-display text-sm font-extrabold tracking-[0.1em] text-[#F8FAFC] sm:text-xl sm:tracking-[0.14em]">
                     RM-76
                   </span>
@@ -329,13 +367,13 @@ const Hero = ({ onNavigate }) => {
     <section
       id="hero-main"
       ref={heroRef}
-      className="relative z-10 flex h-full w-full flex-col justify-between pt-[72px] sm:pt-[84px]"
+      className="relative z-10 flex h-full w-full flex-col justify-between pt-[76px] sm:pt-[84px]"
     >
-      <div id="hero" className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 py-4 sm:px-8 sm:py-8 lg:px-14 lg:py-12">
+      <div id="hero" className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 py-2 sm:px-8 sm:py-8 lg:px-14 lg:py-12">
         {/* Top Telemetry Bar */}
         <div
           data-hero-eyebrow
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-pcb)] pb-2.5 font-mono text-[9.5px] tracking-[0.2em] text-[var(--text-muted)] uppercase sm:mb-7 sm:pb-4 sm:text-[11px] sm:tracking-[0.22em]"
+          className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-pcb)] pb-2 font-mono text-[9.5px] tracking-[0.2em] text-[var(--text-muted)] uppercase sm:mb-7 sm:pb-4 sm:text-[11px] sm:tracking-[0.22em]"
         >
           <div className="flex items-center gap-3">
             <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" />
@@ -348,7 +386,7 @@ const Hero = ({ onNavigate }) => {
         </div>
 
         {/* Main Hero Editorial Split */}
-        <div className="grid grid-cols-1 items-center gap-6 sm:gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="grid grid-cols-1 items-center gap-4 sm:gap-10 lg:grid-cols-12 lg:gap-8">
           {/* Left Typography Column */}
           <div className="min-w-0 lg:col-span-7">
             <h1 className="font-display font-extrabold uppercase tracking-[-0.04em] leading-[0.9] text-[var(--text)]">
@@ -377,25 +415,25 @@ const Hero = ({ onNavigate }) => {
             {/* Positioning sub-headline */}
             <p
               data-hero-meta
-              className="mt-4 max-w-xl border-l-2 border-[#1E6BFF] pl-3.5 text-sm font-medium leading-relaxed text-[var(--text)]/90 sm:mt-7 sm:pl-5 sm:text-xl"
+              className="mt-3 max-w-xl border-l-2 border-[#1E6BFF] pl-3.5 text-[13.5px] font-medium leading-snug text-[var(--text)]/90 sm:mt-7 sm:pl-5 sm:text-xl sm:leading-relaxed"
             >
               {PROFILE.roleLine}
             </p>
 
             <p
               data-hero-meta
-              className="mt-2 max-w-lg pl-3.5 font-mono text-[11px] leading-relaxed tracking-[0.03em] text-[var(--text-muted)] sm:mt-3 sm:pl-5 sm:text-[13px] sm:tracking-[0.06em]"
+              className="mt-2 max-w-xl pl-3.5 font-mono text-[10px] leading-relaxed tracking-[0.02em] text-[var(--text-muted)] sm:mt-3 sm:pl-5 sm:text-[12.5px] sm:tracking-[0.04em]"
             >
-              B.Tech AI/ML · {PROFILE.institution} — engineering autonomous hardware, full-stack ML pipelines, and real-time 3D worlds.
+              B.Tech AI/ML major, team leader &amp; IoT developer at {PROFILE.institution} — building emergency traffic systems, bio-inspired robotics, and real-time 3D worlds in Blender and Unreal Engine. Driven to unite hardware, ML, documentation, and teamwork.
             </p>
 
             {/* Primary CTA Buttons */}
-            <div data-hero-meta className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-9 sm:gap-4">
+            <div data-hero-meta className="mt-4 flex flex-wrap items-center gap-2 sm:mt-8 sm:gap-3">
               <a
                 href="#projects"
                 onClick={(e) => handleCta(e, '#projects')}
                 data-cursor-label="GO"
-                className="group relative inline-flex items-center gap-2 overflow-hidden border border-[#1E6BFF] bg-[#1E6BFF] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.15em] text-[#F8FAFC] uppercase transition-all duration-300 hover:border-[#38BDF8] hover:shadow-[0_0_32px_rgba(30,107,255,0.55)] sm:gap-3 sm:px-7 sm:py-3.5 sm:text-xs sm:tracking-[0.18em]"
+                className="group relative inline-flex items-center gap-2 overflow-hidden border border-[#1E6BFF] bg-[#1E6BFF] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#F8FAFC] uppercase transition-all duration-300 hover:border-[#38BDF8] hover:shadow-[0_0_32px_rgba(30,107,255,0.55)] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
               >
                 <span>EXPLORE BUILDS</span>
                 <ArrowDownRight
@@ -408,12 +446,30 @@ const Hero = ({ onNavigate }) => {
                 href="#contact"
                 onClick={(e) => handleCta(e, '#contact')}
                 data-cursor-label="PING"
-                className="group inline-flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.15em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[var(--accent-bright)] hover:bg-[#1E6BFF]/10 sm:gap-3 sm:px-7 sm:py-3.5 sm:text-xs sm:tracking-[0.18em]"
+                className="group inline-flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[var(--accent-bright)] hover:bg-[#1E6BFF]/10 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
               >
                 <span>LET&apos;S BUILD</span>
                 <ArrowUpRight
                   size={14}
                   className="text-[var(--accent-bright)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+
+              <a
+                href="/assets/Rajat-Mitra-CV.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor-label="CV"
+                className="group inline-flex items-center gap-2 border border-[#1E6BFF]/55 bg-[#1E6BFF]/10 px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[var(--accent-bright)] hover:bg-[#1E6BFF]/18 hover:shadow-[0_0_24px_rgba(30,107,255,0.3)] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
+              >
+                <FileText
+                  size={14}
+                  className="text-[var(--accent-bright)] transition-transform duration-300 group-hover:-translate-y-0.5"
+                />
+                <span>OPEN CV</span>
+                <ArrowUpRight
+                  size={13}
+                  className="text-[var(--accent-bright)] opacity-75 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
               </a>
             </div>
@@ -428,14 +484,14 @@ const Hero = ({ onNavigate }) => {
       </div>
 
       {/* Bottom Scroll Indicator with Animated Circuit Pulse */}
-      <div className="mx-auto flex w-full max-w-[1440px] items-end justify-between px-4 pb-5 sm:px-8 sm:pb-8 lg:px-14">
+      <div className="mx-auto flex w-full max-w-[1440px] items-end justify-between px-4 pb-3 sm:px-8 sm:pb-8 lg:px-14">
         <div className="flex items-center gap-3 sm:gap-4">
           <div className="relative h-9 w-[2px] overflow-hidden bg-[#1E6BFF]/20 sm:h-14">
             <span className="animate-scroll-drop absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-transparent via-[#38BDF8] to-[#1E6BFF]" />
           </div>
           <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
             <div className="text-[var(--text)]">SCROLL TO ROUTE</div>
-            <div className="mt-0.5 text-[var(--accent-bright)]">CHAPTER 01 — 05</div>
+            <div className="mt-0.5 text-[var(--accent-bright)]">CHAPTER 01 — 06</div>
           </div>
         </div>
 

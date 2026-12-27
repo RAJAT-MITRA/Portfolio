@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, GraduationCap, Mic, ShieldCheck, Users } from 'lucide-react';
@@ -15,26 +15,67 @@ const NODE_ICONS = {
 
 const TiltPortrait = ({ src, alt, caption, contain = false }) => {
   const frameRef = useRef(null);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const rectRef = useRef(null);
+  const tiltRef = useRef({ tx: 0, ty: 0, cx: 0, cy: 0, raf: 0 });
+
+  const schedule = () => {
+    const s = tiltRef.current;
+    if (s.raf) return;
+    const step = () => {
+      s.cx += (s.tx - s.cx) * 0.18;
+      s.cy += (s.ty - s.cy) * 0.18;
+      if (frameRef.current) {
+        frameRef.current.style.transform = `perspective(950px) rotateX(${s.cx.toFixed(2)}deg) rotateY(${s.cy.toFixed(2)}deg)`;
+      }
+      if (Math.abs(s.tx - s.cx) > 0.04 || Math.abs(s.ty - s.cy) > 0.04) {
+        s.raf = requestAnimationFrame(step);
+      } else {
+        s.cx = s.tx;
+        s.cy = s.ty;
+        if (frameRef.current) {
+          frameRef.current.style.transform = `perspective(950px) rotateX(${s.tx}deg) rotateY(${s.ty}deg)`;
+        }
+        s.raf = 0;
+      }
+    };
+    s.raf = requestAnimationFrame(step);
+  };
+
+  useEffect(() => {
+    const s = tiltRef.current;
+    return () => {
+      if (s.raf) cancelAnimationFrame(s.raf);
+    };
+  }, []);
 
   const handleMove = (e) => {
-    const rect = frameRef.current?.getBoundingClientRect();
+    const rect = rectRef.current || frameRef.current?.getBoundingClientRect();
     if (!rect) return;
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -py * 10, ry: px * 10 });
+    tiltRef.current.tx = -py * 10;
+    tiltRef.current.ty = px * 10;
+    schedule();
+  };
+
+  const handleLeave = () => {
+    rectRef.current = null;
+    tiltRef.current.tx = 0;
+    tiltRef.current.ty = 0;
+    schedule();
   };
 
   return (
     <div
       ref={frameRef}
-      onPointerMove={handleMove}
-      onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
-      data-cursor-label={contain ? 'PATENT' : 'LIVE'}
-      className="relative mx-auto w-full max-w-[340px] corner-ticks border border-[var(--border-pcb-strong)]/60 bg-[var(--bg)] p-2 shadow-[0_24px_60px_-20px_rgba(0,71,171,0.42)] transition-transform duration-300 ease-out"
-      style={{
-        transform: `perspective(950px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+      onPointerEnter={(e) => {
+        rectRef.current = e.currentTarget.getBoundingClientRect();
       }}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      data-cursor-label={contain ? 'PATENT' : 'LIVE'}
+      className="relative mx-auto w-full max-w-[340px] corner-ticks border border-[var(--border-pcb-strong)]/60 bg-[var(--bg)] p-2 shadow-[0_24px_60px_-20px_rgba(0,71,171,0.42)] will-change-transform"
+      style={{ transform: 'perspective(950px) rotateX(0deg) rotateY(0deg)' }}
     >
       <div
         className={`relative w-full overflow-hidden bg-[#070A12] ${

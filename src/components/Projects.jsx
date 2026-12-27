@@ -25,15 +25,17 @@ const ProjectModal = ({ project, onClose }) => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-[var(--modal-backdrop)] p-4 backdrop-blur-xl sm:p-6"
+      data-lenis-prevent
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[var(--modal-backdrop)] p-4 sm:p-6"
       onClick={onClose}
     >
       <div
-        className="relative max-h-[90vh] w-full max-w-4xl overflow-y-auto corner-ticks border border-[var(--border-pcb-strong)] bg-[var(--surface)] shadow-[0_0_80px_rgba(0,71,171,0.38)]"
+        data-lenis-prevent
+        className="relative flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden corner-ticks border border-[var(--border-pcb-strong)] bg-[var(--surface)] shadow-[0_0_60px_rgba(0,71,171,0.3)] [contain:layout_paint]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--border-pcb)] bg-[var(--surface-glass)] px-6 py-4 backdrop-blur-md">
+        <div className="z-20 flex shrink-0 items-center justify-between border-b border-[var(--border-pcb)] bg-[var(--surface)] px-6 py-4">
           <div className="flex items-center gap-3 font-mono text-[10px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
             <span>{project.code}</span>
             <span className="text-[#1E6BFF]">//</span>
@@ -49,86 +51,94 @@ const ProjectModal = ({ project, onClose }) => {
           </button>
         </div>
 
-        {/* Visual Stage */}
-        <div className="group aspect-[16/8.2] w-full border-b border-[var(--border-pcb)] bg-[#070A12]">
-          <ProjectVisuals project={project} />
-        </div>
-
-        {/* Content */}
-        <div className="p-6 sm:p-9">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h3
-                id="project-modal-title"
-                className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[var(--text)] sm:text-4xl"
-              >
-                {project.title}
-              </h3>
-              <p className="mt-1.5 font-mono text-xs tracking-[0.14em] text-[var(--accent-bright)] uppercase">
-                {project.subtitle}
-              </p>
-            </div>
-            <span className="border border-[var(--border-pcb)] bg-[var(--bg)] px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
-              {project.year}
-            </span>
+        {/* Scrollable Content Wrapper (isolated from Lenis) */}
+        <div
+          data-lenis-prevent
+          data-modal-scroll
+          className="modal-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
+          {/* Visual Stage */}
+          <div className="group aspect-[16/8.2] w-full border-b border-[var(--border-pcb)] bg-[#070A12]">
+            <ProjectVisuals project={project} />
           </div>
 
-          <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div>
-              <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-[#1E6BFF] uppercase">
-                OVERVIEW
-              </div>
-              <p className="text-sm leading-relaxed text-[var(--text)]/90 sm:text-[15px]">
-                {project.summary}
-              </p>
-            </div>
-            <div>
-              <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-[#1E6BFF] uppercase">
-                SYSTEM ARCHITECTURE
-              </div>
-              <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15px]">
-                {project.architecture}
-              </p>
-            </div>
-          </div>
-
-          {/* Metrics Row */}
-          <div className="mt-7 grid grid-cols-1 gap-px border border-[var(--border-pcb)] bg-[var(--border-pcb)] sm:grid-cols-3">
-            {project.metrics.map((m) => (
-              <div key={m.label} className="bg-[var(--bg)] px-4 py-3.5">
-                <div className="font-mono text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase">
-                  {m.label}
-                </div>
-                <div className="mt-1 font-display text-sm font-bold tracking-wide text-[var(--text)] uppercase">
-                  {m.value}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Stack & Repo Link */}
-          <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-pcb)] pt-6">
-            <div className="flex flex-wrap gap-2">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="border border-[var(--border-pcb)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase"
+          {/* Content */}
+          <div className="p-6 sm:p-9">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h3
+                  id="project-modal-title"
+                  className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[var(--text)] sm:text-4xl"
                 >
-                  {tech}
-                </span>
+                  {project.title}
+                </h3>
+                <p className="mt-1.5 font-mono text-xs tracking-[0.14em] text-[var(--accent-bright)] uppercase">
+                  {project.subtitle}
+                </p>
+              </div>
+              <span className="border border-[var(--border-pcb)] bg-[var(--bg)] px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
+                {project.year}
+              </span>
+            </div>
+
+            <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div>
+                <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-[#1E6BFF] uppercase">
+                  OVERVIEW
+                </div>
+                <p className="text-sm leading-relaxed text-[var(--text)]/90 sm:text-[15px]">
+                  {project.summary}
+                </p>
+              </div>
+              <div>
+                <div className="mb-2 font-mono text-[10px] tracking-[0.2em] text-[#1E6BFF] uppercase">
+                  SYSTEM ARCHITECTURE
+                </div>
+                <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15px]">
+                  {project.architecture}
+                </p>
+              </div>
+            </div>
+
+            {/* Metrics Row */}
+            <div className="mt-7 grid grid-cols-1 gap-px border border-[var(--border-pcb)] bg-[var(--border-pcb)] sm:grid-cols-3">
+              {project.metrics.map((m) => (
+                <div key={m.label} className="bg-[var(--bg)] px-4 py-3.5">
+                  <div className="font-mono text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase">
+                    {m.label}
+                  </div>
+                  <div className="mt-1 font-display text-sm font-bold tracking-wide text-[var(--text)] uppercase">
+                    {m.value}
+                  </div>
+                </div>
               ))}
             </div>
 
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
-            >
-              <Github size={14} />
-              <span>VIEW ON GITHUB</span>
-              <ArrowUpRight size={14} />
-            </a>
+            {/* Stack & Repo Link */}
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-pcb)] pt-6">
+              <div className="flex flex-wrap gap-2">
+                {project.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="border border-[var(--border-pcb)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor-label="OPEN"
+                className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+              >
+                <Github size={14} />
+                <span>VIEW ON GITHUB</span>
+                <ArrowUpRight size={14} />
+              </a>
+            </div>
           </div>
         </div>
       </div>

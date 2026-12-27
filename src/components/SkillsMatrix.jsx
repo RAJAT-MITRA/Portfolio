@@ -37,19 +37,39 @@ const ICON_MAP = {
 const SkillNode = ({ skill }) => {
   const Icon = ICON_MAP[skill.icon] || Cpu;
   const nodeRef = useRef(null);
+  const rectRef = useRef(null);
+  const rafRef = useRef(0);
+  const posRef = useRef({ x: 0, y: 0 });
+
+  const handlePointerEnter = (e) => {
+    rectRef.current = e.currentTarget.getBoundingClientRect();
+  };
 
   const handlePointerMove = (e) => {
-    const el = nodeRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    const rect = rectRef.current || e.currentTarget.getBoundingClientRect();
+    posRef.current.x = e.clientX - rect.left;
+    posRef.current.y = e.clientY - rect.top;
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = 0;
+        const el = nodeRef.current;
+        if (!el) return;
+        el.style.setProperty('--mx', `${posRef.current.x}px`);
+        el.style.setProperty('--my', `${posRef.current.y}px`);
+      });
+    }
+  };
+
+  const handlePointerLeave = () => {
+    rectRef.current = null;
   };
 
   return (
     <div
       ref={nodeRef}
+      onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       data-skill-node
       data-cursor-label="NODE"
       className="group relative overflow-hidden border border-[var(--border-pcb)] bg-[var(--surface-glass)] p-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--border-pcb-strong)] hover:shadow-[0_0_28px_rgba(30,107,255,0.24)] sm:p-5"

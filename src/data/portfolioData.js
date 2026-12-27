@@ -478,6 +478,117 @@ export const ADDITIONAL_HONORS = [
   { year: '2024–25', title: '1st Runner Up — Yuva Utsav', detail: 'District Level · AIIMS Kalyani' },
 ];
 
+export const CERTIFICATES = [
+  {
+    id: 'acpcon-2026',
+    title: 'ACPCON 2026 — AI in Pulmonary Medicine',
+    image: '/assets/certificates/acpcon-2026.jpg',
+    issuer: 'Association of Chest Physicians (WB) & AIIMS Kalyani',
+    date: 'January 31, 2026',
+    tag: 'FACULTY / DELEGATE',
+    metaLabel: 'ROLE',
+    metaValue: 'Faculty / Delegate',
+    description:
+      'Participated as Faculty/Delegate in the Pre-Conference Workshop on Artificial Intelligence in Pulmonary Medicine at the 29th Annual Conference of ACPCON 2026, held at Yamuna Hall, AIIMS Kalyani.',
+  },
+  {
+    id: 'euphoria-genai',
+    title: 'Generative AI — 30-Hour Training Programme',
+    image: '/assets/certificates/euphoria-genai.jpg',
+    issuer: 'Euphoria GenX (ISO 9001:2015)',
+    date: 'April 10, 2026',
+    tag: 'GENERATIVE AI',
+    metaLabel: 'CREDENTIAL ID',
+    metaValue: 'EG-26-1194',
+    description:
+      'Completed an intensive 30-hour hands-on training programme focused on Generative AI workflows, architectures, and applied model development.',
+  },
+  {
+    id: 'jistech-2k26',
+    title: 'JISTech2K26 — 11th International Technical Symposium',
+    image: '/assets/certificates/jistech-2k26.jpg',
+    issuer: 'JIS College of Engineering (AICTE IDEA Lab / IIC / ISTE)',
+    date: 'April 8–9, 2026',
+    tag: 'SYMPOSIUM',
+    metaLabel: 'GROUP ID',
+    metaValue: 'MTE/JIS/CSTAIML',
+    description:
+      'Participated in the 11th International Technical Symposium organized by JIS College of Engineering, showcasing engineering and AI/ML innovation.',
+  },
+  {
+    id: 'aws-genai-internship',
+    title: 'GEN-AI Virtual Internship (10 Weeks)',
+    image: '/assets/certificates/aws-genai-internship.jpg',
+    issuer: 'AICTE, EduSkills & AWS Academy',
+    date: 'October – December 2025',
+    tag: 'INTERNSHIP',
+    metaLabel: 'CREDENTIAL ID',
+    metaValue: '6be3bc27434cb6dff905e6ac8cb625d9',
+    description:
+      'Successfully completed a 10-week national virtual internship on Generative AI with curriculum provided by AWS Academy under the AICTE National Internship Portal.',
+  },
+  {
+    id: 'sap-s4hana',
+    title: 'SAP S/4HANA Development',
+    image: '/assets/certificates/sap-s4hana.jpg',
+    issuer: 'SAP University Alliances & Narula Institute of Technology (JIS Group)',
+    date: 'August 1 – December 31, 2025',
+    tag: 'ENTERPRISE DEV',
+    metaLabel: 'DURATION',
+    metaValue: '5 Months',
+    description:
+      'Completed a 5-month participation programme in SAP S/4HANA Development conducted by the Department of Information Technology under SAP University Alliances.',
+  },
+  {
+    id: 'matlab-training',
+    title: '5-Day Hands-on Training Program on MATLAB',
+    image: '/assets/certificates/matlab-training.jpg',
+    issuer: 'Departments of CST & CSE(AIML), JIS College of Engineering',
+    date: 'July 21–25, 2025',
+    tag: 'COMPUTING',
+    metaLabel: 'FORMAT',
+    metaValue: '5-Day Hands-On Lab',
+    description:
+      'Completed practical hands-on training in MATLAB for computational modeling, data analysis, and engineering simulation.',
+  },
+  {
+    id: 'ardent-ml-python',
+    title: 'Machine Learning using Python (30 Hours)',
+    image: '/assets/certificates/ardent-ml-python.jpg',
+    issuer: 'Ardent Computech Pvt. Ltd. (ISO 9001:2015 / NASSCOM)',
+    date: 'July 7–18, 2025',
+    tag: 'MACHINE LEARNING',
+    metaLabel: 'CREDENTIAL ID',
+    metaValue: 'ARDENT/172836',
+    description:
+      'Completed a 30-hour technical training and project programme on Machine Learning using Python, covering supervised/unsupervised modeling and applied ML pipelines.',
+  },
+  {
+    id: 'euphoria-django',
+    title: 'Python with Django — 30-Hour Training Programme',
+    image: '/assets/certificates/euphoria-django.jpg',
+    issuer: 'Euphoria GenX (ISO 9001:2015)',
+    date: 'February 27, 2025',
+    tag: 'BACKEND WEB',
+    metaLabel: 'CREDENTIAL ID',
+    metaValue: 'EG-25-4008',
+    description:
+      'Completed a 30-hour backend web development training programme building full-stack applications with Python and the Django framework.',
+  },
+  {
+    id: 'google-aiml-internship',
+    title: 'AI-ML Virtual Internship (10 Weeks)',
+    image: '/assets/certificates/google-aiml-internship.jpg',
+    issuer: 'AICTE, EduSkills & Google for Developers (India Edu Program)',
+    date: 'July – September 2024',
+    tag: 'INTERNSHIP',
+    metaLabel: 'CREDENTIAL ID',
+    metaValue: 'b692f68094603689b282088ad27ab422',
+    description:
+      'Successfully completed a 10-week national AI-ML virtual internship supported by the India Edu Program (Google for Developers) under the AICTE National Internship Portal.',
+  },
+];
+
 export const MARQUEE_ITEMS = [
   'ARC HEXAPOD · 467786-001',
   'FURYFLY · 35G DRONE',

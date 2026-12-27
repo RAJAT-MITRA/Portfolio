@@ -13,6 +13,7 @@ import Projects from './components/Projects';
 import PictureDeck from './components/PictureDeck';
 import SkillsMatrix from './components/SkillsMatrix';
 import Timeline from './components/Timeline';
+import CertificatesSection from './components/CertificatesSection';
 import Contact from './components/Contact';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -140,9 +141,12 @@ function App() {
     if (isOpen) {
       lenisRef.current?.stop();
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
     } else if (bootPhaseRef.current === 'ready') {
-      lenisRef.current?.start();
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      lenisRef.current?.resize();
+      lenisRef.current?.start();
     }
   }, []);
 
@@ -181,9 +185,11 @@ function App() {
         <SkillsMatrix />
         <CircuitDivider index="03" label="CHRONOLOGY_BUS // MILESTONES" flip />
         <Timeline />
-        <CircuitDivider index="04" label="FIELD_BUS // ARCHIVE_DECK" />
+        <CircuitDivider index="04" label="CREDENTIAL_BUS // CERTIFICATES" />
+        <CertificatesSection onModalChange={handleModalChange} />
+        <CircuitDivider index="05" label="FIELD_BUS // ARCHIVE_DECK" flip />
         <PictureDeck />
-        <CircuitDivider index="05" label="UPLINK_BUS // CONTACT" flip />
+        <CircuitDivider index="06" label="UPLINK_BUS // CONTACT" />
       </main>
 
       <Contact onScrollTop={() => handleNavigate('#top')} />

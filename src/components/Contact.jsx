@@ -89,13 +89,13 @@ const Contact = ({ onScrollTop }) => {
       ref={sectionRef}
       className="relative z-10 w-full overflow-hidden pt-20 sm:pt-28 lg:pt-36"
     >
-      {/* Subtle atmospheric cobalt floor glow */}
+      {/* Subtle atmospheric cobalt floor glow (pure radial gradient — zero blur pass) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[420px] opacity-25 blur-[120px] dark:opacity-40"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[520px] opacity-40 dark:opacity-55"
         style={{
           background:
-            'radial-gradient(ellipse at 50% 100%, rgba(30, 107, 255, 0.45) 0%, rgba(0, 71, 171, 0.18) 45%, transparent 72%)',
+            'radial-gradient(ellipse at 50% 100%, rgba(30, 107, 255, 0.28) 0%, rgba(0, 71, 171, 0.1) 42%, transparent 70%)',
         }}
       />
 
@@ -103,7 +103,7 @@ const Contact = ({ onScrollTop }) => {
         <div className="mb-6 flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
           <span className="flex items-center gap-3">
             <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
-            05 // INITIATE_COMMS
+            06 // INITIATE_COMMS
           </span>
           <span className="hidden sm:inline text-[var(--text-muted)]">
             AVAILABLE FOR COLLAB &amp; INTERNSHIPS
