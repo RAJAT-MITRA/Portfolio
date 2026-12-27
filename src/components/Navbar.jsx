@@ -7,7 +7,7 @@ const NAV_LINKS = [
   { label: 'MATRIX', href: '#skills', num: '02' },
   { label: 'TIMELINE', href: '#timeline', num: '03' },
   { label: 'CERTS', href: '#certificates', num: '04' },
-  { label: 'DECK', href: '#gallery', num: '05' },
+  { label: 'MEMORIES', href: '#gallery', num: '05' },
   { label: 'CONTACT', href: '#contact', num: '06' },
 ];
 
@@ -17,25 +17,45 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
   const [activeSection, setActiveSection] = useState('');
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-      const sectionIds = ['projects', 'skills', 'timeline', 'certificates', 'gallery', 'contact'];
-      let current = '';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= window.innerHeight * 0.42 && rect.bottom >= 140) {
-            current = `#${id}`;
-          }
-        }
-      }
-      setActiveSection(current);
+    let rafId = 0;
+    const syncScrolled = () => {
+      rafId = 0;
+      const next = window.scrollY > 40;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(syncScrolled);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    syncScrolled();
+
+    const sectionIds = ['projects', 'skills', 'timeline', 'certificates', 'gallery', 'contact'];
+    const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    let observer;
+    if (sections.length && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          let best = null;
+          for (const entry of entries) {
+            if (entry.isIntersecting && (!best || entry.intersectionRatio > best.intersectionRatio)) {
+              best = entry;
+            }
+          }
+          if (best?.target?.id) {
+            setActiveSection(`#${best.target.id}`);
+          }
+        },
+        { rootMargin: '-28% 0px -48% 0px', threshold: [0, 0.25, 0.5] }
+      );
+      sections.forEach((sec) => observer.observe(sec));
+    }
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      observer?.disconnect();
+    };
   }, []);
 
   const handleLinkClick = (e, href) => {
@@ -55,7 +75,7 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] backdrop-blur-[4px]'
+          ? 'border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] md:backdrop-blur-[4px]'
           : 'border-b border-transparent bg-transparent'
       }`}
     >

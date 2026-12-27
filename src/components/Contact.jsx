@@ -16,10 +16,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Contact = ({ onScrollTop }) => {
   const sectionRef = useRef(null);
+  const copyTimerRef = useRef(null);
   const [copied, setCopied] = useState(false);
   const [istTime, setIstTime] = useState('');
 
   useEffect(() => {
+    let intervalId = null;
     const updateClock = () => {
       try {
         const formatted = new Intl.DateTimeFormat('en-IN', {
@@ -34,9 +36,30 @@ const Contact = ({ onScrollTop }) => {
         setIstTime('UTC+05:30');
       }
     };
-    updateClock();
-    const id = setInterval(updateClock, 1000);
-    return () => clearInterval(id);
+    const startClock = () => {
+      if (intervalId) return;
+      updateClock();
+      intervalId = setInterval(updateClock, 1000);
+    };
+    const stopClock = () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+    };
+    const onVisibility = () => {
+      if (document.hidden) stopClock();
+      else startClock();
+    };
+
+    if (!document.hidden) startClock();
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      stopClock();
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -77,7 +100,8 @@ const Contact = ({ onScrollTop }) => {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2400);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2400);
     } catch {
       window.location.href = `mailto:${PROFILE.email}`;
     }

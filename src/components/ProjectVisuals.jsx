@@ -32,7 +32,8 @@ const ProjectVisuals = ({ project }) => {
             src={project.image}
             alt="ARC Bio-Inspired Wildfire Monitoring Hexapod Robot CAD Render"
             loading="lazy"
-            className="relative z-10 h-full w-full object-contain p-5 transition-transform duration-700 ease-out group-hover:scale-105 [filter:hue-rotate(92deg)_saturate(1.25)_brightness(1.04)_drop-shadow(0_16px_28px_rgba(30,107,255,0.28))]"
+            decoding="async"
+            className="relative z-10 h-full w-full object-contain p-5 transition-transform duration-700 ease-out group-hover:scale-105 [filter:hue-rotate(92deg)_saturate(1.25)_brightness(1.04)]"
           />
           <div className="pointer-events-none absolute bottom-3 left-4 z-20 flex items-center gap-2 font-mono text-[9px] tracking-[0.2em] text-[#38BDF8] uppercase">
             <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-led-pulse" />
@@ -56,7 +57,8 @@ const ProjectVisuals = ({ project }) => {
             src={project.image}
             alt="Arogyam Multi-Sensor Ayurvedic Electronic Tongue Hardware Prototype"
             loading="lazy"
-            className="relative z-10 h-full w-full object-contain p-5 transition-transform duration-700 ease-out group-hover:scale-105 [filter:contrast(1.05)_brightness(0.95)_drop-shadow(0_18px_32px_rgba(0,71,171,0.55))]"
+            decoding="async"
+            className="relative z-10 h-full w-full object-contain p-5 transition-transform duration-700 ease-out group-hover:scale-105 [filter:contrast(1.05)_brightness(0.95)]"
           />
           {/* Subtle spectral Rasa readout strip */}
           <div className="pointer-events-none absolute inset-x-4 bottom-3 z-20 flex items-end justify-between">
@@ -101,6 +103,7 @@ const ProjectVisuals = ({ project }) => {
               src={project.image}
               alt="HireHub Full-Stack Recruitment Platform"
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-contain [filter:hue-rotate(155deg)_saturate(1.15)]"
             />
           </div>
@@ -117,6 +120,7 @@ const ProjectVisuals = ({ project }) => {
             src={project.image}
             alt="Custom 3D autonomous rover prototype rendered in Blender"
             loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 [filter:brightness(0.76)_contrast(1.12)_saturate(0.72)]"
           />
           <div

@@ -87,9 +87,10 @@ const TiltPortrait = ({ src, alt, caption, contain = false }) => {
           src={src}
           alt={alt}
           loading="lazy"
+          decoding="async"
           className={`relative z-10 h-full w-full ${
             contain
-              ? 'object-contain p-5 [filter:hue-rotate(92deg)_saturate(1.2)_brightness(1.05)_drop-shadow(0_14px_24px_rgba(30,107,255,0.35))]'
+              ? 'object-contain p-5 [filter:hue-rotate(92deg)_saturate(1.2)_brightness(1.05)]'
               : 'object-cover object-top [filter:contrast(1.06)_saturate(0.88)]'
           }`}
         />
@@ -288,6 +289,7 @@ const Timeline = () => {
                                 src={item.logo}
                                 alt={item.logoAlt}
                                 loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-contain"
                               />
                             </div>

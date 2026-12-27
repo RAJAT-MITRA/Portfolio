@@ -58,7 +58,7 @@ const IntroSequence = ({
   const skipBtnRef = useRef(null);
   const hasFlickeredRef = useRef(false);
 
-  // One-shot flickering light power-on animation after TerminalPreloader finishes
+  // One-shot flickering light power-on animation (pure opacity + transform, zero filter passes)
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const layer = flickerLayerRef.current;
@@ -66,32 +66,35 @@ const IntroSequence = ({
     if (!layer) return;
 
     if (reduced) {
-      gsap.set(layer, { opacity: 1, filter: 'brightness(1)' });
-      if (aura) gsap.set(aura, { opacity: 0.7 });
+      gsap.set(layer, { opacity: 1 });
+      if (aura) gsap.set(aura, { opacity: 0.7, scale: 1 });
       return;
     }
 
     if (bootPhase === 'loading') {
-      gsap.set(layer, { opacity: 0, filter: 'brightness(1.4)' });
+      gsap.set(layer, { opacity: 0 });
       if (aura) gsap.set(aura, { opacity: 0, scale: 0.9 });
       return;
     }
 
+    let ftl;
+    let atl;
+
     if (bootPhase === 'flicker' && !hasFlickeredRef.current) {
       hasFlickeredRef.current = true;
-      const ftl = gsap.timeline();
+      ftl = gsap.timeline();
       ftl
-        .to(layer, { opacity: 0.85, filter: 'brightness(1.32)', duration: 0.06, ease: 'none' })
-        .to(layer, { opacity: 0.1, filter: 'brightness(0.75)', duration: 0.07, ease: 'none' })
-        .to(layer, { opacity: 1, filter: 'brightness(1.42)', duration: 0.09, ease: 'none' })
-        .to(layer, { opacity: 0.35, filter: 'brightness(0.9)', duration: 0.08, ease: 'none' })
-        .to(layer, { opacity: 0.94, filter: 'brightness(1.25)', duration: 0.06, ease: 'none' })
-        .to(layer, { opacity: 0.52, filter: 'brightness(1.0)', duration: 0.05, ease: 'none' })
-        .to(layer, { opacity: 1, filter: 'brightness(1)', duration: 0.29, ease: 'power2.out' });
+        .to(layer, { opacity: 0.85, duration: 0.06, ease: 'none' })
+        .to(layer, { opacity: 0.1, duration: 0.07, ease: 'none' })
+        .to(layer, { opacity: 1, duration: 0.09, ease: 'none' })
+        .to(layer, { opacity: 0.35, duration: 0.08, ease: 'none' })
+        .to(layer, { opacity: 0.94, duration: 0.06, ease: 'none' })
+        .to(layer, { opacity: 0.52, duration: 0.05, ease: 'none' })
+        .to(layer, { opacity: 1, duration: 0.29, ease: 'power2.out' });
 
       if (aura) {
-        gsap
-          .timeline()
+        atl = gsap.timeline();
+        atl
           .to(aura, { opacity: 0.95, scale: 1.12, duration: 0.06, ease: 'none' })
           .to(aura, { opacity: 0.12, scale: 0.96, duration: 0.07, ease: 'none' })
           .to(aura, { opacity: 1.0, scale: 1.18, duration: 0.09, ease: 'none' })
@@ -101,9 +104,14 @@ const IntroSequence = ({
       }
     } else if (bootPhase === 'ready' && !hasFlickeredRef.current) {
       hasFlickeredRef.current = true;
-      gsap.set(layer, { opacity: 1, filter: 'brightness(1)' });
+      gsap.set(layer, { opacity: 1 });
       if (aura) gsap.set(aura, { opacity: 0.72, scale: 1 });
     }
+
+    return () => {
+      ftl?.kill();
+      atl?.kill();
+    };
   }, [bootPhase]);
 
   // Pinned reversible ScrollTrigger timeline:
@@ -115,6 +123,7 @@ const IntroSequence = ({
     const ctx = gsap.context(() => {
       const strokePaths = sigWrapRef.current?.querySelectorAll('[data-sig-stroke]') || [];
       const glowPaths = sigWrapRef.current?.querySelectorAll('[data-sig-glow]') || [];
+      const haloPaths = sigWrapRef.current?.querySelectorAll('[data-sig-halo]') || [];
 
       if (reduced) {
         gsap.set(
@@ -133,7 +142,7 @@ const IntroSequence = ({
       }
 
       // Signature strokes start completely hidden
-      [...strokePaths, ...glowPaths].forEach((path) => {
+      [...strokePaths, ...glowPaths, ...haloPaths].forEach((path) => {
         const length = path.getTotalLength();
         gsap.set(path, {
           strokeDasharray: length,
@@ -212,7 +221,7 @@ const IntroSequence = ({
       let cursor = 0.1;
       SIGNATURE_STROKES.forEach((stroke, i) => {
         const segDur = (stroke.weight / totalWeight) * 0.5;
-        const targets = [strokePaths[i], glowPaths[i]].filter(Boolean);
+        const targets = [strokePaths[i], glowPaths[i], haloPaths[i]].filter(Boolean);
         if (targets.length) {
           tl.to(targets, { opacity: 1, duration: 0.008, ease: 'none' }, cursor);
           tl.to(
@@ -328,13 +337,16 @@ const IntroSequence = ({
         >
           <div
             ref={flickerLayerRef}
-            className="relative flex h-full w-full items-end justify-center pb-[18svh] pt-14 will-change-transform sm:pb-0 sm:pt-10"
+            className="relative flex h-full w-full items-end justify-center pb-[18svh] pt-14 [will-change:opacity] sm:pb-0 sm:pt-10"
             style={{ opacity: bootPhase === 'loading' ? 0 : 1 }}
           >
             <div className="relative z-10 flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_66%,transparent_98%)]">
               <img
                 src={portraitSrc}
                 alt="Rajat Mitra Portrait"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="h-[58svh] max-h-[800px] w-auto max-w-[92vw] select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_68%_72%_at_50%_42%,black_52%,transparent_96%)] sm:h-[78svh] sm:max-w-[94vw]"
                 style={{ filter: 'var(--portrait-filter)' }}
               />
@@ -362,21 +374,6 @@ const IntroSequence = ({
               fill="none"
             >
               <defs>
-                <filter id="cobaltSigGlow" x="-25%" y="-35%" width="150%" height="170%">
-                  <feGaussianBlur stdDeviation="5.5" result="blurWide" />
-                  <feColorMatrix
-                    in="blurWide"
-                    type="matrix"
-                    values="0 0 0 0 0.12  0 0 0 0 0.42  0 0 0 0 1  0 0 0 0.95 0"
-                    result="cobaltHalo"
-                  />
-                  <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="blurTight" />
-                  <feMerge>
-                    <feMergeNode in="cobaltHalo" />
-                    <feMergeNode in="blurTight" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
                 <linearGradient id="sigCoreGrad" x1="60" y1="0" x2="600" y2="0" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" style={{ stopColor: 'var(--sig-core-start)' }} />
                   <stop offset="55%" style={{ stopColor: 'var(--sig-core-mid)' }} />
@@ -389,18 +386,30 @@ const IntroSequence = ({
                 </linearGradient>
               </defs>
 
-              {/* Wide electric cobalt ambient under-stroke */}
-              <g filter="url(#cobaltSigGlow)" style={{ opacity: 'var(--sig-glow-opacity)' }}>
+              {/* Zero-filter layered vector bloom (outer halo + mid glow — replaces expensive SVG feGaussianBlur) */}
+              <g style={{ opacity: 'var(--sig-glow-opacity)' }}>
+                {SIGNATURE_STROKES.map((s) => (
+                  <path
+                    key={`h-${s.id}`}
+                    data-sig-halo
+                    d={s.d}
+                    stroke="#1E6BFF"
+                    strokeWidth={s.id === 'sig-underline' ? 14 : 18}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeOpacity="0.16"
+                  />
+                ))}
                 {SIGNATURE_STROKES.map((s) => (
                   <path
                     key={`g-${s.id}`}
                     data-sig-glow
                     d={s.d}
                     stroke="url(#sigGlowGrad)"
-                    strokeWidth={s.id === 'sig-underline' ? 6.5 : 8}
+                    strokeWidth={s.id === 'sig-underline' ? 7.5 : 9.5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeOpacity="0.88"
+                    strokeOpacity="0.38"
                   />
                 ))}
               </g>

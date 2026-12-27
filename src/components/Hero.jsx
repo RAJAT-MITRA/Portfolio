@@ -92,10 +92,12 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
   }, []);
 
   const handleEnter = (e) => {
+    if (e.pointerType !== 'mouse') return;
     rectRef.current = e.currentTarget.getBoundingClientRect();
   };
 
   const handleMove = (e) => {
+    if (e.pointerType !== 'mouse') return;
     const rect = rectRef.current || e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;

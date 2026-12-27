@@ -187,8 +187,8 @@ function App() {
         <Timeline />
         <CircuitDivider index="04" label="CREDENTIAL_BUS // CERTIFICATES" />
         <CertificatesSection onModalChange={handleModalChange} />
-        <CircuitDivider index="05" label="FIELD_BUS // ARCHIVE_DECK" flip />
-        <PictureDeck />
+        <CircuitDivider index="05" label="FIELD_BUS // MEMORIES_DECK" flip />
+        <PictureDeck onModalChange={handleModalChange} />
         <CircuitDivider index="06" label="UPLINK_BUS // CONTACT" />
       </main>
 

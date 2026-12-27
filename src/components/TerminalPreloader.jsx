@@ -164,13 +164,16 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         timers.forEach(clearTimeout);
+        timers.length = 0;
         setExiting(true);
         callbacksRef.current.onRevealStart?.();
         finishedRef.current = true;
-        setTimeout(() => {
-          setDone(true);
-          callbacksRef.current.onComplete?.();
-        }, 120);
+        timers.push(
+          setTimeout(() => {
+            setDone(true);
+            callbacksRef.current.onComplete?.();
+          }, 120)
+        );
       }
     };
 
@@ -264,7 +267,7 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
 
       {/* Centered Flash Confirmation Banner */}
       {granted && (
-        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#05060A]/45 px-4 backdrop-blur-[2px]">
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#05060A]/80 px-4">
           <div className="corner-ticks border border-[#38BDF8]/80 bg-[#05060A]/94 px-6 py-4 text-center shadow-[0_0_70px_rgba(30,107,255,0.65)] sm:px-9 sm:py-5">
             <div className="text-[10px] tracking-[0.3em] text-[#38BDF8] uppercase">
               UPLINK ESTABLISHED // 200 OK

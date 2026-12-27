@@ -1,20 +1,129 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { DECK_ITEMS } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const SPREAD_SIZE = 5;
+
+const SPREAD_LABELS = [
+  { short: '01—05', name: 'AWARDS & HONORS' },
+  { short: '06—10', name: 'TEAM & HACKATHONS' },
+  { short: '11—15', name: 'EVENTS & KEYNOTES' },
+];
+
+const MemoryModal = ({ item, index, total, onClose, onPrev, onNext }) => {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft') onPrev();
+      else if (e.key === 'ArrowRight') onNext();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, onPrev, onNext]);
+
+  if (!item) return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.title}
+      data-lenis-prevent
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-[#05060A]/92 p-3 sm:p-6"
+      onClick={onClose}
+    >
+      <div
+        data-lenis-prevent
+        className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden border border-[var(--border-pcb-strong)] bg-[var(--surface)] shadow-[0_32px_90px_-16px_rgba(0,0,0,0.85)]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top bar */}
+        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-[var(--border-pcb)] px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3 font-mono text-[10px] tracking-[0.2em] uppercase sm:text-[11px]">
+            <span className="text-[var(--accent-bright)]">
+              MEMORY // {String(index + 1).padStart(2, '0')} OF {String(total).padStart(2, '0')}
+            </span>
+            <span className="hidden h-3 w-px bg-[var(--border-pcb)] sm:inline-block" />
+            <span className="hidden truncate text-[var(--text-muted)] sm:inline">{item.category}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close memory viewer"
+            className="flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface-soft)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        {/* Full uncropped image stage */}
+        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#05060A] p-3 sm:p-6">
+          <img
+            src={item.image}
+            alt={item.title}
+            decoding="async"
+            className="max-h-[62vh] w-auto max-w-full object-contain sm:max-h-[68vh]"
+          />
+
+          <button
+            type="button"
+            onClick={onPrev}
+            aria-label="Previous memory"
+            className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-[var(--border-pcb-strong)] bg-[#05060A]/80 text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] sm:left-5 sm:h-11 sm:w-11"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={onNext}
+            aria-label="Next memory"
+            className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-[var(--border-pcb-strong)] bg-[#05060A]/80 text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] sm:right-5 sm:h-11 sm:w-11"
+          >
+            <ChevronRight size={18} />
+          </button>
+        </div>
+
+        {/* Caption footer */}
+        <div className="flex shrink-0 flex-col justify-between gap-2 border-t border-[var(--border-pcb)] px-4 py-3.5 sm:flex-row sm:items-center sm:px-6">
+          <div className="min-w-0">
+            <div className="font-display text-base font-bold uppercase tracking-tight text-[var(--text)] sm:text-lg">
+              {item.title}
+            </div>
+            <p className="mt-0.5 font-mono text-[11px] leading-relaxed text-[var(--text-muted)] sm:text-xs">
+              {item.caption}
+            </p>
+          </div>
+          <span className="shrink-0 font-mono text-[10px] tracking-[0.2em] text-[var(--accent-bright)] uppercase">
+            {item.code} // {item.year}
+          </span>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+};
+
 /**
- * Interactive stacked/fanned picture deck with FIXED card slots.
- * Cards stay anchored in their assigned positions; hovering (or focusing/tapping)
- * any card pops it smoothly up in place with elevated z-index, straighter tilt,
- * and cobalt border glow, then returns cleanly to its exact original slot on leave.
+ * Memories — Interactive stacked/fanned picture deck with FIXED 5-card slots
+ * organized into spreads (3 spreads × 5 frames = 15 memories).
+ * Hovering any card pops it up in place without reordering; clicking opens
+ * the full uncropped photo in a keyboard-navigable lightbox.
  */
-const PictureDeck = () => {
+const PictureDeck = ({ onModalChange }) => {
   const sectionRef = useRef(null);
-  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const deckWrapRef = useRef(null);
+  const totalSpreads = Math.ceil(DECK_ITEMS.length / SPREAD_SIZE);
+
+  const [spreadIndex, setSpreadIndex] = useState(0);
+  const [hoveredSlot, setHoveredSlot] = useState(null);
   const [isDesktop, setIsDesktop] = useState(true);
+  const [activeModalIndex, setActiveModalIndex] = useState(null);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 768px)');
@@ -50,166 +159,290 @@ const PictureDeck = () => {
     return () => ctx.revert();
   }, []);
 
-  const centerIndex = Math.floor(DECK_ITEMS.length / 2);
-  const captionIndex = hoveredIndex ?? centerIndex;
-  const activeItem = DECK_ITEMS[captionIndex];
+  // Gentle spread swap fade/lift when switching between the 3 sets of 5
+  useEffect(() => {
+    if (!deckWrapRef.current) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    gsap.fromTo(
+      deckWrapRef.current,
+      { opacity: 0.35, y: 12 },
+      { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out', clearProps: 'transform,opacity' }
+    );
+  }, [spreadIndex]);
+
+  useEffect(() => {
+    onModalChange?.(activeModalIndex !== null);
+  }, [activeModalIndex, onModalChange]);
+
+  const startIdx = spreadIndex * SPREAD_SIZE;
+  const visibleItems = DECK_ITEMS.slice(startIdx, startIdx + SPREAD_SIZE);
+  const centerSlot = Math.floor(visibleItems.length / 2);
+  const captionSlot = hoveredSlot ?? centerSlot;
+  const activeItem = visibleItems[captionSlot] || visibleItems[0];
   const stepX = isDesktop ? 215 : 86;
 
+  const goSpread = useCallback(
+    (next) => {
+      setHoveredSlot(null);
+      setSpreadIndex((next + totalSpreads) % totalSpreads);
+    },
+    [totalSpreads]
+  );
+
+  const openModal = (globalIdx) => {
+    setActiveModalIndex(globalIdx);
+  };
+
+  const closeModal = useCallback(() => setActiveModalIndex(null), []);
+
+  const modalPrev = useCallback(() => {
+    setActiveModalIndex((prev) => {
+      if (prev === null) return null;
+      const nextIdx = (prev - 1 + DECK_ITEMS.length) % DECK_ITEMS.length;
+      setSpreadIndex(Math.floor(nextIdx / SPREAD_SIZE));
+      return nextIdx;
+    });
+  }, []);
+
+  const modalNext = useCallback(() => {
+    setActiveModalIndex((prev) => {
+      if (prev === null) return null;
+      const nextIdx = (prev + 1) % DECK_ITEMS.length;
+      setSpreadIndex(Math.floor(nextIdx / SPREAD_SIZE));
+      return nextIdx;
+    });
+  }, []);
+
   return (
-    <section
-      id="gallery"
-      ref={sectionRef}
-      className="relative z-10 w-full overflow-x-hidden py-20 sm:py-28 lg:py-32"
-    >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
-        {/* Chapter Header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div data-deck-reveal>
-            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
-              <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
-              <span>05 // FIELD_DECK</span>
+    <>
+      <section
+        id="gallery"
+        ref={sectionRef}
+        className="relative z-10 w-full overflow-x-hidden py-20 sm:py-28 lg:py-32"
+      >
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+          {/* Chapter Header */}
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div data-deck-reveal>
+              <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
+                <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
+                <span>05 // MEMORIES_DECK</span>
+              </div>
+              <h2 className="font-display text-[clamp(2rem,5.4vw,4.6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
+                MEMORIES<span className="text-[#1E6BFF]">.</span>
+              </h2>
             </div>
-            <h2 className="font-display text-[clamp(2rem,5.4vw,4.6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
-              BUILD <span className="text-[#1E6BFF]">ARCHIVE</span>
-            </h2>
+
+            <p
+              data-deck-reveal
+              className="max-w-sm border-l border-[#1E6BFF]/40 pl-4 font-mono text-xs leading-relaxed text-[var(--text-muted)]"
+            >
+              {DECK_ITEMS.length} snapshots across keynotes, hackathons &amp; milestones — hover any frame to pop it forward, click to expand.
+            </p>
           </div>
 
-          <p
+          {/* Spread Selector Strip */}
+          <div
             data-deck-reveal
-            className="max-w-sm border-l border-[#1E6BFF]/40 pl-4 font-mono text-xs leading-relaxed text-[var(--text-muted)]"
+            className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-[var(--border-pcb)] py-3"
           >
-            Hover any frame to pop it forward in place — release to settle it back into its slot.
-          </p>
-        </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {SPREAD_LABELS.slice(0, totalSpreads).map((meta, idx) => {
+                const isActive = idx === spreadIndex;
+                return (
+                  <button
+                    key={meta.short}
+                    type="button"
+                    onClick={() => goSpread(idx)}
+                    aria-pressed={isActive}
+                    className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] uppercase transition-all duration-200 sm:px-3.5 ${
+                      isActive
+                        ? 'border-[#1E6BFF] bg-[#1E6BFF] text-[#F8FAFC] shadow-[0_0_20px_rgba(30,107,255,0.4)]'
+                        : 'border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--accent-bright)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    <span>{meta.short}</span>
+                    <span className={`hidden sm:inline ${isActive ? 'text-[#F8FAFC]/80' : 'opacity-65'}`}>
+                      // {meta.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-        {/* Fixed Fanned Card Deck Stage */}
-        <div
-          data-deck-reveal
-          className="relative mx-auto mt-12 flex h-[390px] w-full items-center justify-center sm:h-[460px] lg:h-[500px]"
-          onPointerLeave={() => setHoveredIndex(null)}
-        >
-          {DECK_ITEMS.map((item, idx) => {
-            // Fixed slot offset: -2, -1, 0, +1, +2 (never reorders or swaps)
-            const offset = idx - centerIndex;
-            const absOff = Math.abs(offset);
-            const isCenter = offset === 0;
-            const isHovered = hoveredIndex === idx;
-
-            const baseX = offset * stepX;
-            const baseY = absOff * (isDesktop ? 16 : 12);
-            const baseScale = isCenter ? 1 : Math.max(0.74, 1 - absOff * (isDesktop ? 0.1 : 0.12));
-            const baseRotate = offset * (isDesktop ? 5.2 : 4.2);
-            const baseZ = 30 - absOff * 2;
-            const baseVeil = isCenter ? 0 : Math.min(0.42, absOff * 0.18);
-
-            // In-place pop-up values (horizontal anchor `baseX` stays locked)
-            const translateX = baseX;
-            const translateY = isHovered ? baseY - (isCenter ? 20 : 34) : baseY;
-            const scale = isHovered ? (isCenter ? 1.05 : Math.min(1.04, baseScale + 0.16)) : baseScale;
-            const rotate = isHovered ? baseRotate * 0.2 : baseRotate;
-            const zIndex = isHovered ? 50 : baseZ;
-            const veilOpacity = isHovered ? 0 : baseVeil;
-            const isLit = isHovered || (isCenter && hoveredIndex === null);
-
-            const bgClass = item.backdrop === 'light' ? 'bg-white' : 'bg-[#070A12]';
-
-            return (
+            <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
+              <span className="mr-1 hidden text-[var(--accent-bright)] sm:inline">
+                SET {String(spreadIndex + 1).padStart(2, '0')} / {String(totalSpreads).padStart(2, '0')}
+              </span>
               <button
-                key={item.id}
                 type="button"
-                aria-label={`Inspect ${item.title}`}
-                data-deck-card
-                data-slot={offset}
-                data-hovered={isHovered ? 'true' : 'false'}
-                data-cursor-label="VIEW"
-                onPointerEnter={(e) => {
-                  if (e.pointerType === 'mouse') setHoveredIndex(idx);
-                }}
-                onPointerLeave={(e) => {
-                  if (e.pointerType === 'mouse') {
-                    setHoveredIndex((prev) => (prev === idx ? null : prev));
-                  }
-                }}
-                onClick={() => setHoveredIndex((prev) => (prev === idx ? null : idx))}
-                onFocus={() => setHoveredIndex(idx)}
-                onBlur={() => setHoveredIndex((prev) => (prev === idx ? null : prev))}
-                className={`group absolute flex h-[300px] w-[248px] flex-col overflow-hidden text-left border bg-[var(--surface)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6BFF] sm:h-[368px] sm:w-[310px] lg:h-[404px] lg:w-[356px] ${
-                  isLit
-                    ? 'border-[#1E6BFF] shadow-[0_28px_72px_-16px_rgba(30,107,255,0.52)] dark:border-[#38BDF8]'
-                    : 'border-[var(--border-pcb)] shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)]'
-                }`}
-                style={{
-                  transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale}) rotate(${rotate}deg)`,
-                  zIndex,
-                  transition:
-                    'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 280ms ease',
-                }}
+                onClick={() => goSpread(spreadIndex - 1)}
+                aria-label="Previous memories set"
+                className="flex h-8 w-8 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
               >
-                {/* Frame Header */}
-                <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-pcb)] bg-[var(--surface)] px-4 py-2.5 font-mono text-[9.5px] tracking-[0.18em] uppercase">
-                  <span className="text-[var(--accent-bright)]">{item.code}</span>
-                  <span className="text-[var(--text-muted)]">{item.year}</span>
-                </div>
-
-                {/* Image Area */}
-                <div className={`relative w-full flex-1 overflow-hidden ${bgClass}`}>
-                  {item.backdrop === 'blueprint' && (
-                    <div className="pcb-micro-grid pointer-events-none absolute inset-0 opacity-75" />
-                  )}
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    loading="lazy"
-                    className={`relative z-10 h-full w-full ${
-                      item.fit === 'contain' ? 'object-contain p-5' : 'object-cover'
-                    } ${item.position || ''} ${
-                      item.id === 'deck-arc'
-                        ? '[filter:hue-rotate(92deg)_saturate(1.22)_brightness(1.04)_drop-shadow(0_14px_24px_rgba(30,107,255,0.3))]'
-                        : ''
-                    } transition-transform duration-300 ${isHovered ? 'scale-[1.03]' : 'scale-100'}`}
-                  />
-                  {veilOpacity > 0 && (
-                    <div
-                      className="pointer-events-none absolute inset-0 z-20 bg-[#05060A] transition-opacity duration-300"
-                      style={{ opacity: veilOpacity }}
-                    />
-                  )}
-                </div>
-
-                {/* Frame Footer */}
-                <div className="shrink-0 border-t border-[var(--border-pcb)] bg-[var(--surface)] px-4 py-3">
-                  <div className="font-mono text-[9px] tracking-[0.18em] text-[var(--accent-bright)] uppercase">
-                    {item.category}
-                  </div>
-                  <div className="mt-0.5 truncate font-display text-sm font-bold uppercase tracking-tight text-[var(--text)] sm:text-base">
-                    {item.title}
-                  </div>
-                </div>
+                <ChevronLeft size={15} />
               </button>
-            );
-          })}
-        </div>
+              <button
+                type="button"
+                onClick={() => goSpread(spreadIndex + 1)}
+                aria-label="Next memories set"
+                className="flex h-8 w-8 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+          </div>
 
-        {/* Active / Hovered Card Caption & Static Position Dots */}
-        <div className="mx-auto mt-6 flex max-w-2xl flex-col items-center gap-4 text-center">
-          <p className="min-h-[2.5rem] font-mono text-xs leading-relaxed text-[var(--text-muted)]">
-            <span className="font-semibold text-[var(--text)]">{activeItem.title}</span> — {activeItem.caption}
-          </p>
-          <div className="flex items-center gap-2.5" aria-hidden="true">
-            {DECK_ITEMS.map((item, idx) => (
-              <span
-                key={item.id}
-                className={`h-1.5 transition-all duration-300 ${
-                  idx === captionIndex
-                    ? 'w-9 bg-[#1E6BFF] shadow-[0_0_10px_rgba(30,107,255,0.75)] dark:bg-[#38BDF8]'
-                    : 'w-2 bg-[var(--border-pcb-strong)] opacity-45'
-                }`}
-              />
-            ))}
+          {/* Fixed Fanned 5-Card Deck Stage */}
+          <div
+            ref={deckWrapRef}
+            data-deck-reveal
+            className="relative mx-auto mt-10 flex h-[390px] w-full items-center justify-center sm:h-[460px] lg:h-[500px]"
+            onPointerLeave={() => setHoveredSlot(null)}
+          >
+            {visibleItems.map((item, slotIdx) => {
+              const globalIdx = startIdx + slotIdx;
+              const offset = slotIdx - centerSlot;
+              const absOff = Math.abs(offset);
+              const isCenter = offset === 0;
+              const isHovered = hoveredSlot === slotIdx;
+
+              const baseX = offset * stepX;
+              const baseY = absOff * (isDesktop ? 16 : 12);
+              const baseScale = isCenter ? 1 : Math.max(0.74, 1 - absOff * (isDesktop ? 0.1 : 0.12));
+              const baseRotate = offset * (isDesktop ? 5.2 : 4.2);
+              const baseZ = 30 - absOff * 2;
+              const baseVeil = isCenter ? 0 : Math.min(0.42, absOff * 0.18);
+
+              const translateX = baseX;
+              const translateY = isHovered ? baseY - (isCenter ? 20 : 34) : baseY;
+              const scale = isHovered ? (isCenter ? 1.05 : Math.min(1.04, baseScale + 0.16)) : baseScale;
+              const rotate = isHovered ? baseRotate * 0.2 : baseRotate;
+              const zIndex = isHovered ? 50 : baseZ;
+              const veilOpacity = isHovered ? 0 : baseVeil;
+              const isLit = isHovered || (isCenter && hoveredSlot === null);
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-label={`Open memory: ${item.title}`}
+                  data-deck-card
+                  data-slot={offset}
+                  data-hovered={isHovered ? 'true' : 'false'}
+                  data-cursor-label="OPEN"
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === 'mouse') setHoveredSlot(slotIdx);
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType === 'mouse') {
+                      setHoveredSlot((prev) => (prev === slotIdx ? null : prev));
+                    }
+                  }}
+                  onClick={() => openModal(globalIdx)}
+                  onFocus={() => setHoveredSlot(slotIdx)}
+                  onBlur={() => setHoveredSlot((prev) => (prev === slotIdx ? null : prev))}
+                  className={`group absolute flex h-[300px] w-[248px] flex-col overflow-hidden text-left border bg-[var(--surface)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6BFF] sm:h-[368px] sm:w-[310px] lg:h-[404px] lg:w-[356px] ${
+                    isLit
+                      ? 'border-[#1E6BFF] shadow-[0_28px_72px_-16px_rgba(30,107,255,0.52)] dark:border-[#38BDF8]'
+                      : 'border-[var(--border-pcb)] shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)]'
+                  }`}
+                  style={{
+                    transform: `translate3d(${translateX}px, ${translateY}px, 0) scale(${scale}) rotate(${rotate}deg)`,
+                    zIndex,
+                    transition:
+                      'transform 380ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 280ms ease',
+                  }}
+                >
+                  {/* Frame Header */}
+                  <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-pcb)] bg-[var(--surface)] px-4 py-2.5 font-mono text-[9.5px] tracking-[0.18em] uppercase">
+                    <span className="text-[var(--accent-bright)]">{item.code}</span>
+                    <span className="text-[var(--text-muted)]">{item.year}</span>
+                  </div>
+
+                  {/* Image Area */}
+                  <div className="relative w-full flex-1 overflow-hidden bg-[#070A12]">
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      className={`relative z-10 h-full w-full object-cover ${item.position || 'object-center'} transition-transform duration-300 ${
+                        isHovered ? 'scale-[1.03]' : 'scale-100'
+                      }`}
+                    />
+                    {veilOpacity > 0 && (
+                      <div
+                        className="pointer-events-none absolute inset-0 z-20 bg-[#05060A] transition-opacity duration-300"
+                        style={{ opacity: veilOpacity }}
+                      />
+                    )}
+                    <span
+                      className={`pointer-events-none absolute right-2.5 top-2.5 z-30 flex h-7 w-7 items-center justify-center border border-[#38BDF8]/70 bg-[#05060A]/80 text-[#38BDF8] transition-opacity duration-200 ${
+                        isHovered ? 'opacity-100' : 'opacity-0'
+                      }`}
+                    >
+                      <Expand size={12} />
+                    </span>
+                  </div>
+
+                  {/* Frame Footer */}
+                  <div className="shrink-0 border-t border-[var(--border-pcb)] bg-[var(--surface)] px-4 py-3">
+                    <div className="font-mono text-[9px] tracking-[0.18em] text-[var(--accent-bright)] uppercase">
+                      {item.category}
+                    </div>
+                    <div className="mt-0.5 truncate font-display text-sm font-bold uppercase tracking-tight text-[var(--text)] sm:text-base">
+                      {item.title}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active / Hovered Card Caption & All-15 Progress Strip */}
+          <div className="mx-auto mt-6 flex max-w-2xl flex-col items-center gap-4 text-center">
+            <p className="min-h-[2.75rem] font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+              <span className="font-semibold text-[var(--text)]">{activeItem?.title}</span> — {activeItem?.caption}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-1.5" aria-label="Memory index">
+              {DECK_ITEMS.map((item, idx) => {
+                const isActive = idx === startIdx + captionSlot;
+                const inCurrentSpread = idx >= startIdx && idx < startIdx + SPREAD_SIZE;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-label={`View ${item.title}`}
+                    onClick={() => openModal(idx)}
+                    className={`h-1.5 transition-all duration-300 ${
+                      isActive
+                        ? 'w-7 bg-[#1E6BFF] shadow-[0_0_10px_rgba(30,107,255,0.75)] dark:bg-[#38BDF8]'
+                        : inCurrentSpread
+                        ? 'w-2.5 bg-[#1E6BFF]/55 hover:bg-[#38BDF8]'
+                        : 'w-1.5 bg-[var(--border-pcb-strong)] opacity-45 hover:opacity-90'
+                    }`}
+                  />
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {activeModalIndex !== null && (
+        <MemoryModal
+          item={DECK_ITEMS[activeModalIndex]}
+          index={activeModalIndex}
+          total={DECK_ITEMS.length}
+          onClose={closeModal}
+          onPrev={modalPrev}
+          onNext={modalNext}
+        />
+      )}
+    </>
   );
 };
 

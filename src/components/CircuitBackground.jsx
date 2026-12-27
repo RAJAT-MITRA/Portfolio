@@ -19,18 +19,19 @@ export const CircuitDivider = ({ label = 'BUS_LINK', index = '01', flip = false 
       const traces = wrapRef.current.querySelectorAll('[data-trace-draw]');
       const pads = wrapRef.current.querySelectorAll('[data-pad-glow]');
 
+      if (reduced) {
+        gsap.set(traces, { strokeDashoffset: 0 });
+        gsap.set(pads, { opacity: 1, scale: 1 });
+        return;
+      }
+
       traces.forEach((path) => {
         const length = path.getTotalLength();
         gsap.set(path, {
           strokeDasharray: length,
-          strokeDashoffset: reduced ? 0 : length,
+          strokeDashoffset: length,
         });
       });
-
-      if (reduced) {
-        gsap.set(pads, { opacity: 1, scale: 1 });
-        return;
-      }
 
       const tl = gsap.timeline({
         scrollTrigger: {

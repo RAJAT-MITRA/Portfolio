@@ -263,6 +263,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
             ref={imgRef}
             src={cert.image}
             alt={`${cert.title} — ${cert.issuer}`}
+            decoding="async"
             draggable="false"
             className="max-h-[66vh] w-auto max-w-full select-none object-contain shadow-[0_20px_60px_rgba(0,0,0,0.6)] will-change-transform"
             style={{
@@ -689,7 +690,8 @@ const CertificatesSection = ({ onModalChange }) => {
                       <img
                         src={cert.image}
                         alt={`${cert.title} — ${cert.issuer}`}
-                        loading={idx < 3 ? 'eager' : 'lazy'}
+                        loading={idx < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
                         draggable="false"
                         className="relative z-10 h-full w-full select-none object-contain p-2.5 sm:p-3.5"
                       />

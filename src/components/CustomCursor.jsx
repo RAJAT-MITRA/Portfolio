@@ -12,13 +12,25 @@ const CustomCursor = () => {
   const dotRef = useRef(null);
   const ringRef = useRef(null);
   const labelRef = useRef(null);
-  const [enabled] = useState(() => {
+  const [enabled, setEnabled] = useState(() => {
     if (typeof window === 'undefined') return false;
     return (
       window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
   });
+
+  useEffect(() => {
+    const fineMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setEnabled(fineMq.matches && !motionMq.matches);
+    fineMq.addEventListener('change', sync);
+    motionMq.addEventListener('change', sync);
+    return () => {
+      fineMq.removeEventListener('change', sync);
+      motionMq.removeEventListener('change', sync);
+    };
+  }, []);
 
   useEffect(() => {
     if (!enabled) return;
