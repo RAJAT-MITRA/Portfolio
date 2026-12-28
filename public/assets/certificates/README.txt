@@ -1,6 +1,4 @@
-Certificate Images Directory (/assets/certificates/)
-
-All 9 real verified certificates installed:
+Certificates assets (11 entries referenced by src/data/portfolioData.js -> CERTIFICATES):
 - acpcon-2026.jpg
 - euphoria-genai.jpg
 - jistech-2k26.jpg
@@ -9,4 +7,6 @@ All 9 real verified certificates installed:
 - matlab-training.jpg
 - ardent-ml-python.jpg
 - euphoria-django.jpg
+- yuva-utsav-2024.jpg
 - google-aiml-internship.jpg
+- iei-conclave-2024.jpg

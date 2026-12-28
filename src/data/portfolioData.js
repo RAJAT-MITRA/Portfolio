@@ -45,7 +45,7 @@ export const PROJECTS = [
       { label: 'DESIGN REG', value: '467786-001' },
       { label: 'CHASSIS', value: '3D PRINTED HEX' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: 'https://github.com/RAJAT-MITRA/Quadruped_Spider',
   },
   {
     id: 'aetms',
@@ -68,7 +68,7 @@ export const PROJECTS = [
       { label: 'EDGE NODE', value: 'RASPBERRY PI' },
       { label: 'MODE', value: 'AUTO PREEMPTION' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: 'https://github.com/RAJAT-MITRA/Advanced_Emergency_Traffic_Management_System-',
   },
   {
     id: 'arogyam',
@@ -91,7 +91,7 @@ export const PROJECTS = [
       { label: 'OUTPUT', value: 'RASA PROFILE' },
       { label: 'BUILD', value: 'PHYSICAL UNIT' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    youtubeUrl: 'https://www.youtube.com/watch?v=dndVZbQCmNk&t=64s',
   },
   {
     id: 'amrp-msmr',
@@ -160,7 +160,7 @@ export const PROJECTS = [
       { label: 'INTERFACE', value: 'LIVE WEB UI' },
       { label: 'ENGINE', value: 'NLP VERIFIER' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: 'https://github.com/RAJAT-MITRA/NO_FAKE_AI',
   },
   {
     id: 'hirehub',
@@ -183,7 +183,7 @@ export const PROJECTS = [
       { label: 'FEATURE', value: 'ANTI-CHEAT' },
       { label: 'WORKFLOW', value: 'INTERVIEW OPS' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: 'https://github.com/RAJAT-MITRA/HireHub',
   },
   {
     id: 'whistle',
@@ -285,9 +285,9 @@ export const DECK_ITEMS = [
     id: 'memory-03',
     code: 'MEM_03',
     title: 'Best College Team Award',
-    category: 'AWARD // CAMPUS',
+    category: 'AWARD // AIT',
     year: '2024',
-    caption: 'Celebrating the Best College Team Participation Award trophy on the JISCE campus lawn.',
+    caption: 'Celebrating the Best College Team Participation Award trophy at Asansol Institute of Technology.',
     image: '/assets/deck/memory-03.jpg',
     fit: 'cover',
     position: 'object-[50%_22%]',
@@ -700,6 +700,18 @@ export const CERTIFICATES = [
       'Completed a 30-hour backend web development training programme building full-stack applications with Python and the Django framework.',
   },
   {
+    id: 'yuva-utsav-2024',
+    title: 'District Level Yuva Utsav 2024–25 — 2nd Position',
+    image: '/assets/certificates/yuva-utsav-2024.jpg',
+    issuer: 'Nehru Yuva Kendra, Nadia (NYKS / MY Bharat)',
+    date: 'November 16, 2024',
+    tag: 'SCIENCE MELA',
+    metaLabel: 'AWARD',
+    metaValue: '2nd Position (Group)',
+    description:
+      'Secured 2nd position in the Science Mela Group category representing JIS College of Engineering (Rajat & Team) at District Level Yuva Utsav 2024–25, organised by Nehru Yuva Kendra, Nadia at AIIMS Kalyani.',
+  },
+  {
     id: 'google-aiml-internship',
     title: 'AI-ML Virtual Internship (10 Weeks)',
     image: '/assets/certificates/google-aiml-internship.jpg',
@@ -710,6 +722,18 @@ export const CERTIFICATES = [
     metaValue: 'b692f68094603689b282088ad27ab422',
     description:
       'Successfully completed a 10-week national AI-ML virtual internship supported by the India Edu Program (Google for Developers) under the AICTE National Internship Portal.',
+  },
+  {
+    id: 'iei-conclave-2024',
+    title: "Third Regional Conclave of Students' Chapters (IEI)",
+    image: '/assets/certificates/iei-conclave-2024.jpg',
+    issuer: 'The Institution of Engineers (India) & JIS College of Engineering',
+    date: 'April 5, 2024',
+    tag: 'COMPETITION',
+    metaLabel: 'EVENT',
+    metaValue: 'Eastern Region Conclave',
+    description:
+      "Participated in the Engineering Project Model Competition at the Third Regional Conclave of Students' Chapters (Eastern Region), The Institution of Engineers (India), held at JIS College of Engineering, Kalyani.",
   },
 ];
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Github, X } from 'lucide-react';
+import { ArrowUpRight, Github, Play, X } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
 import ProjectVisuals from './ProjectVisuals';
 
@@ -127,17 +127,31 @@ const ProjectModal = ({ project, onClose }) => {
                 ))}
               </div>
 
-              <a
-                href={project.repoUrl}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor-label="OPEN"
-                className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
-              >
-                <Github size={14} />
-                <span>VIEW ON GITHUB</span>
-                <ArrowUpRight size={14} />
-              </a>
+              {project.youtubeUrl ? (
+                <a
+                  href={project.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="WATCH"
+                  className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+                >
+                  <Play size={14} />
+                  <span>WATCH ON YOUTUBE</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              ) : (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor-label="OPEN"
+                  className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+                >
+                  <Github size={14} />
+                  <span>VIEW ON GITHUB</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              )}
             </div>
           </div>
         </div>
