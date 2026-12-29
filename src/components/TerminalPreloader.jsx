@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PROFILE } from '../data/portfolioData';
 
 /**
- * 54 varied, high-velocity boot log lines referencing Rajat Mitra's real
+ * 52 varied, high-velocity boot log lines referencing Rajat Mitra's real
  * robotics, AI/ML, IoT, Unreal Engine 5, Blender, and frontend architecture.
  */
 const BOOT_LINES = [
@@ -50,7 +50,7 @@ const BOOT_LINES = [
   { ts: '00.690', kind: 'ok', text: 'SYNCING GSAP::ScrollTrigger -> LENIS_INERTIA_ENGINE... DONE' },
   { ts: '00.708', kind: 'hex', text: '0x7FFE911C :: 00 00 00 00 05 06 0A FF  |  OBS_CANVAS_CLEAR' },
   { ts: '00.725', kind: 'net', text: 'WS  wss://rm-core.local/telemetry [101 Switching Protocols]' },
-  { ts: '00.742', kind: 'dim', text: 'mounting optical aura shader :: blur(55px) + rim_cobalt_light' },
+  { ts: '00.742', kind: 'dim', text: 'mounting optical aura shader :: radial_cobalt_rim' },
   { ts: '00.761', kind: 'mount', text: '[AUTH] verifying biometric signature token... SHA256 MATCH' },
   { ts: '00.779', kind: 'ok', text: '[SYS] JIS College of Engineering · B.Tech AI/ML [CLASS 2027]' },
   { ts: '00.798', kind: 'dim', text: 'clearing temporary boot buffers... 24.8 MB reclaimed' },
@@ -73,11 +73,13 @@ const KIND_CLASS = {
 };
 
 const TerminalPreloader = ({ onRevealStart, onComplete }) => {
-  const [visibleLines, setVisibleLines] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(0);
   const [granted, setGranted] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [done, setDone] = useState(false);
-  const scrollBoxRef = useRef(null);
+  const lineRefs = useRef([]);
+  const pctTextRef = useRef(null);
+  const barRef = useRef(null);
   const finishedRef = useRef(false);
   const callbacksRef = useRef({ onRevealStart, onComplete });
 
@@ -85,16 +87,10 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
     callbacksRef.current = { onRevealStart, onComplete };
   }, [onRevealStart, onComplete]);
 
-  // Keep viewport pinned to latest streamed command line
-  useEffect(() => {
-    const el = scrollBoxRef.current;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
-    }
-  }, [visibleLines, granted]);
-
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile = window.innerWidth < 768;
+
     const finishImmediately = () => {
       if (finishedRef.current) return;
       finishedRef.current = true;
@@ -109,39 +105,49 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
     }
 
     const timers = [];
-    let elapsed = 80;
+    const total = BOOT_LINES.length;
+    // Batched reveals slash React re-renders & TBT; direct DOM opacity avoids layout shifts (CLS = 0)
+    const batchSize = isMobile ? 4 : 2;
+    const baseStep = isMobile ? 52 : 54;
+    let elapsed = isMobile ? 50 : 75;
 
-    // Rapid irregular command flood (~2.2–2.6s total)
-    BOOT_LINES.forEach((line, idx) => {
-      // Pseudo-irregular cadence (15ms - 65ms) for authentic live terminal feel
-      const seed = (idx * 37 + 19) % 10;
-      const step =
-        idx < 6
-          ? 28 + seed * 3
-          : idx > BOOT_LINES.length - 8
-            ? 34 + seed * 3
-            : 18 + seed * 3.8;
-      elapsed += step;
+    for (let i = 0; i < total; i += batchSize) {
+      const nextCount = Math.min(total, i + batchSize);
+      const jitter = ((i * 23) % 4) * 6;
+      elapsed += baseStep + jitter;
+      const from = i;
 
       timers.push(
         setTimeout(() => {
-          if (!finishedRef.current) {
-            setVisibleLines((prev) => [...prev, line]);
+          if (finishedRef.current) return;
+          for (let j = from; j < nextCount; j++) {
+            const el = lineRefs.current[j];
+            if (el) el.style.opacity = '1';
           }
+          const pct = Math.min(100, Math.round((nextCount / total) * 100));
+          if (pctTextRef.current) {
+            pctTextRef.current.textContent = `BOOT ${String(pct).padStart(3, '0')}%`;
+          }
+          if (barRef.current) {
+            barRef.current.style.transform = `scaleX(${pct / 100})`;
+          }
+          setVisibleCount(nextCount);
         }, elapsed)
       );
-    });
+    }
 
     // Lock in ACCESS GRANTED confirmation
-    const grantAt = elapsed + 120;
+    const grantAt = elapsed + (isMobile ? 90 : 120);
     timers.push(
       setTimeout(() => {
-        if (!finishedRef.current) setGranted(true);
+        if (finishedRef.current) return;
+        setGranted(true);
+        if (barRef.current) barRef.current.style.transform = 'scaleX(1)';
       }, grantAt)
     );
 
-    // Abrupt fade-cut out -> ignite portrait flicker light reveal
-    const exitAt = grantAt + 460;
+    // Fade-cut out -> ignite portrait flicker light reveal
+    const exitAt = grantAt + (isMobile ? 280 : 420);
     timers.push(
       setTimeout(() => {
         if (finishedRef.current) return;
@@ -150,8 +156,8 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
       }, exitAt)
     );
 
-    // Unmount cleanly after portrait flicker settles (~740ms)
-    const completeAt = exitAt + 740;
+    // Unmount cleanly after portrait flicker settles
+    const completeAt = exitAt + 720;
     timers.push(
       setTimeout(() => {
         if (finishedRef.current) return;
@@ -187,21 +193,22 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
 
   if (done) return null;
 
-  const pct = Math.min(100, Math.round((visibleLines.length / BOOT_LINES.length) * 100));
+  // All rows are pre-laid-out statically so toggling opacity causes zero CLS (0.000)
+  const overflowRows = Math.max(0, visibleCount - 28);
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label="Initializing portfolio"
-      className={`fixed inset-0 z-[9999] flex h-screen w-screen flex-col overflow-hidden bg-[#05060A] font-mono text-[11px] leading-[1.45] sm:text-[12.5px] transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[9999] flex h-screen w-screen flex-col overflow-hidden bg-[#05060A] font-mono text-[10px] leading-[1.48] supports-[height:100dvh]:h-[100dvh] sm:text-[12.5px] sm:leading-[1.45] transition-opacity duration-200 ${
         exiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
       {/* Subtle CRT scanlines + radial screen vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 opacity-65"
+        className="pointer-events-none absolute inset-0 z-20 opacity-60"
         style={{
           backgroundImage:
             'repeating-linear-gradient(to bottom, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 3px)',
@@ -217,65 +224,73 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
       />
 
       {/* Minimal Top Monitor Chrome */}
-      <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-[#1E6BFF]/25 bg-[#070A12]/95 px-4 py-2.5 text-[10px] tracking-[0.2em] uppercase sm:px-6">
-        <div className="flex items-center gap-3 text-[#F8FAFC]">
+      <div className="relative z-10 flex shrink-0 items-center justify-between border-b border-[#1E6BFF]/25 bg-[#070A12]/95 px-3.5 py-2.5 text-[9.5px] tracking-[0.18em] uppercase sm:px-6 sm:text-[10px] sm:tracking-[0.2em]">
+        <div className="flex items-center gap-2.5 text-[#F8FAFC] sm:gap-3">
           <span className="h-2 w-2 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8] animate-led-pulse" />
           <span>RM-CORE // TTY0</span>
           <span className="hidden text-[#475569] sm:inline">10.42.0.19:443</span>
         </div>
         <div className="flex items-center gap-4 text-[#38BDF8]">
-          <span>BOOT {String(pct).padStart(3, '0')}%</span>
+          <span ref={pctTextRef}>BOOT 000%</span>
           <span className="hidden text-[#475569] sm:inline">[ESC] BYPASS</span>
         </div>
       </div>
 
-      {/* High-Velocity Scrolling Command Flood */}
-      <div
-        ref={scrollBoxRef}
-        className="no-scrollbar relative z-10 flex-1 overflow-y-auto px-4 py-3 sm:px-6 sm:py-4"
-      >
-        <div className="mx-auto max-w-[1440px] space-y-0.5">
-          {visibleLines.map((line, i) => (
+      {/* Zero-CLS Command Flood Viewport (pre-mounted rows, opacity + GPU translateY only) */}
+      <div className="relative z-10 min-h-0 flex-1 overflow-hidden px-3.5 py-3 [contain:strict] sm:px-6 sm:py-4">
+        <div
+          className="mx-auto max-w-[1440px] space-y-0.5 will-change-transform transition-transform duration-150 ease-out"
+          style={{ transform: `translate3d(0, ${-overflowRows * 18}px, 0)` }}
+        >
+          {BOOT_LINES.map((line, i) => (
             <div
-              key={`${line.ts}-${i}`}
-              className="flex items-baseline gap-3 whitespace-pre-wrap break-all sm:whitespace-nowrap"
+              key={line.ts}
+              ref={(el) => {
+                lineRefs.current[i] = el;
+              }}
+              className="flex items-baseline gap-2.5 overflow-hidden whitespace-nowrap sm:gap-3"
+              style={{ opacity: 0 }}
             >
               <span className="shrink-0 text-[#475569]">{line.ts}</span>
-              <span className={KIND_CLASS[line.kind] || 'text-[#94A3B8]'}>
+              <span className={`truncate ${KIND_CLASS[line.kind] || 'text-[#94A3B8]'}`}>
                 {line.text}
               </span>
             </div>
           ))}
+        </div>
+      </div>
 
-          {!granted && (
-            <div className="mt-1 flex items-center gap-2 text-[#38BDF8]">
-              <span className="text-[#475569]">--.--</span>
+      {/* Anchored Prompt Status Bar (never shifts vertically) */}
+      <div className="relative z-10 flex shrink-0 items-center justify-between border-t border-[#1E6BFF]/18 bg-[#070A12]/90 px-3.5 py-2 text-[9.5px] sm:px-6 sm:text-[11px]">
+        <div className="flex min-w-0 items-center gap-2 truncate text-[#38BDF8]">
+          <span className="shrink-0 text-[#475569]">--.--</span>
+          {granted ? (
+            <span className="truncate font-semibold tracking-[0.12em] text-[#F8FAFC]">
+              &gt;&gt; ACCESS GRANTED // {PROFILE.name}
+            </span>
+          ) : (
+            <>
               <span className="text-[#F8FAFC]">root@RM-CORE:~#</span>
               <span className="inline-block h-3.5 w-2 bg-[#38BDF8] shadow-[0_0_10px_#38BDF8] animate-pulse" />
-            </div>
-          )}
-
-          {granted && (
-            <div className="mt-4 border-l-2 border-[#38BDF8] bg-[#1E6BFF]/14 px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-[#F8FAFC] shadow-[0_0_32px_rgba(30,107,255,0.45)] sm:text-sm">
-              <span className="text-[#38BDF8]">&gt;&gt; ACCESS GRANTED</span>{' '}
-              <span className="text-[#94A3B8]">//</span> IDENTITY: {PROFILE.name}{' '}
-              <span className="text-[#38BDF8]">[KALYANI, IN]</span>
-            </div>
+            </>
           )}
         </div>
+        <span className="hidden shrink-0 text-[9.5px] tracking-[0.18em] text-[#475569] uppercase sm:inline">
+          {granted ? '200 OK' : 'EXEC'}
+        </span>
       </div>
 
       {/* Centered Flash Confirmation Banner */}
       {granted && (
         <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-[#05060A]/80 px-4">
-          <div className="corner-ticks border border-[#38BDF8]/80 bg-[#05060A]/94 px-6 py-4 text-center shadow-[0_0_70px_rgba(30,107,255,0.65)] sm:px-9 sm:py-5">
-            <div className="text-[10px] tracking-[0.3em] text-[#38BDF8] uppercase">
+          <div className="corner-ticks border border-[#38BDF8]/80 bg-[#05060A]/94 px-5 py-4 text-center shadow-[0_0_70px_rgba(30,107,255,0.65)] sm:px-9 sm:py-5">
+            <div className="text-[9.5px] tracking-[0.26em] text-[#38BDF8] uppercase sm:text-[10px] sm:tracking-[0.3em]">
               UPLINK ESTABLISHED // 200 OK
             </div>
             <div className="mt-2 font-display text-lg font-extrabold tracking-[0.06em] text-[#F8FAFC] uppercase sm:text-2xl">
               &gt;&gt; ACCESS GRANTED
             </div>
-            <div className="mt-1.5 text-[10px] tracking-[0.22em] text-[#94A3B8] uppercase sm:text-[11px]">
+            <div className="mt-1.5 text-[9.5px] tracking-[0.18em] text-[#94A3B8] uppercase sm:text-[11px] sm:tracking-[0.22em]">
               IDENTITY: <span className="text-[#F8FAFC]">{PROFILE.name}</span>{' '}
               <span className="text-[#38BDF8]">[KALYANI, IN]</span>
             </div>
@@ -283,11 +298,12 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
         </div>
       )}
 
-      {/* Thin Bottom Boot Load Bar */}
-      <div className="relative z-10 h-[2px] w-full shrink-0 bg-[#1E6BFF]/18">
+      {/* Thin Bottom Boot Load Bar (GPU scaleX — zero layout repaint) */}
+      <div className="relative z-10 h-[2px] w-full shrink-0 overflow-hidden bg-[#1E6BFF]/18">
         <div
-          className="h-full bg-gradient-to-r from-[#0047AB] via-[#1E6BFF] to-[#38BDF8] shadow-[0_0_12px_#38BDF8] transition-all duration-75"
-          style={{ width: `${granted ? 100 : pct}%` }}
+          ref={barRef}
+          className="h-full w-full origin-left bg-gradient-to-r from-[#0047AB] via-[#1E6BFF] to-[#38BDF8] shadow-[0_0_12px_#38BDF8] transition-transform duration-75"
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
     </div>

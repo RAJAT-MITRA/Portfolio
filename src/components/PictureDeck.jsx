@@ -56,7 +56,7 @@ const MemoryModal = ({ item, index, total, onClose, onPrev, onNext }) => {
             type="button"
             onClick={onClose}
             aria-label="Close memory viewer"
-            className="flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface-soft)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface-soft)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
           >
             <X size={16} />
           </button>
@@ -122,16 +122,17 @@ const PictureDeck = ({ onModalChange }) => {
 
   const [spreadIndex, setSpreadIndex] = useState(0);
   const [hoveredSlot, setHoveredSlot] = useState(null);
-  const [isDesktop, setIsDesktop] = useState(true);
+  const [viewportW, setViewportW] = useState(1280);
   const [activeModalIndex, setActiveModalIndex] = useState(null);
 
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
-    const sync = () => setIsDesktop(mq.matches);
+    const sync = () => setViewportW(window.innerWidth);
     sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
+    window.addEventListener('resize', sync, { passive: true });
+    return () => window.removeEventListener('resize', sync);
   }, []);
+
+  const isDesktop = viewportW >= 768;
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -181,7 +182,7 @@ const PictureDeck = ({ onModalChange }) => {
   const centerSlot = Math.floor(visibleItems.length / 2);
   const captionSlot = hoveredSlot ?? centerSlot;
   const activeItem = visibleItems[captionSlot] || visibleItems[0];
-  const stepX = isDesktop ? 215 : 86;
+  const stepX = Math.round(isDesktop ? Math.min(215, Math.max(125, viewportW * 0.165)) : Math.max(56, viewportW * 0.18));
 
   const goSpread = useCallback(
     (next) => {
@@ -220,9 +221,9 @@ const PictureDeck = ({ onModalChange }) => {
       <section
         id="gallery"
         ref={sectionRef}
-        className="relative z-10 w-full overflow-x-hidden py-20 sm:py-28 lg:py-32"
+        className="relative z-10 w-full overflow-x-hidden py-[var(--space-section-y)]"
       >
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+        <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
           {/* Chapter Header */}
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div data-deck-reveal>
@@ -230,7 +231,7 @@ const PictureDeck = ({ onModalChange }) => {
                 <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
                 <span>05 // MEMORIES_DECK</span>
               </div>
-              <h2 className="font-display text-[clamp(2rem,5.4vw,4.6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
+              <h2 className="font-display text-[clamp(1.55rem,7.4vw,2.25rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(2rem,5.4vw,4.6rem)]">
                 MEMORIES<span className="text-[#1E6BFF]">.</span>
               </h2>
             </div>
@@ -280,17 +281,17 @@ const PictureDeck = ({ onModalChange }) => {
                 type="button"
                 onClick={() => goSpread(spreadIndex - 1)}
                 aria-label="Previous memories set"
-                className="flex h-8 w-8 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
+                className="flex h-11 w-11 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
               >
-                <ChevronLeft size={15} />
+                <ChevronLeft size={16} />
               </button>
               <button
                 type="button"
                 onClick={() => goSpread(spreadIndex + 1)}
                 aria-label="Next memories set"
-                className="flex h-8 w-8 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
+                className="flex h-11 w-11 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
               >
-                <ChevronRight size={15} />
+                <ChevronRight size={16} />
               </button>
             </div>
           </div>
@@ -299,7 +300,7 @@ const PictureDeck = ({ onModalChange }) => {
           <div
             ref={deckWrapRef}
             data-deck-reveal
-            className="relative mx-auto mt-10 flex h-[390px] w-full items-center justify-center sm:h-[460px] lg:h-[500px]"
+            className="relative mx-auto mt-10 flex h-[clamp(320px,54vw,500px)] w-full items-center justify-center"
             onPointerLeave={() => setHoveredSlot(null)}
           >
             {visibleItems.map((item, slotIdx) => {
@@ -341,10 +342,22 @@ const PictureDeck = ({ onModalChange }) => {
                       setHoveredSlot((prev) => (prev === slotIdx ? null : prev));
                     }
                   }}
-                  onClick={() => openModal(globalIdx)}
+                  onClick={() => {
+                    const isTouchOnly =
+                      typeof window !== 'undefined' &&
+                      window.matchMedia('(pointer: coarse)').matches &&
+                      !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+                    if (isTouchOnly && hoveredSlot !== slotIdx) {
+                      setHoveredSlot(slotIdx);
+                    } else if (isTouchOnly && hoveredSlot === slotIdx && slotIdx !== centerSlot) {
+                      setHoveredSlot(null);
+                    } else {
+                      openModal(globalIdx);
+                    }
+                  }}
                   onFocus={() => setHoveredSlot(slotIdx)}
                   onBlur={() => setHoveredSlot((prev) => (prev === slotIdx ? null : prev))}
-                  className={`group absolute flex h-[300px] w-[248px] flex-col overflow-hidden text-left border bg-[var(--surface)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6BFF] sm:h-[368px] sm:w-[310px] lg:h-[404px] lg:w-[356px] ${
+                  className={`group absolute flex aspect-[4/4.6] w-[clamp(215px,58vw,356px)] flex-col overflow-hidden text-left border bg-[var(--surface)] will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E6BFF] ${
                     isLit
                       ? 'border-[#1E6BFF] shadow-[0_28px_72px_-16px_rgba(30,107,255,0.52)] dark:border-[#38BDF8]'
                       : 'border-[var(--border-pcb)] shadow-[0_14px_34px_-14px_rgba(0,0,0,0.45)]'

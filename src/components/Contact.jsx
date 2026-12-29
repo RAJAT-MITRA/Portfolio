@@ -111,7 +111,7 @@ const Contact = ({ onScrollTop }) => {
     <footer
       id="contact"
       ref={sectionRef}
-      className="relative z-10 w-full overflow-hidden pt-20 sm:pt-28 lg:pt-36"
+      className="relative z-10 w-full overflow-hidden pt-[var(--space-section-y)]"
     >
       {/* Subtle atmospheric cobalt floor glow (pure radial gradient — zero blur pass) */}
       <div
@@ -123,7 +123,7 @@ const Contact = ({ onScrollTop }) => {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+      <div className="relative z-10 mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         <div className="mb-6 flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
           <span className="flex items-center gap-3">
             <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
@@ -136,11 +136,11 @@ const Contact = ({ onScrollTop }) => {
 
         {/* Full-Width Oversized Typographic CTA */}
         <div className="flex flex-col items-start justify-between gap-10 border-b border-[var(--border-pcb)] pb-14 lg:flex-row lg:items-end lg:gap-8 lg:pb-20">
-          <h2 className="min-w-0 flex-1 font-display font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-[var(--text)]">
+          <h2 className="w-full min-w-0 flex-1 font-display font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-[var(--text)]">
             <span className="block overflow-hidden">
               <span
                 data-contact-line
-                className="block text-[clamp(2.2rem,6.4vw,5.8rem)]"
+                className="block text-[clamp(1.48rem,7vw,2.2rem)] sm:text-[clamp(2.2rem,6.4vw,5.8rem)]"
               >
                 LET&apos;S BUILD
               </span>
@@ -148,7 +148,7 @@ const Contact = ({ onScrollTop }) => {
             <span className="block overflow-hidden">
               <span
                 data-contact-line
-                className="block text-[clamp(2.2rem,6.4vw,5.8rem)] text-[#1E6BFF]"
+                className="block text-[clamp(1.48rem,7vw,2.2rem)] text-[#1E6BFF] sm:text-[clamp(2.2rem,6.4vw,5.8rem)]"
               >
                 SOMETHING<span className="text-[var(--accent-bright)]">.</span>
               </span>
@@ -181,24 +181,24 @@ const Contact = ({ onScrollTop }) => {
             rel="noreferrer"
             data-contact-card
             data-cursor-label="OPEN"
-            className="group flex items-center justify-between bg-[var(--bg-soft)] p-6 transition-colors duration-300 hover:bg-[var(--surface)] sm:p-8"
+            className="group flex min-w-0 items-center justify-between gap-3 bg-[var(--bg-soft)] p-4 transition-colors duration-300 hover:bg-[var(--surface)] sm:p-8"
           >
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--accent-bright)] transition-all group-hover:border-[#1E6BFF] group-hover:bg-[#1E6BFF]/10">
+            <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--accent-bright)] transition-all group-hover:border-[#1E6BFF] group-hover:bg-[#1E6BFF]/10 sm:h-12 sm:w-12">
                 <Github size={20} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="font-mono text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase">
                   GITHUB
                 </div>
-                <div className="mt-1 font-display text-base font-bold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent-bright)]">
+                <div className="mt-1 truncate font-display text-sm font-bold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent-bright)] sm:text-base">
                   {PROFILE.githubLabel}
                 </div>
               </div>
             </div>
             <ArrowUpRight
               size={18}
-              className="text-[var(--text-muted)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-bright)]"
+              className="shrink-0 text-[var(--text-muted)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-bright)]"
             />
           </a>
 
@@ -209,38 +209,38 @@ const Contact = ({ onScrollTop }) => {
             rel="noreferrer"
             data-contact-card
             data-cursor-label="OPEN"
-            className="group flex items-center justify-between bg-[var(--bg-soft)] p-6 transition-colors duration-300 hover:bg-[var(--surface)] sm:p-8"
+            className="group flex min-w-0 items-center justify-between gap-3 bg-[var(--bg-soft)] p-4 transition-colors duration-300 hover:bg-[var(--surface)] sm:p-8"
           >
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--accent-bright)] transition-all group-hover:border-[#1E6BFF] group-hover:bg-[#1E6BFF]/10">
+            <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--accent-bright)] transition-all group-hover:border-[#1E6BFF] group-hover:bg-[#1E6BFF]/10 sm:h-12 sm:w-12">
                 <Linkedin size={20} />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="font-mono text-[10px] tracking-[0.2em] text-[var(--text-muted)] uppercase">
                   LINKEDIN
                 </div>
-                <div className="mt-1 font-display text-base font-bold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent-bright)]">
+                <div className="mt-1 truncate font-display text-sm font-bold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent-bright)] sm:text-base">
                   {PROFILE.linkedinLabel}
                 </div>
               </div>
             </div>
             <ArrowUpRight
               size={18}
-              className="text-[var(--text-muted)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-bright)]"
+              className="shrink-0 text-[var(--text-muted)] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent-bright)]"
             />
           </a>
 
           {/* Email + One-Click Copy */}
           <div
             data-contact-card
-            className="group flex items-center justify-between gap-3 bg-[var(--bg-soft)] p-6 transition-colors duration-300 hover:bg-[var(--surface)] sm:p-8"
+            className="group flex min-w-0 items-center justify-between gap-3 bg-[var(--bg-soft)] p-4 transition-colors duration-300 hover:bg-[var(--surface)] sm:p-8"
           >
             <a
               href={`mailto:${PROFILE.email}`}
               data-cursor-label="MAIL"
-              className="flex min-w-0 items-center gap-4"
+              className="flex min-w-0 items-center gap-3.5 sm:gap-4"
             >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--accent-bright)] transition-all group-hover:border-[#1E6BFF] group-hover:bg-[#1E6BFF]/10">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--accent-bright)] transition-all group-hover:border-[#1E6BFF] group-hover:bg-[#1E6BFF]/10 sm:h-12 sm:w-12">
                 <Mail size={20} />
               </div>
               <div className="min-w-0">
@@ -258,7 +258,7 @@ const Contact = ({ onScrollTop }) => {
               onClick={handleCopyEmail}
               aria-label="Copy email address"
               data-cursor-label={copied ? 'DONE' : 'COPY'}
-              className="flex h-9 w-9 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text-muted)] transition-all hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text-muted)] transition-all hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
             >
               {copied ? <Check size={15} className="text-[var(--accent-bright)]" /> : <Copy size={15} />}
             </button>

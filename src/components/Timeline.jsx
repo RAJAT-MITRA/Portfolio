@@ -13,7 +13,7 @@ const NODE_ICONS = {
   education: GraduationCap,
 };
 
-const TiltPortrait = ({ src, alt, caption, contain = false }) => {
+const TiltPortrait = ({ src, alt, caption, contain = false, isDocument = false }) => {
   const frameRef = useRef(null);
   const rectRef = useRef(null);
   const tiltRef = useRef({ tx: 0, ty: 0, cx: 0, cy: 0, raf: 0 });
@@ -73,40 +73,58 @@ const TiltPortrait = ({ src, alt, caption, contain = false }) => {
       }}
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
-      data-cursor-label={contain ? 'PATENT' : 'LIVE'}
+      data-cursor-label={isDocument || contain ? 'PATENT' : 'LIVE'}
       className="relative mx-auto w-full max-w-[340px] corner-ticks border border-[var(--border-pcb-strong)]/60 bg-[var(--bg)] p-2 shadow-[0_24px_60px_-20px_rgba(0,71,171,0.42)] will-change-transform"
       style={{ transform: 'perspective(950px) rotateX(0deg) rotateY(0deg)' }}
     >
-      <div
-        className={`relative w-full overflow-hidden bg-[#070A12] ${
-          contain ? 'aspect-[4/3]' : 'aspect-[4/5]'
-        }`}
-      >
-        {contain && <div className="pcb-micro-grid pointer-events-none absolute inset-0 opacity-75" />}
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          className={`relative z-10 h-full w-full ${
-            contain
-              ? 'object-contain p-5 [filter:hue-rotate(92deg)_saturate(1.2)_brightness(1.05)]'
-              : 'object-cover object-top [filter:contrast(1.06)_saturate(0.88)]'
-          }`}
-        />
+      {isDocument ? (
+        <>
+          <div className="relative aspect-[890/1231] w-full overflow-hidden bg-[#FDF9EE]">
+            <img
+              src={src}
+              alt={alt}
+              loading="lazy"
+              decoding="async"
+              className="relative z-10 h-full w-full object-contain"
+            />
+          </div>
+          <div className="flex items-center gap-2 border-t border-[var(--border-pcb)] bg-[var(--surface)] px-2.5 py-2 font-mono text-[8px] leading-snug tracking-[0.08em] text-[var(--accent-bright)] uppercase sm:px-3 sm:text-[9px] sm:tracking-[0.16em]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38BDF8] animate-led-pulse" />
+            <span className="min-w-0 break-words">{caption}</span>
+          </div>
+        </>
+      ) : (
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20"
-          style={{
-            background:
-              'linear-gradient(180deg, transparent 58%, rgba(5, 6, 10, 0.88) 100%)',
-          }}
-        />
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 z-30 flex items-center gap-2 font-mono text-[9px] tracking-[0.16em] text-[#38BDF8] uppercase">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-led-pulse" />
-          <span>{caption}</span>
+          className={`relative w-full overflow-hidden bg-[#070A12] ${
+            contain ? 'aspect-[4/3]' : 'aspect-[4/5]'
+          }`}
+        >
+          {contain && <div className="pcb-micro-grid pointer-events-none absolute inset-0 opacity-75" />}
+          <img
+            src={src}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            className={`relative z-10 h-full w-full ${
+              contain
+                ? 'object-contain p-5 [filter:hue-rotate(92deg)_saturate(1.2)_brightness(1.05)]'
+                : 'object-cover object-top [filter:contrast(1.06)_saturate(0.88)]'
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20"
+            style={{
+              background:
+                'linear-gradient(180deg, transparent 58%, rgba(5, 6, 10, 0.88) 100%)',
+            }}
+          />
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 z-30 flex items-center gap-2 font-mono text-[9px] tracking-[0.16em] text-[#38BDF8] uppercase">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-led-pulse" />
+            <span>{caption}</span>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
@@ -207,16 +225,16 @@ const Timeline = () => {
     <section
       id="timeline"
       ref={sectionRef}
-      className="relative z-10 w-full py-20 sm:py-28 lg:py-32"
+      className="relative z-10 w-full py-[var(--space-section-y)]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         {/* Chapter Header */}
         <div data-timeline-header className="max-w-5xl">
           <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
             <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
             <span>03 // MILESTONES_LOG</span>
           </div>
-          <h2 className="font-display text-[clamp(1.9rem,5.4vw,4.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
+          <h2 className="font-display text-[clamp(1.28rem,6.1vw,1.9rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(1.9rem,5.4vw,4.8rem)]">
             <span className="sm:whitespace-nowrap">MILESTONES &amp;</span>
             <br />
             <span className="text-[#1E6BFF]">LEADERSHIP</span>
@@ -261,27 +279,27 @@ const Timeline = () => {
 
                   <div
                     data-timeline-card
-                    className="pcb-surface-interactive corner-ticks p-6 sm:p-8 lg:p-10"
+                    className="pcb-surface-interactive corner-ticks min-w-0 p-4 sm:p-8 lg:p-10"
                   >
                     <div
-                      className={`grid grid-cols-1 gap-8 ${
+                      className={`grid grid-cols-1 gap-6 sm:gap-8 ${
                         item.image ? 'lg:grid-cols-12 lg:items-center' : ''
                       }`}
                     >
-                      <div className={item.image ? 'lg:col-span-7' : ''}>
+                      <div className={`min-w-0 ${item.image ? 'lg:col-span-7' : ''}`}>
                         {/* Metadata Header */}
-                        <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.2em] uppercase">
+                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-mono text-[9.5px] tracking-[0.14em] uppercase sm:gap-3 sm:text-[10px] sm:tracking-[0.2em]">
                           <span className="border border-[#1E6BFF]/40 bg-[#1E6BFF]/10 px-2.5 py-1 text-[var(--accent-bright)]">
                             {item.period}
                           </span>
                           <span className="text-[#1E6BFF]">{item.nodeCode}</span>
-                          <span className="text-[var(--text-muted)]">// {item.tag}</span>
+                          <span className="min-w-0 break-words text-[var(--text-muted)]">// {item.tag}</span>
                         </div>
 
-                        <div className="mt-5 flex items-center gap-4">
+                        <div className="mt-4 flex flex-col items-start gap-3 sm:mt-5 sm:flex-row sm:items-center sm:gap-4">
                           {item.logo && (
                             <div
-                              className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden border border-[var(--border-pcb)] p-1 ${
+                              className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden border border-[var(--border-pcb)] p-1 sm:h-14 sm:w-14 ${
                                 item.logoLightBg ? 'bg-white' : 'bg-[#0A1424]'
                               }`}
                             >
@@ -294,17 +312,17 @@ const Timeline = () => {
                               />
                             </div>
                           )}
-                          <div>
-                            <h3 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[var(--text)] sm:text-3xl lg:text-4xl">
+                          <div className="min-w-0 w-full">
+                            <h3 className="break-words font-display text-[clamp(0.98rem,4.2vw,1.35rem)] font-extrabold uppercase leading-[1.12] tracking-[-0.02em] text-[var(--text)] sm:text-3xl sm:leading-tight lg:text-4xl">
                               {item.title}
                             </h3>
-                            <p className="mt-1 font-mono text-[11px] tracking-[0.12em] text-[var(--accent-bright)] uppercase">
+                            <p className="mt-1 break-words font-mono text-[10px] tracking-[0.1em] text-[var(--accent-bright)] uppercase sm:text-[11px] sm:tracking-[0.12em]">
                               {item.organization}
                             </p>
                           </div>
                         </div>
 
-                        <p className="mt-5 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+                        <p className="mt-5 max-w-2xl text-[var(--text-body)] leading-relaxed text-[var(--text-muted)]">
                           {item.description}
                         </p>
 
@@ -312,11 +330,11 @@ const Timeline = () => {
                         {item.officialSpecs && (
                           <div className="mt-6 grid grid-cols-2 gap-px border border-[var(--border-pcb)] bg-[var(--border-pcb)] sm:grid-cols-3">
                             {item.officialSpecs.map((spec) => (
-                              <div key={spec.label} className="bg-[var(--bg)] px-3.5 py-2.5">
-                                <div className="font-mono text-[8.5px] tracking-[0.18em] text-[var(--text-muted)] uppercase">
+                              <div key={spec.label} className="min-w-0 bg-[var(--bg)] px-3 py-2.5 sm:px-3.5">
+                                <div className="font-mono text-[8.5px] tracking-[0.16em] text-[var(--text-muted)] uppercase sm:tracking-[0.18em]">
                                   {spec.label}
                                 </div>
-                                <div className="mt-0.5 font-mono text-xs font-semibold tracking-[0.06em] text-[var(--text)]">
+                                <div className="mt-0.5 break-words font-mono text-[11px] font-semibold tracking-[0.04em] text-[var(--text)] sm:text-xs sm:tracking-[0.06em]">
                                   {spec.value}
                                 </div>
                               </div>
@@ -351,6 +369,7 @@ const Timeline = () => {
                             alt={item.imageAlt}
                             caption={item.imageCaption}
                             contain={item.imageContain}
+                            isDocument={item.imageDocument}
                           />
                         </div>
                       )}
@@ -373,7 +392,7 @@ const Timeline = () => {
               <div
                 key={honor.title}
                 data-honor-item
-                className="bg-[var(--bg-soft)] p-5 transition-colors hover:bg-[var(--surface)]"
+                className="min-w-0 bg-[var(--bg-soft)] p-4 transition-colors hover:bg-[var(--surface)] sm:p-5"
               >
                 <div className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-bright)]">
                   {honor.year}

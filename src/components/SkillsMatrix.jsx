@@ -181,9 +181,9 @@ const SkillsMatrix = () => {
     <section
       id="skills"
       ref={sectionRef}
-      className="relative z-10 w-full py-20 sm:py-28 lg:py-32"
+      className="relative z-10 w-full py-[var(--space-section-y)]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         {/* Chapter Header */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div data-skills-header>
@@ -191,7 +191,7 @@ const SkillsMatrix = () => {
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
               <span>02 // TECH_MATRIX</span>
             </div>
-            <h2 className="font-display text-[clamp(2.05rem,6vw,5.1rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
+            <h2 className="font-display text-[clamp(1.58rem,7.6vw,2.35rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(2.05rem,6vw,5.1rem)]">
               STACK &amp;
               <br />
               <span className="text-[#1E6BFF]">HARDWARE</span>
@@ -213,14 +213,14 @@ const SkillsMatrix = () => {
         >
           {/* Left Panel: Software & AI (06 nodes) */}
           <div className="lg:col-span-6">
-            <div className="mb-5 flex items-center justify-between border-b border-[var(--border-pcb)] pb-3">
-              <div className="flex items-center gap-3">
-                <span className="h-2.5 w-2.5 bg-[#1E6BFF] shadow-[0_0_12px_rgba(30,107,255,0.75)]" />
-                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[var(--text)] sm:text-2xl">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-pcb)] pb-3">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                <span className="h-2.5 w-2.5 shrink-0 bg-[#1E6BFF] shadow-[0_0_12px_rgba(30,107,255,0.75)]" />
+                <h3 className="font-display text-base font-bold uppercase tracking-tight text-[var(--text)] sm:text-2xl">
                   Software &amp; AI
                 </h3>
               </div>
-              <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-bright)] uppercase">
+              <span className="shrink-0 font-mono text-[9.5px] tracking-[0.16em] text-[var(--accent-bright)] uppercase sm:text-[10px] sm:tracking-[0.18em]">
                 BUS_A // {String(SKILLS_SOFTWARE.length).padStart(2, '0')} NODES
               </span>
             </div>
@@ -234,14 +234,14 @@ const SkillsMatrix = () => {
 
           {/* Right Panel: Hardware & 3D (06 nodes) */}
           <div className="lg:col-span-6">
-            <div className="mb-5 flex items-center justify-between border-b border-[var(--border-pcb)] pb-3">
-              <div className="flex items-center gap-3">
-                <span className="h-2.5 w-2.5 border border-[#1E6BFF] bg-[#1E6BFF]/25 shadow-[0_0_12px_rgba(56,189,248,0.6)] dark:border-[#38BDF8] dark:bg-[#38BDF8]/30" />
-                <h3 className="font-display text-xl font-bold uppercase tracking-tight text-[var(--text)] sm:text-2xl">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-pcb)] pb-3">
+              <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                <span className="h-2.5 w-2.5 shrink-0 border border-[#1E6BFF] bg-[#1E6BFF]/25 shadow-[0_0_12px_rgba(56,189,248,0.6)] dark:border-[#38BDF8] dark:bg-[#38BDF8]/30" />
+                <h3 className="font-display text-base font-bold uppercase tracking-tight text-[var(--text)] sm:text-2xl">
                   Hardware &amp; 3D
                 </h3>
               </div>
-              <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--accent-bright)] uppercase">
+              <span className="shrink-0 font-mono text-[9.5px] tracking-[0.16em] text-[var(--accent-bright)] uppercase sm:text-[10px] sm:tracking-[0.18em]">
                 BUS_B // {String(SKILLS_HARDWARE.length).padStart(2, '0')} NODES
               </span>
             </div>

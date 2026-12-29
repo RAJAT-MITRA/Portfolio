@@ -14,20 +14,27 @@ const CustomCursor = () => {
   const labelRef = useRef(null);
   const [enabled, setEnabled] = useState(() => {
     if (typeof window === 'undefined') return false;
-    return (
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const touchOnly = navigator.maxTouchPoints > 0 && !fine;
+    return fine && !coarse && !touchOnly && !reduced;
   });
 
   useEffect(() => {
     const fineMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const coarseMq = window.matchMedia('(pointer: coarse)');
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setEnabled(fineMq.matches && !motionMq.matches);
+    const sync = () => {
+      const touchOnly = navigator.maxTouchPoints > 0 && !fineMq.matches;
+      setEnabled(fineMq.matches && !coarseMq.matches && !touchOnly && !motionMq.matches);
+    };
     fineMq.addEventListener('change', sync);
+    coarseMq.addEventListener('change', sync);
     motionMq.addEventListener('change', sync);
     return () => {
       fineMq.removeEventListener('change', sync);
+      coarseMq.removeEventListener('change', sync);
       motionMq.removeEventListener('change', sync);
     };
   }, []);

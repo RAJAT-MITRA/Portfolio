@@ -31,7 +31,7 @@ const ProjectModal = ({ project, onClose }) => {
     >
       <div
         data-lenis-prevent
-        className="relative flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden corner-ticks border border-[var(--border-pcb-strong)] bg-[var(--surface)] shadow-[0_0_60px_rgba(0,71,171,0.3)] [contain:layout_paint]"
+        className="relative flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden corner-ticks border border-[var(--border-pcb-strong)] bg-[var(--surface)] shadow-[0_0_60px_rgba(0,71,171,0.3)] supports-[max-height:90dvh]:max-h-[90dvh] [contain:layout_paint]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Bar */}
@@ -45,7 +45,7 @@ const ProjectModal = ({ project, onClose }) => {
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="flex h-9 w-9 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
+            className="flex h-11 w-11 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
           >
             <X size={16} />
           </button>
@@ -68,7 +68,7 @@ const ProjectModal = ({ project, onClose }) => {
               <div>
                 <h3
                   id="project-modal-title"
-                  className="font-display text-3xl font-extrabold uppercase tracking-[-0.03em] text-[var(--text)] sm:text-4xl"
+                  className="break-words font-display text-[clamp(1.18rem,5.4vw,1.8rem)] font-extrabold uppercase tracking-[-0.03em] text-[var(--text)] sm:text-4xl"
                 >
                   {project.title}
                 </h3>
@@ -209,44 +209,54 @@ const Projects = ({ onModalChange }) => {
     return () => ctx.revert();
   }, []);
 
-  // Alternating left/right slide-in animations for each project card
+  // Alternating left/right slide-in animations via gsap.matchMedia()
+  // Desktop: full ±100px horizontal slide; Mobile: subtle ±24px for natural touch scroll
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const cards = gridRef.current?.querySelectorAll('[data-project-card]');
     if (!cards?.length) return;
 
-    if (reduced) {
-      gsap.set(cards, { x: 0, opacity: 1 });
-      return;
-    }
+    const mm = gsap.matchMedia(gridRef);
 
-    const ctx = gsap.context(() => {
-      cards.forEach((card, index) => {
-        const fromX = index % 2 === 0 ? -120 : 120;
-        gsap.fromTo(
-          card,
-          { x: fromX, opacity: 0 },
-          {
-            x: 0,
-            opacity: 1,
-            duration: 0.85,
-            ease: 'power3.out',
-            clearProps: 'willChange',
-            scrollTrigger: {
-              trigger: card,
-              start: 'top 90%',
-              toggleActions: 'play none none reverse',
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-      });
-    }, gridRef);
+    mm.add(
+      {
+        isDesktop: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+        isMobile: '(max-width: 767px) and (prefers-reduced-motion: no-preference)',
+        reduced: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { isDesktop, reduced } = context.conditions;
+        if (reduced) {
+          gsap.set(cards, { x: 0, opacity: 1 });
+          return;
+        }
+        const offset = isDesktop ? 100 : 24;
+        cards.forEach((card, index) => {
+          const fromX = index % 2 === 0 ? -offset : offset;
+          gsap.fromTo(
+            card,
+            { x: fromX, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: isDesktop ? 0.85 : 0.65,
+              ease: 'power3.out',
+              clearProps: 'willChange',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 90%',
+                toggleActions: 'play none none reverse',
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
+      }
+    );
 
     const timer = setTimeout(() => ScrollTrigger.refresh(), 100);
     return () => {
       clearTimeout(timer);
-      ctx.revert();
+      mm.revert();
     };
   }, [activeCategory]);
 
@@ -254,9 +264,9 @@ const Projects = ({ onModalChange }) => {
     <section
       id="projects"
       ref={sectionRef}
-      className="relative z-10 w-full overflow-x-hidden py-20 sm:py-28 lg:py-32"
+      className="relative z-10 w-full overflow-x-hidden py-[var(--space-section-y)]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         {/* Editorial Chapter Header */}
         <div className="flex flex-col justify-between gap-7 xl:flex-row xl:items-end">
           <div data-projects-reveal className="min-w-0">
@@ -264,7 +274,7 @@ const Projects = ({ onModalChange }) => {
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
               <span>01 // SELECTED_BUILDS</span>
             </div>
-            <h2 className="font-display text-[clamp(2rem,4.6vw,4.35rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
+            <h2 className="font-display text-[clamp(1.42rem,7vw,2.15rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(2rem,4.6vw,4.35rem)]">
               ENGINEERED
               <br />
               <span className="text-[#1E6BFF]">SYSTEMS</span>
@@ -331,13 +341,13 @@ const Projects = ({ onModalChange }) => {
                 className={`group pcb-surface-interactive corner-ticks flex flex-col overflow-hidden text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-[#38BDF8] ${colSpan}`}
               >
                 {/* Top Metadata Bar */}
-                <div className="flex items-center justify-between border-b border-[var(--border-pcb)] px-5 py-3 font-mono text-[10px] tracking-[0.18em] uppercase">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-[var(--accent-bright)]">{project.code}</span>
-                    <span className="text-[#1E6BFF]/60">/</span>
-                    <span className="text-[var(--text-muted)]">{project.categoryLabel}</span>
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--border-pcb)] px-3.5 py-2.5 font-mono text-[9px] tracking-[0.12em] uppercase sm:px-5 sm:py-3 sm:text-[10px] sm:tracking-[0.18em]">
+                  <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                    <span className="shrink-0 text-[var(--accent-bright)]">{project.code}</span>
+                    <span className="shrink-0 text-[#1E6BFF]/60">/</span>
+                    <span className="truncate text-[var(--text-muted)]">{project.categoryLabel}</span>
                   </div>
-                  <span className="text-[var(--text-muted)]">{project.year}</span>
+                  <span className="shrink-0 text-[var(--text-muted)]">{project.year}</span>
                 </div>
 
                 {/* Visual Viewport */}
@@ -350,14 +360,14 @@ const Projects = ({ onModalChange }) => {
                 </div>
 
                 {/* Card Copy */}
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <h3 className="font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-[var(--text)] transition-colors group-hover:text-[var(--accent-bright)] sm:text-[1.7rem]">
+                <div className="flex flex-1 flex-col justify-between p-4 sm:p-6">
+                  <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-3 sm:gap-4">
+                      <div className="min-w-0">
+                        <h3 className="break-words font-display text-[clamp(1.06rem,4.8vw,1.25rem)] font-extrabold uppercase tracking-[-0.02em] text-[var(--text)] transition-colors group-hover:text-[var(--accent-bright)] sm:text-[1.7rem]">
                           {project.title}
                         </h3>
-                        <p className="mt-1 font-mono text-[10px] tracking-[0.16em] text-[#1E6BFF] uppercase sm:text-[11px]">
+                        <p className="mt-1 break-words font-mono text-[10px] tracking-[0.12em] text-[#1E6BFF] uppercase sm:text-[11px] sm:tracking-[0.16em]">
                           {project.subtitle}
                         </p>
                       </div>
@@ -369,7 +379,7 @@ const Projects = ({ onModalChange }) => {
                       </span>
                     </div>
 
-                    <p className="mt-4 text-sm leading-relaxed text-[var(--text-muted)]">
+                    <p className="mt-4 text-[var(--text-body)] leading-relaxed text-[var(--text-muted)]">
                       {project.summary}
                     </p>
                   </div>

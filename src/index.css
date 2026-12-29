@@ -18,6 +18,15 @@
 
 /* Light Theme (crisp off-white/slate canvas + deep cobalt accents) */
 :root {
+  /* Fluid typography & spacing scale (360px mobile -> 1920px desktop) */
+  --text-hero: clamp(2.3rem, 7.6vw, 6.25rem);
+  --text-section: clamp(1.28rem, 4.4vw, 4.6rem);
+  --text-card: clamp(1.02rem, 1.8vw, 1.65rem);
+  --text-body: clamp(0.875rem, 1.05vw, 1.05rem);
+  --text-mono: clamp(0.625rem, 0.85vw, 0.78rem);
+  --space-section-x: clamp(1rem, 4vw, 3.5rem);
+  --space-section-y: clamp(3.5rem, 7.5vh, 7.5rem);
+
   --bg: #f8fafc;
   --bg-soft: #eef2f7;
   --surface: #ffffff;

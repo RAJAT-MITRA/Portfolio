@@ -57,13 +57,29 @@ function App() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    const isCoarseTouch =
+      window.matchMedia('(pointer: coarse)').matches &&
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (reducedMotion || isCoarseTouch) {
+      document.body.style.overflow = reducedMotion ? '' : 'hidden';
+      const refreshAll = () => ScrollTrigger.refresh();
+      const refreshId = setTimeout(refreshAll, 250);
+      document.fonts?.ready?.then(refreshAll);
+      window.addEventListener('load', refreshAll);
+      return () => {
+        clearTimeout(refreshId);
+        window.removeEventListener('load', refreshAll);
+        document.body.style.overflow = '';
+      };
+    }
 
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.4,
+      syncTouch: false,
+      touchMultiplier: 1.2,
     });
 
     lenisRef.current = lenis;
@@ -91,6 +107,39 @@ function App() {
       gsap.ticker.remove(onTick);
       lenis.destroy();
       lenisRef.current = null;
+    };
+  }, []);
+
+  // Debounced ScrollTrigger.refresh() on viewport resize / phone rotation
+  useEffect(() => {
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+    let timer = null;
+
+    const scheduleRefresh = (force = false) => {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      // Ignore tiny mobile URL-bar height-only jitters while scrolling
+      if (!force && nextW === lastW && Math.abs(nextH - lastH) < 120) return;
+      lastW = nextW;
+      lastH = nextH;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        lenisRef.current?.resize();
+        ScrollTrigger.refresh();
+      }, 180);
+    };
+
+    const onResize = () => scheduleRefresh(false);
+    const onOrient = () => scheduleRefresh(true);
+
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onOrient, { passive: true });
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onOrient);
     };
   }, []);
 

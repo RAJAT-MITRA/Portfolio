@@ -492,7 +492,7 @@ const ProjectVisuals = ({ project }) => {
           />
 
           {/* Top bar label */}
-          <div className="relative z-10 font-mono text-[8.5px] tracking-[0.16em] text-[#38BDF8] uppercase sm:text-[10px]">
+          <div className="relative z-10 font-mono text-[clamp(0.54rem,0.8vw,0.65rem)] tracking-[0.16em] text-[#38BDF8] uppercase">
             CIRCUIT_AI // CURVATURE_SPLINE
           </div>
 
@@ -536,22 +536,22 @@ const ProjectVisuals = ({ project }) => {
               ))}
             </svg>
 
-            {/* Car HUD & Procedural V8 Telemetry Panel */}
-            <div className="flex flex-col justify-between gap-2 border border-[#1E6BFF]/35 bg-[#0C101A]/90 p-2.5 sm:gap-3 sm:p-4">
-              <div className="truncate font-mono text-[7px] tracking-[0.14em] text-[#38BDF8] uppercase sm:text-[9px]">
+              {/* Car HUD & Procedural V8 Telemetry Panel */}
+            <div className="flex min-w-0 flex-col justify-between gap-2 border border-[#1E6BFF]/35 bg-[#0C101A]/90 p-2.5 sm:gap-3 sm:p-4">
+              <div className="truncate font-mono text-[clamp(0.45rem,0.7vw,0.58rem)] tracking-[0.14em] text-[#38BDF8] uppercase">
                 UE5 // SLIPSTREAM_TELEM
               </div>
 
               {/* Gear & Speed — Flexbox spacing prevents Syne width collision */}
               <div className="flex items-baseline justify-between gap-x-2.5 sm:gap-x-4">
-                <span className="shrink-0 font-display text-lg font-extrabold leading-none tracking-tight text-[#F8FAFC] sm:text-[1.7rem]">
+                <span className="shrink-0 font-display text-[clamp(1.05rem,2vw,1.7rem)] font-extrabold leading-none tracking-tight text-[#F8FAFC]">
                   G6
                 </span>
                 <div className="flex shrink-0 items-baseline gap-1 font-mono sm:gap-1.5">
-                  <span className="text-sm font-bold leading-none text-[#38BDF8] sm:text-xl">
+                  <span className="text-[clamp(0.85rem,1.45vw,1.25rem)] font-bold leading-none text-[#38BDF8]">
                     284
                   </span>
-                  <span className="text-[7px] tracking-[0.1em] text-[#94A3B8] uppercase sm:text-[8.5px]">
+                  <span className="text-[clamp(0.44rem,0.68vw,0.55rem)] tracking-[0.1em] text-[#94A3B8] uppercase">
                     KM/H
                   </span>
                 </div>

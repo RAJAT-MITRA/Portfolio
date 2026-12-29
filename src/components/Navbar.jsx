@@ -87,7 +87,7 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
           data-cursor-label="TOP"
           className="group flex items-center gap-3 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#1E6BFF]"
         >
-          <span className="relative flex h-10 w-10 items-center justify-center border border-[var(--border-pcb-strong)]/60 bg-[var(--surface)] font-display text-sm font-extrabold tracking-tight text-[var(--text)] transition-all duration-300 group-hover:border-[#1E6BFF] group-hover:shadow-[0_0_20px_rgba(30,107,255,0.4)]">
+          <span className="relative flex h-11 w-11 items-center justify-center border border-[var(--border-pcb-strong)]/60 bg-[var(--surface)] font-display text-sm font-extrabold tracking-tight text-[var(--text)] transition-all duration-300 group-hover:border-[#1E6BFF] group-hover:shadow-[0_0_20px_rgba(30,107,255,0.4)] sm:h-10 sm:w-10">
             {PROFILE.monogram}
             <span className="absolute -right-[2px] -top-[2px] h-1.5 w-1.5 bg-[#1E6BFF] dark:bg-[#38BDF8]" />
           </span>
@@ -142,7 +142,7 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
             data-cursor-label={isDark ? 'LIGHT' : 'DARK'}
-            className="group relative flex h-10 w-10 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-all duration-300 hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] hover:shadow-[0_0_18px_rgba(30,107,255,0.4)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#1E6BFF]"
+            className="group relative flex h-11 w-11 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-all duration-300 hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] hover:shadow-[0_0_18px_rgba(30,107,255,0.4)] focus:outline-none focus-visible:ring-1 focus-visible:ring-[#1E6BFF] sm:h-10 sm:w-10"
           >
             {isDark ? (
               <Sun size={16} className="transition-transform duration-300 group-hover:rotate-45" />
@@ -156,7 +156,7 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="flex h-10 w-10 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] lg:hidden"
+            className="flex h-11 w-11 items-center justify-center border border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] lg:hidden"
           >
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>

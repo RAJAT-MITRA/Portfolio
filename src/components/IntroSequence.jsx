@@ -114,34 +114,16 @@ const IntroSequence = ({
     };
   }, [bootPhase]);
 
-  // Pinned reversible ScrollTrigger timeline:
-  // 0% -> 10%: Portrait centered on dark canvas
-  // 10% -> 60%: Handwritten signature writes stroke-by-stroke underneath the face
-  // 60% -> 100%: Portrait & signature crossfade cleanly into Hero & Navbar
+  // Pinned reversible ScrollTrigger timeline wrapped in gsap.matchMedia()
+  // Desktop: +=250% pin distance; Mobile: shorter +=180% distance for natural touch scroll
   useLayoutEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia(wrapperRef);
+
+    const buildPinnedTimeline = (pinEnd) => {
       const strokePaths = sigWrapRef.current?.querySelectorAll('[data-sig-stroke]') || [];
       const glowPaths = sigWrapRef.current?.querySelectorAll('[data-sig-glow]') || [];
       const haloPaths = sigWrapRef.current?.querySelectorAll('[data-sig-halo]') || [];
 
-      if (reduced) {
-        gsap.set(
-          [
-            portraitWrapRef.current,
-            sigWrapRef.current,
-            scrollCueRef.current,
-            introHudTopRef.current,
-            skipBtnRef.current,
-          ],
-          { autoAlpha: 0, display: 'none' }
-        );
-        gsap.set(heroLayerRef.current, { opacity: 1, y: 0, scale: 1, pointerEvents: 'auto' });
-        if (navRef?.current) gsap.set(navRef.current, { opacity: 1, pointerEvents: 'auto' });
-        return;
-      }
-
-      // Signature strokes start completely hidden
       [...strokePaths, ...glowPaths, ...haloPaths].forEach((path) => {
         const length = path.getTotalLength();
         gsap.set(path, {
@@ -168,7 +150,7 @@ const IntroSequence = ({
         scrollTrigger: {
           trigger: stageRef.current,
           start: 'top top',
-          end: '+=250%',
+          end: pinEnd,
           pin: true,
           scrub: 1,
           anticipatePin: 1,
@@ -188,29 +170,22 @@ const IntroSequence = ({
         },
       });
 
-      // Bottom scrubbed progress trace
       tl.to(progressBarRef.current, { scaleX: 1, duration: 1.0, ease: 'none' }, 0);
-
-      // Phase 1 -> 2: Clear scroll cue & top telemetry
       tl.to(
         [scrollCueRef.current, introHudTopRef.current],
         { opacity: 0, y: -10, duration: 0.1, ease: 'power2.in' },
         0.04
       );
-
-      // === PHASE 2 (0.10 -> 0.60): Clear-Face Portrait + Signature Draw Underneath ===
       tl.to(
         portraitWrapRef.current,
         { opacity: 0.88, scale: 0.98, duration: 0.4, ease: 'power2.inOut' },
         0.1
       );
-
       tl.to(
         portraitGlowRef.current,
         { opacity: 0.9, scale: 1.08, duration: 0.45, ease: 'sine.inOut' },
         0.1
       );
-
       tl.to(
         sigWrapRef.current,
         { opacity: 1, y: 0, duration: 0.06, ease: 'power2.out' },
@@ -237,39 +212,60 @@ const IntroSequence = ({
         cursor += segDur;
       });
 
-      // === PHASE 3 (0.60 -> 1.00): Crossfade Portrait & Signature -> Hero & Navbar ===
       tl.to(skipBtnRef.current, { opacity: 0, duration: 0.1, ease: 'power2.in' }, 0.59);
-
       tl.to(
         sigWrapRef.current,
         { opacity: 0, y: -26, scale: 1.02, duration: 0.25, ease: 'power2.inOut' },
         0.6
       );
-
       tl.to(
         portraitWrapRef.current,
         { opacity: 0, y: -24, scale: 0.94, duration: 0.26, ease: 'power2.inOut' },
         0.6
       );
-
       tl.to(
         portraitGlowRef.current,
         { opacity: 0.1, scale: 0.82, duration: 0.28, ease: 'power2.inOut' },
         0.6
       );
-
       tl.to(
         heroLayerRef.current,
         { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: 'power3.out' },
         0.64
       );
-
       if (navRef?.current) {
         tl.to(navRef.current, { opacity: 1, duration: 0.26, ease: 'power2.out' }, 0.72);
       }
-    }, wrapperRef);
+    };
 
-    return () => ctx.revert();
+    mm.add(
+      {
+        isDesktop: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+        isMobile: '(max-width: 767px) and (prefers-reduced-motion: no-preference)',
+        reduced: '(prefers-reduced-motion: reduce)',
+      },
+      (context) => {
+        const { isDesktop, reduced } = context.conditions;
+        if (reduced) {
+          gsap.set(
+            [
+              portraitWrapRef.current,
+              sigWrapRef.current,
+              scrollCueRef.current,
+              introHudTopRef.current,
+              skipBtnRef.current,
+            ],
+            { autoAlpha: 0, display: 'none' }
+          );
+          gsap.set(heroLayerRef.current, { opacity: 1, y: 0, scale: 1, pointerEvents: 'auto' });
+          if (navRef?.current) gsap.set(navRef.current, { opacity: 1, pointerEvents: 'auto' });
+          return;
+        }
+        buildPinnedTimeline(isDesktop ? '+=250%' : '+=180%');
+      }
+    );
+
+    return () => mm.revert();
   }, [navRef]);
 
   const handleSkip = () => {
@@ -288,7 +284,7 @@ const IntroSequence = ({
       <div
         ref={stageRef}
         id="intro-stage"
-        className="relative h-svh w-full overflow-hidden bg-[var(--bg)] transition-colors duration-300"
+        className="relative h-screen w-full overflow-hidden bg-[var(--bg)] supports-[height:100svh]:h-[100svh] transition-colors duration-300"
       >
         {/* Ambient Blurred Cobalt Aura behind Portrait (pure radial gradient — zero blur pass) */}
         <div
@@ -347,7 +343,7 @@ const IntroSequence = ({
                 loading="eager"
                 decoding="sync"
                 fetchPriority="high"
-                className="h-[58svh] max-h-[800px] w-auto max-w-[92vw] select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_68%_72%_at_50%_42%,black_52%,transparent_96%)] sm:h-[78svh] sm:max-w-[94vw]"
+                className="h-auto max-h-[clamp(300px,68dvh,800px)] w-[clamp(240px,68vw,560px)] max-w-[94vw] select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_68%_72%_at_50%_42%,black_52%,transparent_96%)]"
                 style={{ filter: 'var(--portrait-filter)' }}
               />
             </div>
@@ -361,7 +357,7 @@ const IntroSequence = ({
           className="pointer-events-none absolute inset-x-0 bottom-[13svh] z-20 flex flex-col items-center px-6 will-change-transform sm:bottom-[10svh] lg:bottom-[11svh]"
           style={{ opacity: 0 }}
         >
-          <div className="relative w-full max-w-[330px] sm:max-w-[460px] lg:max-w-[540px]">
+          <div className="relative w-[clamp(200px,58vw,520px)] max-w-full">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -inset-x-12 -inset-y-8 rounded-full"
@@ -457,7 +453,7 @@ const IntroSequence = ({
           type="button"
           onClick={handleSkip}
           data-cursor-label="SKIP"
-          className="absolute bottom-7 right-5 z-40 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3 py-1.5 font-mono text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase transition-colors hover:border-[var(--accent-bright)] hover:text-[var(--text)] sm:right-8 lg:right-14"
+          className="absolute bottom-5 right-4 z-40 inline-flex min-h-[44px] items-center border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3.5 py-2 font-mono text-[9px] tracking-[0.2em] text-[var(--text-muted)] uppercase transition-colors hover:border-[var(--accent-bright)] hover:text-[var(--text)] sm:bottom-7 sm:right-8 sm:min-h-0 sm:px-3 sm:py-1.5 lg:right-14"
         >
           SKIP ↓
         </button>

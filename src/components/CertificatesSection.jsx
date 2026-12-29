@@ -400,33 +400,36 @@ const CertificatesSection = ({ onModalChange }) => {
     );
     observer.observe(el);
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      return () => observer.disconnect();
-    }
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '[data-cert-reveal]',
-        { y: 26, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.72,
-          stagger: 0.08,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 86%',
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
+    const mm = gsap.matchMedia(sectionRef);
+    mm.add(
+      {
+        isDesktop: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+        isMobile: '(max-width: 767px) and (prefers-reduced-motion: no-preference)',
+      },
+      (context) => {
+        const { isDesktop } = context.conditions;
+        gsap.fromTo(
+          '[data-cert-reveal]',
+          { y: isDesktop ? 28 : 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: isDesktop ? 0.72 : 0.55,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
+      }
+    );
 
     return () => {
       observer.disconnect();
-      ctx.revert();
+      mm.revert();
     };
   }, []);
 
@@ -488,10 +491,10 @@ const CertificatesSection = ({ onModalChange }) => {
         tl.to(
           outgoing,
           {
-            xPercent: -108,
+            xPercent: compact ? -62 : -108,
             x: 0,
-            y: -22,
-            rotation: -8,
+            y: compact ? -14 : -22,
+            rotation: compact ? -5 : -8,
             scale: 0.95,
             opacity: 0.92,
             duration: 0.25,
@@ -549,10 +552,10 @@ const CertificatesSection = ({ onModalChange }) => {
           .to(
             incoming,
             {
-              xPercent: -108,
+              xPercent: compact ? -62 : -108,
               x: 0,
-              y: -22,
-              rotation: -8,
+              y: compact ? -14 : -22,
+              rotation: compact ? -5 : -8,
               scale: 0.95,
               opacity: 1,
               duration: 0.25,
@@ -625,17 +628,17 @@ const CertificatesSection = ({ onModalChange }) => {
     <section
       id="certificates"
       ref={sectionRef}
-      className="relative z-10 w-full overflow-x-clip py-20 sm:py-28 lg:py-32"
+      className="relative z-10 w-full overflow-x-clip py-[var(--space-section-y)]"
     >
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-14">
+      <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         {/* Chapter Header */}
         <div data-cert-reveal className="mb-12 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div>
+          <div className="min-w-0">
             <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
               <span>04 // CREDENTIALS_VAULT</span>
             </div>
-            <h2 className="font-display text-[clamp(2rem,5.4vw,4.6rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)]">
+            <h2 className="font-display text-[clamp(1.28rem,6.3vw,1.95rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(2rem,5.4vw,4.6rem)]">
               CERTI<span className="text-[#1E6BFF]">FICATES</span>
             </h2>
           </div>
@@ -646,12 +649,12 @@ const CertificatesSection = ({ onModalChange }) => {
         </div>
 
         {/* 2-Column Split Layout: Stacked Deck (left) + Active Details & Locked Controls (right) */}
-        <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-12">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-12">
           {/* Left Column — Physical Stacked Certificate Deck */}
           <div data-cert-reveal className="lg:col-span-7">
             <div
               ref={deckRef}
-              className="relative mx-auto w-full max-w-[600px] pb-14 pr-10 sm:pb-16 sm:pr-14"
+              className="relative mx-auto w-full max-w-[clamp(260px,84vw,600px)] pb-12 pr-9 sm:pb-16 sm:pr-14"
             >
               <div className="relative aspect-[16/11] w-full">
                 {CERTIFICATES.map((cert, idx) => {
@@ -709,11 +712,50 @@ const CertificatesSection = ({ onModalChange }) => {
                 })}
               </div>
             </div>
+
+            {/* Mobile-only Controls: directly below the certificate deck, before the description */}
+            <div className="mt-2 flex flex-col items-center gap-4 lg:hidden">
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => shuffle(-1)}
+                  aria-label="Previous certificate"
+                  data-cursor-label="PREV"
+                  className="group inline-flex min-h-[44px] items-center gap-2 border border-[var(--border-pcb-strong)]/60 bg-[var(--surface)] px-5 py-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[#1E6BFF] hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+                >
+                  <ChevronLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+                  <span>PREVIOUS</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => shuffle(1)}
+                  aria-label="Next certificate"
+                  data-cursor-label="NEXT"
+                  className="group inline-flex min-h-[44px] items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--text)] uppercase transition-all duration-300 hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+                >
+                  <span>NEXT</span>
+                  <ChevronRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2" aria-hidden="true">
+                {CERTIFICATES.map((c, idx) => (
+                  <span
+                    key={`m-${c.id}`}
+                    className={`h-1.5 transition-all duration-300 ${
+                      idx === activeIndex
+                        ? 'w-8 bg-[#1E6BFF] shadow-[0_0_10px_rgba(30,107,255,0.75)] dark:bg-[#38BDF8]'
+                        : 'w-2 bg-[var(--border-pcb-strong)] opacity-35'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
           </div>
 
-          {/* Right Column — Strict Fixed-Height Details Slot so Previous/Next NEVER move at ANY width */}
+          {/* Right Column — Strict Fixed-Height Details Slot on Desktop so Previous/Next NEVER move */}
           <div data-cert-reveal className="flex min-w-0 flex-col lg:col-span-5 lg:pt-2">
-            <div className="h-[468px] overflow-hidden sm:h-[404px] lg:h-[436px] xl:h-[410px]">
+            <div className="overflow-hidden lg:h-[436px] xl:h-[410px]">
               <div ref={detailRef} className="min-w-0">
                 {/* Index Counter & Category Tag */}
                 <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.2em] uppercase">
@@ -727,7 +769,7 @@ const CertificatesSection = ({ onModalChange }) => {
                 </div>
 
                 {/* Title */}
-                <h3 className="mt-4 font-display text-[1.4rem] font-extrabold uppercase leading-[1.08] tracking-[-0.025em] text-[var(--text)] sm:mt-5 sm:text-[1.75rem] lg:text-[1.68rem] xl:text-[1.95rem]">
+                <h3 className="mt-4 break-words font-display text-[clamp(1.02rem,4.5vw,1.25rem)] font-extrabold uppercase leading-[1.1] tracking-[-0.025em] text-[var(--text)] sm:mt-5 sm:text-[1.75rem] lg:text-[1.68rem] xl:text-[1.95rem]">
                   {active.title}
                 </h3>
 
@@ -766,15 +808,15 @@ const CertificatesSection = ({ onModalChange }) => {
               </div>
             </div>
 
-            {/* Locked Controls Row — position never shifts across varying titles/descriptions */}
-            <div className="mt-5 border-t border-[var(--border-pcb-soft)] pt-5">
+            {/* Desktop Controls Row — locked below description, never shifts across varying text */}
+            <div className="mt-5 hidden border-t border-[var(--border-pcb-soft)] pt-5 lg:block">
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => shuffle(-1)}
                   aria-label="Previous certificate"
                   data-cursor-label="PREV"
-                  className="group inline-flex items-center gap-2 border border-[var(--border-pcb-strong)]/60 bg-[var(--surface)] px-5 py-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[#1E6BFF] hover:bg-[#1E6BFF] hover:text-[#F8FAFC] hover:shadow-[0_0_24px_rgba(30,107,255,0.4)]"
+                  className="group inline-flex min-h-[44px] items-center gap-2 border border-[var(--border-pcb-strong)]/60 bg-[var(--surface)] px-5 py-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[#1E6BFF] hover:bg-[#1E6BFF] hover:text-[#F8FAFC] hover:shadow-[0_0_24px_rgba(30,107,255,0.4)]"
                 >
                   <ChevronLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
                   <span>PREVIOUS</span>
@@ -784,7 +826,7 @@ const CertificatesSection = ({ onModalChange }) => {
                   onClick={() => shuffle(1)}
                   aria-label="Next certificate"
                   data-cursor-label="NEXT"
-                  className="group inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--text)] uppercase transition-all duration-300 hover:bg-[#1E6BFF] hover:text-[#F8FAFC] hover:shadow-[0_0_24px_rgba(30,107,255,0.45)]"
+                  className="group inline-flex min-h-[44px] items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-3 font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--text)] uppercase transition-all duration-300 hover:bg-[#1E6BFF] hover:text-[#F8FAFC] hover:shadow-[0_0_24px_rgba(30,107,255,0.45)]"
                 >
                   <span>NEXT</span>
                   <ChevronRight size={16} className="transition-transform duration-200 group-hover:translate-x-0.5" />

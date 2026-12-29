@@ -146,7 +146,7 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       data-cursor-label={videoSrc ? '3D' : 'CORE'}
-      className="relative flex aspect-square w-full max-w-[200px] items-center justify-center corner-ticks border border-[var(--border-pcb)] bg-[var(--stage-bg)] transition-colors duration-300 [contain:layout_paint] sm:max-w-[380px] lg:max-w-[470px]"
+      className="relative flex aspect-square w-full max-w-[clamp(196px,48vw,470px)] items-center justify-center corner-ticks border border-[var(--border-pcb)] bg-[var(--stage-bg)] transition-colors duration-300 [contain:layout_paint]"
     >
       {/* Corner fiducial telemetry */}
       <div className="pointer-events-none absolute inset-x-3 top-2.5 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-4 sm:top-3 sm:text-[9px] sm:tracking-[0.2em]">
@@ -371,7 +371,7 @@ const Hero = ({ onNavigate }) => {
       ref={heroRef}
       className="relative z-10 flex h-full w-full flex-col justify-between pt-[76px] sm:pt-[84px]"
     >
-      <div id="hero" className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-4 py-2 sm:px-8 sm:py-8 lg:px-14 lg:py-12">
+      <div id="hero" className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-[var(--space-section-x)] py-[clamp(0.5rem,2.4vh,3rem)]">
         {/* Top Telemetry Bar */}
         <div
           data-hero-eyebrow
@@ -395,7 +395,7 @@ const Hero = ({ onNavigate }) => {
               <span className="block overflow-hidden">
                 <span
                   data-hero-line
-                  className="block text-[clamp(2.35rem,10.2vw,6.2rem)] lg:text-[clamp(3.6rem,6.5vw,6.25rem)]"
+                  className="block text-[clamp(2.25rem,8vw,6.25rem)]"
                 >
                   RAJAT
                 </span>
@@ -403,7 +403,7 @@ const Hero = ({ onNavigate }) => {
               <span className="block overflow-hidden">
                 <span
                   data-hero-line
-                  className="flex items-baseline gap-2.5 text-[clamp(2.35rem,10.2vw,6.2rem)] sm:gap-4 lg:text-[clamp(3.6rem,6.5vw,6.25rem)]"
+                  className="flex items-baseline gap-[clamp(0.5rem,1.2vw,1rem)] text-[clamp(2.25rem,8vw,6.25rem)]"
                 >
                   <span>MITRA</span>
                   <span
@@ -417,14 +417,14 @@ const Hero = ({ onNavigate }) => {
             {/* Positioning sub-headline */}
             <p
               data-hero-meta
-              className="mt-3 max-w-xl border-l-2 border-[#1E6BFF] pl-3.5 text-[13.5px] font-medium leading-snug text-[var(--text)]/90 sm:mt-7 sm:pl-5 sm:text-xl sm:leading-relaxed"
+              className="mt-[clamp(0.75rem,2vh,1.75rem)] max-w-xl border-l-2 border-[#1E6BFF] pl-3.5 text-[clamp(0.84rem,1.35vw,1.25rem)] font-medium leading-snug text-[var(--text)]/90 sm:pl-5 sm:leading-relaxed"
             >
               {PROFILE.roleLine}
             </p>
 
             <p
               data-hero-meta
-              className="mt-2 max-w-xl pl-3.5 font-mono text-[10px] leading-relaxed tracking-[0.02em] text-[var(--text-muted)] sm:mt-3 sm:pl-5 sm:text-[12.5px] sm:tracking-[0.04em]"
+              className="mt-2 max-w-xl pl-3.5 font-mono text-[clamp(0.64rem,0.9vw,0.8rem)] leading-relaxed tracking-[0.02em] text-[var(--text-muted)] sm:mt-3 sm:pl-5 sm:tracking-[0.04em]"
             >
               B.Tech AI/ML major, team leader &amp; IoT developer at {PROFILE.institution} — building emergency traffic systems, bio-inspired robotics, and real-time 3D worlds in Blender and Unreal Engine. Driven to unite hardware, ML, documentation, and teamwork.
             </p>

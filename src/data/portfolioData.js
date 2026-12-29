@@ -550,10 +550,10 @@ export const TIMELINE_ITEMS = [
     applicants:
       'Co-Applicants: JIS College of Engineering, Dr. Partha Sarkar, Dr. Sitanath Biswas, Abhisek Hazra, Rajat Mitra, Roshan Kumar Yadav, Sagar Shaw & Sahin Molla.',
     highlights: ['Design No. 467786-001', 'Class 15-99', 'Issued 27/08/2026'],
-    image: '/projects/ARC-cutout.png',
-    imageAlt: 'Registered Hexapod Robot Design — Indian Design No. 467786-001',
+    image: '/assets/hexapod-design-reg.jpg',
+    imageAlt: 'Official Certificate of Registration of Design — Hexapod Robot (Design No. 467786-001)',
     imageCaption: 'DESIGN NO. 467786-001 // CLASS 15-99',
-    imageContain: true,
+    imageDocument: true,
   },
   {
     id: 'acpcon',
