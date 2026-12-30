@@ -42,7 +42,7 @@ const IntroSequence = ({
   navRef,
   onSkipToMain,
   bootPhase = 'ready',
-  portraitSrc = '/assets/portrait.png',
+  portraitSrc = '/assets/portrait.webp',
 }) => {
   const wrapperRef = useRef(null);
   const stageRef = useRef(null);
@@ -341,7 +341,7 @@ const IntroSequence = ({
                 src={portraitSrc}
                 alt="Rajat Mitra Portrait"
                 loading="eager"
-                decoding="sync"
+                decoding="async"
                 fetchPriority="high"
                 className="h-auto max-h-[clamp(300px,68dvh,800px)] w-[clamp(240px,68vw,560px)] max-w-[94vw] select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_68%_72%_at_50%_42%,black_52%,transparent_96%)]"
                 style={{ filter: 'var(--portrait-filter)' }}

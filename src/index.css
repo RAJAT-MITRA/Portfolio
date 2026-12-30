@@ -14,6 +14,16 @@
   --font-display: "Syne", "Space Grotesk", sans-serif;
   --font-sans: "Space Grotesk", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Fluid Tailwind v4 type scale — scales smoothly with screen width (360px -> 1920px) */
+  --text-xs: clamp(0.6875rem, calc(0.2vw + 0.625rem), 0.8125rem);
+  --text-sm: clamp(0.8125rem, calc(0.22vw + 0.725rem), 0.9375rem);
+  --text-base: clamp(0.9rem, calc(0.24vw + 0.8rem), 1.0625rem);
+  --text-lg: clamp(1rem, calc(0.3vw + 0.875rem), 1.25rem);
+  --text-xl: clamp(1.08rem, calc(0.38vw + 0.94rem), 1.4rem);
+  --text-2xl: clamp(1.22rem, calc(0.55vw + 1rem), 1.7rem);
+  --text-3xl: clamp(1.45rem, calc(0.85vw + 1.1rem), 2.2rem);
+  --text-4xl: clamp(1.7rem, calc(1.2vw + 1.2rem), 2.65rem);
 }
 
 /* Light Theme (crisp off-white/slate canvas + deep cobalt accents) */
@@ -114,6 +124,7 @@
   body {
     background-color: var(--bg);
     color: var(--text);
+    font-size: var(--text-base);
     overflow-x: clip;
     min-height: 100svh;
     transition: background-color 0.35s ease, color 0.35s ease;
@@ -370,6 +381,31 @@
 
 .modal-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #38bdf8;
+}
+
+/* Fluid clamp() overrides for fixed px micro/mono labels (preserves 44px rem tap targets) */
+@layer utilities {
+  .text-\[6\.5px\] { font-size: clamp(6px, calc(0.1vw + 5.6px), 8px); }
+  .text-\[8px\] { font-size: clamp(7.5px, calc(0.12vw + 7px), 9.5px); }
+  .text-\[8\.5px\] { font-size: clamp(8px, calc(0.13vw + 7.4px), 10px); }
+  .text-\[9px\] { font-size: clamp(8.5px, calc(0.14vw + 7.8px), 10.5px); }
+  .text-\[9\.5px\] { font-size: clamp(8.8px, calc(0.14vw + 8.2px), 11px); }
+  .text-\[10px\] { font-size: clamp(9.2px, calc(0.16vw + 8.4px), 11.5px); }
+  .text-\[10\.5px\] { font-size: clamp(9.5px, calc(0.16vw + 8.8px), 12px); }
+  .text-\[11px\] { font-size: clamp(10px, calc(0.16vw + 9.2px), 12.5px); }
+  .text-\[12\.5px\] { font-size: clamp(11.2px, calc(0.18vw + 10.4px), 14px); }
+  .text-\[13px\] { font-size: clamp(11.8px, calc(0.18vw + 11px), 14.5px); }
+  .text-\[15px\] { font-size: clamp(13.5px, calc(0.22vw + 12.5px), 17px); }
+
+  @media (min-width: 640px) {
+    .sm\:text-\[8px\] { font-size: clamp(7.5px, calc(0.12vw + 7px), 9.5px); }
+    .sm\:text-\[9px\] { font-size: clamp(8.5px, calc(0.14vw + 7.8px), 10.5px); }
+    .sm\:text-\[10px\] { font-size: clamp(9.2px, calc(0.16vw + 8.4px), 11.5px); }
+    .sm\:text-\[11px\] { font-size: clamp(10px, calc(0.16vw + 9.2px), 12.5px); }
+    .sm\:text-\[12\.5px\] { font-size: clamp(11.2px, calc(0.18vw + 10.4px), 14px); }
+    .sm\:text-\[13px\] { font-size: clamp(11.8px, calc(0.18vw + 11px), 14.5px); }
+    .sm\:text-\[15px\] { font-size: clamp(13.5px, calc(0.22vw + 12.5px), 17px); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

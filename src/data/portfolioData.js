@@ -241,7 +241,7 @@ export const PROJECTS = [
     year: 'ONGOING',
     span: 'md:col-span-5',
     visualType: 'image-blender',
-    image: '/projects/CRPSER.png',
+    image: '/projects/CRPSER-opt.jpg',
     summary:
       'Hard-surface robotics enclosures, stylized game characters, mechanical assemblies, and photorealistic product renders crafted in Blender.',
     architecture:

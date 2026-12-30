@@ -266,15 +266,20 @@ const Contact = ({ onScrollTop }) => {
         </div>
 
         {/* Bottom Legal & Telemetry Strip */}
-        <div className="flex flex-col items-start justify-between gap-4 py-8 font-mono text-[10px] tracking-[0.18em] text-[var(--text-muted)] uppercase sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="border border-[var(--border-pcb)] bg-[var(--surface)] px-2.5 py-1 font-display text-xs font-extrabold text-[var(--text)]">
-              {PROFILE.monogram}
-            </span>
-            <span>© 2026 {PROFILE.name}</span>
+        <div className="flex flex-col items-stretch justify-between gap-5 py-7 font-mono text-[10px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:flex-row sm:items-center sm:gap-4 sm:py-8 sm:tracking-[0.18em]">
+          <div className="flex min-w-0 flex-col items-start gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <div className="flex items-center gap-3">
+              <span className="shrink-0 border border-[var(--border-pcb)] bg-[var(--surface)] px-2.5 py-1 font-display text-xs font-extrabold text-[var(--text)]">
+                {PROFILE.monogram}
+              </span>
+              <span className="whitespace-nowrap">© 2026 {PROFILE.name}</span>
+            </div>
             <span className="hidden text-[#1E6BFF] sm:inline">//</span>
-            <span>
-              KALYANI, IN {istTime && `· ${istTime}`}
+            <span className="flex items-center gap-2 text-[var(--text-muted)]">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1E6BFF] dark:bg-[#38BDF8]" />
+              <span className="whitespace-nowrap">
+                KALYANI, IN {istTime && `· ${istTime}`}
+              </span>
             </span>
           </div>
 
@@ -282,7 +287,7 @@ const Contact = ({ onScrollTop }) => {
             type="button"
             onClick={onScrollTop}
             data-cursor-label="TOP"
-            className="group inline-flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface)] px-4 py-2 text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)]"
+            className="group inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface)] px-4 py-2.5 text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:min-h-0 sm:w-auto sm:py-2"
           >
             <span>BACK TO TOP</span>
             <ArrowUp

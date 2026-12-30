@@ -1,20 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import CustomCursor from './components/CustomCursor';
-import CircuitBackground, { CircuitDivider } from './components/CircuitBackground';
+import CircuitBackground from './components/CircuitBackground';
 import Navbar from './components/Navbar';
 import TerminalPreloader from './components/TerminalPreloader';
 import IntroSequence from './components/IntroSequence';
 import Hero from './components/Hero';
 import TelemetryMarquee from './components/TelemetryMarquee';
-import Projects from './components/Projects';
-import PictureDeck from './components/PictureDeck';
-import SkillsMatrix from './components/SkillsMatrix';
-import Timeline from './components/Timeline';
-import CertificatesSection from './components/CertificatesSection';
-import Contact from './components/Contact';
+
+const BelowFoldSections = lazy(() => import('./components/BelowFoldSections'));
+
+const SectionFallback = () => <div className="min-h-[400px] w-full" aria-hidden="true" />;
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -229,19 +227,13 @@ function App() {
         </IntroSequence>
 
         <TelemetryMarquee />
-        <Projects onModalChange={handleModalChange} />
-        <CircuitDivider index="02" label="SYSTEM_BUS // MATRIX_LINK" />
-        <SkillsMatrix />
-        <CircuitDivider index="03" label="CHRONOLOGY_BUS // MILESTONES" flip />
-        <Timeline />
-        <CircuitDivider index="04" label="CREDENTIAL_BUS // CERTIFICATES" />
-        <CertificatesSection onModalChange={handleModalChange} />
-        <CircuitDivider index="05" label="FIELD_BUS // MEMORIES_DECK" flip />
-        <PictureDeck onModalChange={handleModalChange} />
-        <CircuitDivider index="06" label="UPLINK_BUS // CONTACT" />
+        <Suspense fallback={<SectionFallback />}>
+          <BelowFoldSections
+            onModalChange={handleModalChange}
+            onScrollTop={() => handleNavigate('#top')}
+          />
+        </Suspense>
       </main>
-
-      <Contact onScrollTop={() => handleNavigate('#top')} />
     </div>
   );
 }

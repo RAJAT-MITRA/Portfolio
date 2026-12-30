@@ -74,9 +74,11 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] md:backdrop-blur-[4px]'
-          : 'border-b border-transparent bg-transparent'
+        mobileOpen
+          ? 'border-b border-[var(--border-pcb)] bg-[var(--surface)]'
+          : scrolled
+            ? 'border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] md:backdrop-blur-[4px]'
+            : 'border-b border-transparent bg-transparent'
       }`}
     >
       <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-14">
@@ -166,14 +168,14 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
       {/* Mobile Dropdown Drawer */}
       <div
         className={`overflow-hidden border-b border-[var(--border-pcb)] bg-[var(--surface)] transition-all duration-300 lg:hidden ${
-          mobileOpen ? 'max-h-[480px] opacity-100' : 'max-h-0 border-b-0 opacity-0'
+          mobileOpen ? 'max-h-[calc(100dvh-76px)] overflow-y-auto opacity-100' : 'max-h-0 border-b-0 opacity-0'
         }`}
       >
-        <nav className="flex flex-col gap-1 px-6 py-6" aria-label="Mobile">
-          <div className="mb-4 flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[var(--accent-bright)] uppercase">
+        <nav className="flex flex-col gap-1 px-5 py-5" aria-label="Mobile">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em] text-[var(--accent-bright)] uppercase">
             <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#1E6BFF] dark:bg-[#38BDF8] animate-led-pulse" />
-              {PROFILE.status}
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#1E6BFF] dark:bg-[#38BDF8] animate-led-pulse" />
+              <span>{PROFILE.status}</span>
             </span>
             <span className="text-[var(--text-muted)]">{isDark ? 'DARK' : 'LIGHT'}</span>
           </div>
@@ -182,10 +184,10 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
               key={link.href}
               href={link.href}
               onClick={(e) => handleLinkClick(e, link.href)}
-              className="flex items-center justify-between border-b border-[var(--border-pcb-soft)] py-3.5 font-display text-2xl font-bold tracking-tight text-[var(--text)] uppercase transition-colors hover:text-[var(--accent-bright)]"
+              className="flex min-h-[48px] items-center justify-between gap-3 border-b border-[var(--border-pcb-soft)] py-3 font-display text-lg font-bold tracking-tight text-[var(--text)] uppercase transition-colors hover:text-[var(--accent-bright)] sm:text-2xl"
             >
-              <span>{link.label}</span>
-              <span className="font-mono text-xs text-[#1E6BFF]">{link.num}</span>
+              <span className="min-w-0 truncate">{link.label}</span>
+              <span className="shrink-0 font-mono text-xs text-[#1E6BFF]">{link.num}</span>
             </a>
           ))}
         </nav>
