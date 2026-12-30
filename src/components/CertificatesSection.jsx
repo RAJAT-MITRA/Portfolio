@@ -642,18 +642,19 @@ const CertificatesSection = ({ onModalChange }) => {
     >
       <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         {/* Chapter Header */}
-        <div data-cert-reveal className="mb-12 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div data-cert-reveal className="mb-12 flex flex-col items-center justify-between gap-4 text-center md:items-start md:text-left lg:flex-row lg:items-end">
           <div className="min-w-0">
-            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
+            <div className="mb-3 flex items-center justify-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase md:justify-start">
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
               <span>04 // CREDENTIALS_VAULT</span>
+              <span aria-hidden="true" className="inline-block h-px w-8 bg-[#1E6BFF] md:hidden" />
             </div>
             <h2 className="font-display text-[clamp(1.28rem,6.3vw,1.95rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(2rem,5.4vw,4.6rem)]">
               CERTI<span className="text-[#1E6BFF]">FICATES</span>
             </h2>
           </div>
 
-          <p className="max-w-sm border-l border-[#1E6BFF]/40 pl-4 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+          <p className="mx-auto max-w-sm font-mono text-xs leading-relaxed text-[var(--text-muted)] md:mx-0 md:border-l md:border-[#1E6BFF]/40 md:pl-4">
             Verified trainings, national internships, workshops, and technical symposiums. Use arrows or buttons to shuffle the deck.
           </p>
         </div>

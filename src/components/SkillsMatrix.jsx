@@ -185,11 +185,12 @@ const SkillsMatrix = () => {
     >
       <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         {/* Chapter Header */}
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="flex flex-col items-center justify-between gap-6 text-center md:items-start md:text-left lg:flex-row lg:items-end">
           <div data-skills-header>
-            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
+            <div className="mb-3 flex items-center justify-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase md:justify-start">
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
               <span>02 // TECH_MATRIX</span>
+              <span aria-hidden="true" className="inline-block h-px w-8 bg-[#1E6BFF] md:hidden" />
             </div>
             <h2 className="font-display text-[clamp(1.58rem,7.6vw,2.35rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(2.05rem,6vw,5.1rem)]">
               STACK &amp;
@@ -200,7 +201,7 @@ const SkillsMatrix = () => {
 
           <p
             data-skills-header
-            className="max-w-md border-l border-[#1E6BFF]/40 pl-4 font-mono text-xs leading-relaxed tracking-[0.06em] text-[var(--text-muted)]"
+            className="mx-auto max-w-md font-mono text-xs leading-relaxed tracking-[0.06em] text-[var(--text-muted)] md:mx-0 md:border-l md:border-[#1E6BFF]/40 md:pl-4"
           >
             Symmetrical dual-domain architecture spanning software/AI systems and physical hardware/CAD. Hover any IC node to inspect active bus illumination.
           </p>
@@ -213,7 +214,7 @@ const SkillsMatrix = () => {
         >
           {/* Left Panel: Software & AI (06 nodes) */}
           <div className="lg:col-span-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-pcb)] pb-3">
+            <div className="mb-5 flex flex-col items-center justify-center gap-2 border-b border-[var(--border-pcb)] pb-3 text-center md:flex-row md:flex-wrap md:items-center md:justify-between md:text-left">
               <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <span className="h-2.5 w-2.5 shrink-0 bg-[#1E6BFF] shadow-[0_0_12px_rgba(30,107,255,0.75)]" />
                 <h3 className="font-display text-base font-bold uppercase tracking-tight text-[var(--text)] sm:text-2xl">
@@ -234,7 +235,7 @@ const SkillsMatrix = () => {
 
           {/* Right Panel: Hardware & 3D (06 nodes) */}
           <div className="lg:col-span-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-pcb)] pb-3">
+            <div className="mb-5 flex flex-col items-center justify-center gap-2 border-b border-[var(--border-pcb)] pb-3 text-center md:flex-row md:flex-wrap md:items-center md:justify-between md:text-left">
               <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                 <span className="h-2.5 w-2.5 shrink-0 border border-[#1E6BFF] bg-[#1E6BFF]/25 shadow-[0_0_12px_rgba(56,189,248,0.6)] dark:border-[#38BDF8] dark:bg-[#38BDF8]/30" />
                 <h3 className="font-display text-base font-bold uppercase tracking-tight text-[var(--text)] sm:text-2xl">

@@ -236,10 +236,11 @@ const Timeline = () => {
     >
       <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         {/* Chapter Header */}
-        <div data-timeline-header className="max-w-5xl">
-          <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
+        <div data-timeline-header className="mx-auto max-w-5xl text-center md:mx-0 md:text-left">
+          <div className="mb-3 flex items-center justify-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase md:justify-start">
             <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
             <span>03 // MILESTONES_LOG</span>
+            <span aria-hidden="true" className="inline-block h-px w-8 bg-[#1E6BFF] md:hidden" />
           </div>
           <h2 className="font-display text-[clamp(1.28rem,6.1vw,1.9rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(1.9rem,5.4vw,4.8rem)]">
             <span className="sm:whitespace-nowrap">MILESTONES &amp;</span>

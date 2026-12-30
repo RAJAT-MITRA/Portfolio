@@ -269,10 +269,11 @@ const Projects = ({ onModalChange }) => {
       <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
         {/* Editorial Chapter Header */}
         <div className="flex flex-col justify-between gap-7 xl:flex-row xl:items-end">
-          <div data-projects-reveal className="min-w-0">
-            <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
+          <div data-projects-reveal className="min-w-0 text-center md:text-left">
+            <div className="mb-3 flex items-center justify-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase md:justify-start">
               <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
               <span>01 // SELECTED_BUILDS</span>
+              <span aria-hidden="true" className="inline-block h-px w-8 bg-[#1E6BFF] md:hidden" />
             </div>
             <h2 className="font-display text-[clamp(1.42rem,7vw,2.15rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(2rem,4.6vw,4.35rem)]">
               ENGINEERED

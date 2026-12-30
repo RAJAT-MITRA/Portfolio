@@ -124,19 +124,20 @@ const Contact = ({ onScrollTop }) => {
       />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-[var(--space-section-x)]">
-        <div className="mb-6 flex items-center justify-between font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
-          <span className="flex items-center gap-3">
+        <div className="mb-6 flex items-center justify-center font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase md:justify-between">
+          <span className="flex items-center justify-center gap-3 md:justify-start">
             <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
-            06 // INITIATE_COMMS
+            <span>06 // INITIATE_COMMS</span>
+            <span aria-hidden="true" className="inline-block h-px w-8 bg-[#1E6BFF] md:hidden" />
           </span>
-          <span className="hidden sm:inline text-[var(--text-muted)]">
+          <span className="hidden md:inline text-[var(--text-muted)]">
             AVAILABLE FOR COLLAB &amp; INTERNSHIPS
           </span>
         </div>
 
         {/* Full-Width Oversized Typographic CTA */}
         <div className="flex flex-col items-start justify-between gap-10 border-b border-[var(--border-pcb)] pb-14 lg:flex-row lg:items-end lg:gap-8 lg:pb-20">
-          <h2 className="w-full min-w-0 flex-1 font-display font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-[var(--text)]">
+          <h2 className="w-full min-w-0 flex-1 text-center font-display font-extrabold uppercase leading-[0.88] tracking-[-0.04em] text-[var(--text)] md:text-left">
             <span className="block overflow-hidden">
               <span
                 data-contact-line

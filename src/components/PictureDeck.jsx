@@ -234,11 +234,12 @@ const PictureDeck = ({ onModalChange }) => {
       >
         <div className="mx-auto max-w-[1440px] px-[var(--space-section-x)]">
           {/* Chapter Header */}
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="flex flex-col items-center justify-between gap-6 text-center md:items-start md:text-left lg:flex-row lg:items-end">
             <div data-deck-reveal>
-              <div className="mb-3 flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase">
+              <div className="mb-3 flex items-center justify-center gap-3 font-mono text-[11px] tracking-[0.22em] text-[var(--accent-bright)] uppercase md:justify-start">
                 <span className="inline-block h-px w-8 bg-[#1E6BFF]" />
                 <span>05 // MEMORIES_DECK</span>
+                <span aria-hidden="true" className="inline-block h-px w-8 bg-[#1E6BFF] md:hidden" />
               </div>
               <h2 className="font-display text-[clamp(1.55rem,7.4vw,2.25rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.04em] text-[var(--text)] sm:text-[clamp(2rem,5.4vw,4.6rem)]">
                 MEMORIES<span className="text-[#1E6BFF]">.</span>
@@ -247,7 +248,7 @@ const PictureDeck = ({ onModalChange }) => {
 
             <p
               data-deck-reveal
-              className="max-w-sm border-l border-[#1E6BFF]/40 pl-4 font-mono text-xs leading-relaxed text-[var(--text-muted)]"
+              className="mx-auto max-w-sm font-mono text-xs leading-relaxed text-[var(--text-muted)] md:mx-0 md:border-l md:border-[#1E6BFF]/40 md:pl-4"
             >
               {DECK_ITEMS.length} snapshots across keynotes, hackathons &amp; milestones — hover any frame to pop it forward, click to expand.
             </p>
