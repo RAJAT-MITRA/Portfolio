@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { DECK_ITEMS } from '../data/portfolioData';
+import ImageWithSkeleton from './ImageWithSkeleton';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -64,10 +65,13 @@ const MemoryModal = ({ item, index, total, onClose, onPrev, onNext }) => {
 
         {/* Full uncropped image stage */}
         <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#05060A] p-3 sm:p-6">
-          <img
+          <ImageWithSkeleton
             src={item.image}
             alt={item.title}
+            loading="eager"
             decoding="async"
+            fallbackLabel="PHOTO UNAVAILABLE"
+            wrapperClassName="relative flex max-h-[62vh] min-h-[200px] w-full max-w-full items-center justify-center overflow-hidden sm:max-h-[68vh]"
             className="max-h-[62vh] w-auto max-w-full object-contain sm:max-h-[68vh]"
           />
 
@@ -75,7 +79,7 @@ const MemoryModal = ({ item, index, total, onClose, onPrev, onNext }) => {
             type="button"
             onClick={onPrev}
             aria-label="Previous memory"
-            className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-[var(--border-pcb-strong)] bg-[#05060A]/80 text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] sm:left-5 sm:h-11 sm:w-11"
+            className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[var(--border-pcb-strong)] bg-[#05060A]/80 text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] sm:left-5"
           >
             <ChevronLeft size={18} />
           </button>
@@ -83,7 +87,7 @@ const MemoryModal = ({ item, index, total, onClose, onPrev, onNext }) => {
             type="button"
             onClick={onNext}
             aria-label="Next memory"
-            className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-[var(--border-pcb-strong)] bg-[#05060A]/80 text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] sm:right-5 sm:h-11 sm:w-11"
+            className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[var(--border-pcb-strong)] bg-[#05060A]/80 text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] sm:right-5"
           >
             <ChevronRight size={18} />
           </button>
@@ -135,29 +139,34 @@ const PictureDeck = ({ onModalChange }) => {
   const isDesktop = viewportW >= 768;
 
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    const mm = gsap.matchMedia(sectionRef);
+    mm.add(
+      {
+        isDesktop: '(min-width: 768px) and (prefers-reduced-motion: no-preference)',
+        isMobile: '(max-width: 767px) and (prefers-reduced-motion: no-preference)',
+      },
+      (context) => {
+        const { isDesktop } = context.conditions;
+        gsap.fromTo(
+          '[data-deck-reveal]',
+          { y: isDesktop ? 28 : 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: isDesktop ? 0.75 : 0.55,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      }
+    );
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '[data-deck-reveal]',
-        { y: 28, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.75,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: 'top 86%',
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   // Gentle spread swap fade/lift when switching between the 3 sets of 5
@@ -258,7 +267,7 @@ const PictureDeck = ({ onModalChange }) => {
                     type="button"
                     onClick={() => goSpread(idx)}
                     aria-pressed={isActive}
-                    className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] uppercase transition-all duration-200 sm:px-3.5 ${
+                    className={`inline-flex min-h-[44px] items-center gap-2 border px-3 py-1.5 font-mono text-[10px] tracking-[0.16em] uppercase transition-all duration-200 sm:min-h-0 sm:px-3.5 ${
                       isActive
                         ? 'border-[#1E6BFF] bg-[#1E6BFF] text-[#F8FAFC] shadow-[0_0_20px_rgba(30,107,255,0.4)]'
                         : 'border-[var(--border-pcb)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--accent-bright)] hover:text-[var(--text)]'
@@ -376,13 +385,15 @@ const PictureDeck = ({ onModalChange }) => {
                   </div>
 
                   {/* Image Area */}
-                  <div className="relative w-full flex-1 overflow-hidden bg-[#070A12]">
-                    <img
+                  <div className="relative min-h-0 w-full flex-1 overflow-hidden bg-[#070A12]">
+                    <ImageWithSkeleton
                       src={item.image}
                       alt={item.title}
                       loading="lazy"
                       decoding="async"
-                      className={`relative z-10 h-full w-full object-cover ${item.position || 'object-center'} transition-transform duration-300 ${
+                      fallbackLabel="PHOTO UNAVAILABLE"
+                      wrapperClassName="relative z-10 h-full w-full overflow-hidden"
+                      className={`h-full w-full object-cover duration-300 ${item.position || 'object-center'} ${
                         isHovered ? 'scale-[1.03]' : 'scale-100'
                       }`}
                     />

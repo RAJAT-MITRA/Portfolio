@@ -435,7 +435,7 @@ const Hero = ({ onNavigate }) => {
                 href="#projects"
                 onClick={(e) => handleCta(e, '#projects')}
                 data-cursor-label="GO"
-                className="group relative inline-flex items-center gap-2 overflow-hidden border border-[#1E6BFF] bg-[#1E6BFF] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#F8FAFC] uppercase transition-all duration-300 hover:border-[#38BDF8] hover:shadow-[0_0_32px_rgba(30,107,255,0.55)] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
+                className="group relative inline-flex min-h-[44px] items-center gap-2 overflow-hidden border border-[#1E6BFF] bg-[#1E6BFF] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[#F8FAFC] uppercase transition-all duration-300 hover:border-[#38BDF8] hover:shadow-[0_0_32px_rgba(30,107,255,0.55)] sm:min-h-0 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
               >
                 <span>EXPLORE BUILDS</span>
                 <ArrowDownRight
@@ -448,7 +448,7 @@ const Hero = ({ onNavigate }) => {
                 href="#contact"
                 onClick={(e) => handleCta(e, '#contact')}
                 data-cursor-label="PING"
-                className="group inline-flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[var(--accent-bright)] hover:bg-[#1E6BFF]/10 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
+                className="group inline-flex min-h-[44px] items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[var(--accent-bright)] hover:bg-[#1E6BFF]/10 sm:min-h-0 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
               >
                 <span>LET&apos;S BUILD</span>
                 <ArrowUpRight
@@ -462,7 +462,7 @@ const Hero = ({ onNavigate }) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-cursor-label="CV"
-                className="group inline-flex items-center gap-2 border border-[#1E6BFF]/55 bg-[#1E6BFF]/10 px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[var(--accent-bright)] hover:bg-[#1E6BFF]/18 hover:shadow-[0_0_24px_rgba(30,107,255,0.3)] sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
+                className="group inline-flex min-h-[44px] items-center gap-2 border border-[#1E6BFF]/55 bg-[#1E6BFF]/10 px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-[var(--text)] uppercase transition-all duration-300 hover:border-[var(--accent-bright)] hover:bg-[#1E6BFF]/18 hover:shadow-[0_0_24px_rgba(30,107,255,0.3)] sm:min-h-0 sm:gap-2.5 sm:px-5 sm:py-3 sm:text-[11px] sm:tracking-[0.16em]"
               >
                 <FileText
                   size={14}

@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, GraduationCap, Mic, ShieldCheck, Users } from 'lucide-react';
 import { ADDITIONAL_HONORS, TIMELINE_ITEMS } from '../data/portfolioData';
+import ImageWithSkeleton from './ImageWithSkeleton';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -80,12 +81,16 @@ const TiltPortrait = ({ src, alt, caption, contain = false, isDocument = false }
       {isDocument ? (
         <>
           <div className="relative aspect-[890/1231] w-full overflow-hidden bg-[#FDF9EE]">
-            <img
+            <ImageWithSkeleton
               src={src}
               alt={alt}
+              width={890}
+              height={1231}
               loading="lazy"
               decoding="async"
-              className="relative z-10 h-full w-full object-contain"
+              fallbackLabel="DOCUMENT UNAVAILABLE"
+              wrapperClassName="relative z-10 h-full w-full overflow-hidden"
+              className="h-full w-full object-contain"
             />
           </div>
           <div className="flex items-center gap-2 border-t border-[var(--border-pcb)] bg-[var(--surface)] px-2.5 py-2 font-mono text-[8px] leading-snug tracking-[0.08em] text-[var(--accent-bright)] uppercase sm:px-3 sm:text-[9px] sm:tracking-[0.16em]">
@@ -100,12 +105,14 @@ const TiltPortrait = ({ src, alt, caption, contain = false, isDocument = false }
           }`}
         >
           {contain && <div className="pcb-micro-grid pointer-events-none absolute inset-0 opacity-75" />}
-          <img
+          <ImageWithSkeleton
             src={src}
             alt={alt}
             loading="lazy"
             decoding="async"
-            className={`relative z-10 h-full w-full ${
+            fallbackLabel="PHOTO UNAVAILABLE"
+            wrapperClassName="relative z-10 h-full w-full overflow-hidden"
+            className={`h-full w-full ${
               contain
                 ? 'object-contain p-5 [filter:hue-rotate(92deg)_saturate(1.2)_brightness(1.05)]'
                 : 'object-cover object-top [filter:contrast(1.06)_saturate(0.88)]'
@@ -303,11 +310,15 @@ const Timeline = () => {
                                 item.logoLightBg ? 'bg-white' : 'bg-[#0A1424]'
                               }`}
                             >
-                              <img
+                              <ImageWithSkeleton
                                 src={item.logo}
                                 alt={item.logoAlt}
+                                width={56}
+                                height={56}
                                 loading="lazy"
                                 decoding="async"
+                                fallbackLabel="LOGO"
+                                wrapperClassName="relative h-full w-full overflow-hidden"
                                 className="h-full w-full object-contain"
                               />
                             </div>

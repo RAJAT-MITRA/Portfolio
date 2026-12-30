@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, ChevronLeft, ChevronRight, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { CERTIFICATES } from '../data/portfolioData';
+import ImageWithSkeleton from './ImageWithSkeleton';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -48,6 +49,10 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
   const panRef = useRef({ x: 0, y: 0 });
   const zoomRef = useRef(1);
   const dragRef = useRef({ active: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
+
+  const handleImgNode = useCallback((el) => {
+    imgRef.current = el;
+  }, []);
 
   const applyTransform = useCallback((nextZoom = zoomRef.current, px = panRef.current.x, py = panRef.current.y) => {
     const el = imgRef.current;
@@ -197,7 +202,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
                 onClick={() => updateZoom(zoom - ZOOM_STEP)}
                 disabled={zoom <= MIN_ZOOM}
                 aria-label="Zoom out certificate"
-                className="flex h-8 w-8 items-center justify-center text-[var(--text)] transition-colors hover:bg-[#1E6BFF]/15 hover:text-[var(--accent-bright)] disabled:cursor-not-allowed disabled:opacity-35 sm:h-9 sm:w-9"
+                className="flex h-11 w-11 items-center justify-center text-[var(--text)] transition-colors hover:bg-[#1E6BFF]/15 hover:text-[var(--accent-bright)] disabled:cursor-not-allowed disabled:opacity-35 sm:h-9 sm:w-9"
               >
                 <ZoomOut size={15} />
               </button>
@@ -206,7 +211,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
                 onClick={resetZoom}
                 aria-label="Reset certificate zoom to 100%"
                 title="Reset zoom (0)"
-                className="h-8 min-w-[52px] border-x border-[var(--border-pcb)] px-2 font-mono text-[10px] font-semibold tracking-[0.08em] text-[var(--text)] transition-colors hover:bg-[#1E6BFF]/15 hover:text-[var(--accent-bright)] sm:h-9"
+                className="h-11 min-w-[52px] border-x border-[var(--border-pcb)] px-2 font-mono text-[10px] font-semibold tracking-[0.08em] text-[var(--text)] transition-colors hover:bg-[#1E6BFF]/15 hover:text-[var(--accent-bright)] sm:h-9"
               >
                 {zoomPct}%
               </button>
@@ -215,7 +220,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
                 onClick={() => updateZoom(zoom + ZOOM_STEP)}
                 disabled={zoom >= MAX_ZOOM}
                 aria-label="Zoom in certificate"
-                className="flex h-8 w-8 items-center justify-center text-[var(--text)] transition-colors hover:bg-[#1E6BFF]/15 hover:text-[var(--accent-bright)] disabled:cursor-not-allowed disabled:opacity-35 sm:h-9 sm:w-9"
+                className="flex h-11 w-11 items-center justify-center text-[var(--text)] transition-colors hover:bg-[#1E6BFF]/15 hover:text-[var(--accent-bright)] disabled:cursor-not-allowed disabled:opacity-35 sm:h-9 sm:w-9"
               >
                 <ZoomIn size={15} />
               </button>
@@ -227,7 +232,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
                 onClick={resetZoom}
                 aria-label="Reset certificate view"
                 title="Reset view"
-                className="flex h-8 w-8 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
+                className="flex h-11 w-11 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
               >
                 <RotateCcw size={14} />
               </button>
@@ -237,7 +242,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
               type="button"
               onClick={onClose}
               aria-label="Close certificate preview"
-              className="ml-1 flex h-8 w-8 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
+              className="ml-1 flex h-11 w-11 shrink-0 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:text-[var(--accent-bright)] sm:h-9 sm:w-9"
             >
               <X size={16} />
             </button>
@@ -259,16 +264,21 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
           }`}
           style={{ touchAction: zoom > 1 ? 'none' : 'auto' }}
         >
-          <img
-            ref={imgRef}
+          <ImageWithSkeleton
+            imageRef={handleImgNode}
             src={cert.image}
             alt={`${cert.title} — ${cert.issuer}`}
+            loading="eager"
             decoding="async"
             draggable="false"
+            fallbackLabel="CERTIFICATE UNAVAILABLE"
+            wrapperClassName="relative flex max-h-[66vh] min-h-[220px] w-full max-w-full items-center justify-center overflow-visible"
             className="max-h-[66vh] w-auto max-w-full select-none object-contain shadow-[0_20px_60px_rgba(0,0,0,0.6)] will-change-transform"
             style={{
               transform: 'translate3d(0px, 0px, 0) scale(1)',
-              transition: isDragging ? 'none' : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1)',
+              transition: isDragging
+                ? 'opacity 250ms ease-out'
+                : 'transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease-out',
             }}
           />
 
@@ -304,7 +314,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
               type="button"
               onClick={() => onStep(-1)}
               aria-label="Previous certificate in popup"
-              className="flex h-9 w-9 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+              className="flex h-11 w-11 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:bg-[#1E6BFF] hover:text-[#F8FAFC] sm:h-9 sm:w-9"
             >
               <ChevronLeft size={16} />
             </button>
@@ -312,7 +322,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
               type="button"
               onClick={() => onStep(1)}
               aria-label="Next certificate in popup"
-              className="flex h-9 w-9 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+              className="flex h-11 w-11 items-center justify-center border border-[var(--border-pcb)] bg-[var(--bg)] text-[var(--text)] transition-colors hover:border-[#1E6BFF] hover:bg-[#1E6BFF] hover:text-[#F8FAFC] sm:h-9 sm:w-9"
             >
               <ChevronRight size={16} />
             </button>
@@ -690,13 +700,15 @@ const CertificatesSection = ({ onModalChange }) => {
                     >
                       {/* Clean matte backdrop keeps both portrait and landscape certs uncropped */}
                       <div className="pcb-micro-grid pointer-events-none absolute inset-0 opacity-45" />
-                      <img
+                      <ImageWithSkeleton
                         src={cert.image}
                         alt={`${cert.title} — ${cert.issuer}`}
-                        loading={idx < 2 ? 'eager' : 'lazy'}
+                        loading="lazy"
                         decoding="async"
                         draggable="false"
-                        className="relative z-10 h-full w-full select-none object-contain p-2.5 sm:p-3.5"
+                        fallbackLabel="CERTIFICATE UNAVAILABLE"
+                        wrapperClassName="relative z-10 h-full w-full overflow-hidden"
+                        className="h-full w-full select-none object-contain p-2.5 sm:p-3.5"
                       />
                       {isTop && (
                         <span
@@ -753,9 +765,9 @@ const CertificatesSection = ({ onModalChange }) => {
             </div>
           </div>
 
-          {/* Right Column — Strict Fixed-Height Details Slot on Desktop so Previous/Next NEVER move */}
+          {/* Right Column — Strict Fixed-Height Details Slot (zero CLS when shuffling) */}
           <div data-cert-reveal className="flex min-w-0 flex-col lg:col-span-5 lg:pt-2">
-            <div className="overflow-hidden lg:h-[436px] xl:h-[410px]">
+            <div className="min-h-[380px] overflow-hidden sm:min-h-[340px] lg:h-[436px] lg:min-h-0 xl:h-[410px]">
               <div ref={detailRef} className="min-w-0">
                 {/* Index Counter & Category Tag */}
                 <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] tracking-[0.2em] uppercase">

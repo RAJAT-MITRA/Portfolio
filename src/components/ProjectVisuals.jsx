@@ -1,3 +1,5 @@
+import ImageWithSkeleton from './ImageWithSkeleton';
+
 /**
  * Bespoke obsidian + cobalt visual frames for each project card.
  * Pairs real CAD/hardware photographs where available with precision animated
@@ -28,12 +30,16 @@ const ProjectVisuals = ({ project }) => {
             <path d="M24 44 H110 L132 66" stroke="rgba(56, 189, 248, 0.35)" strokeWidth="1" />
             <path d="M576 276 H490 L468 254" stroke="rgba(30, 107, 255, 0.35)" strokeWidth="1" />
           </svg>
-          <img
+          <ImageWithSkeleton
             src={project.image}
             alt="ARC Bio-Inspired Wildfire Monitoring Hexapod Robot CAD Render"
+            width={933}
+            height={649}
             loading="lazy"
             decoding="async"
-            className="relative z-10 h-full w-full object-contain p-5 transition-transform duration-700 ease-out group-hover:scale-105 [filter:hue-rotate(92deg)_saturate(1.25)_brightness(1.04)]"
+            fallbackLabel="CAD UNAVAILABLE"
+            wrapperClassName="relative z-10 h-full w-full overflow-hidden"
+            className="h-full w-full object-contain p-5 duration-700 group-hover:scale-105 [filter:hue-rotate(92deg)_saturate(1.25)_brightness(1.04)]"
           />
           <div className="pointer-events-none absolute bottom-3 left-4 z-20 flex items-center gap-2 font-mono text-[9px] tracking-[0.2em] text-[#38BDF8] uppercase">
             <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-led-pulse" />
@@ -53,12 +59,16 @@ const ProjectVisuals = ({ project }) => {
                 'radial-gradient(circle at 50% 52%, rgba(30, 107, 255, 0.28) 0%, transparent 64%)',
             }}
           />
-          <img
+          <ImageWithSkeleton
             src={project.image}
             alt="Arogyam Multi-Sensor Ayurvedic Electronic Tongue Hardware Prototype"
+            width={442}
+            height={452}
             loading="lazy"
             decoding="async"
-            className="relative z-10 h-full w-full object-contain p-5 transition-transform duration-700 ease-out group-hover:scale-105 [filter:contrast(1.05)_brightness(0.95)]"
+            fallbackLabel="PROTOTYPE UNAVAILABLE"
+            wrapperClassName="relative z-10 h-full w-full overflow-hidden"
+            className="h-full w-full object-contain p-5 duration-700 group-hover:scale-105 [filter:contrast(1.05)_brightness(0.95)]"
           />
           {/* Subtle spectral Rasa readout strip */}
           <div className="pointer-events-none absolute inset-x-4 bottom-3 z-20 flex items-end justify-between">
@@ -99,11 +109,15 @@ const ProjectVisuals = ({ project }) => {
             <line x1="288" y1="188" x2="346" y2="188" stroke="rgba(30, 107, 255, 0.4)" strokeWidth="2" />
           </svg>
           <div className="relative z-10 flex h-32 w-32 items-center justify-center border border-[#1E6BFF]/40 bg-[#05060A]/95 p-3 shadow-[0_0_40px_rgba(30,107,255,0.22)] transition-transform duration-500 group-hover:scale-105">
-            <img
+            <ImageWithSkeleton
               src={project.image}
               alt="HireHub Full-Stack Recruitment Platform"
+              width={168}
+              height={158}
               loading="lazy"
               decoding="async"
+              fallbackLabel="LOGO N/A"
+              wrapperClassName="relative h-full w-full overflow-hidden"
               className="h-full w-full object-contain [filter:hue-rotate(155deg)_saturate(1.15)]"
             />
           </div>
@@ -116,12 +130,16 @@ const ProjectVisuals = ({ project }) => {
     case 'image-blender':
       return (
         <div className="relative h-full w-full overflow-hidden bg-[#070A12]">
-          <img
+          <ImageWithSkeleton
             src={project.image}
             alt="Custom 3D autonomous rover prototype rendered in Blender"
+            width={1400}
+            height={743}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 [filter:brightness(0.76)_contrast(1.12)_saturate(0.72)]"
+            fallbackLabel="RENDER UNAVAILABLE"
+            wrapperClassName="relative h-full w-full overflow-hidden"
+            className="h-full w-full object-cover duration-700 group-hover:scale-105 [filter:brightness(0.76)_contrast(1.12)_saturate(0.72)]"
           />
           <div
             className="pointer-events-none absolute inset-0"
@@ -537,7 +555,7 @@ const ProjectVisuals = ({ project }) => {
             </svg>
 
               {/* Car HUD & Procedural V8 Telemetry Panel */}
-            <div className="flex min-w-0 flex-col justify-between gap-2 border border-[#1E6BFF]/35 bg-[#0C101A]/90 p-2.5 sm:gap-3 sm:p-4">
+            <div className="flex min-h-[140px] min-w-0 flex-col justify-between gap-2 border border-[#1E6BFF]/35 bg-[#0C101A]/90 p-2.5 sm:min-h-[175px] sm:gap-3 sm:p-4">
               <div className="truncate font-mono text-[clamp(0.45rem,0.7vw,0.58rem)] tracking-[0.14em] text-[#38BDF8] uppercase">
                 UE5 // SLIPSTREAM_TELEM
               </div>

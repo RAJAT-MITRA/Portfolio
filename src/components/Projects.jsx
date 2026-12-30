@@ -133,7 +133,7 @@ const ProjectModal = ({ project, onClose }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-label="WATCH"
-                  className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC] sm:min-h-0"
                 >
                   <Play size={14} />
                   <span>WATCH ON YOUTUBE</span>
@@ -145,7 +145,7 @@ const ProjectModal = ({ project, onClose }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor-label="OPEN"
-                  className="inline-flex items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC]"
+                  className="inline-flex min-h-[44px] items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC] sm:min-h-0"
                 >
                   <Github size={14} />
                   <span>VIEW ON GITHUB</span>
@@ -297,7 +297,7 @@ const Projects = ({ onModalChange }) => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`flex items-center gap-2 whitespace-nowrap border px-3 py-2 font-mono text-[10px] tracking-[0.14em] uppercase transition-all duration-300 ${
+                  className={`flex min-h-[44px] items-center gap-2 whitespace-nowrap border px-3 py-2 font-mono text-[10px] tracking-[0.14em] uppercase transition-all duration-300 sm:min-h-0 ${
                     active
                       ? 'border-[#1E6BFF] bg-[#1E6BFF] text-[#F8FAFC] shadow-[0_0_24px_rgba(30,107,255,0.42)] dark:border-[#38BDF8]'
                       : 'border-[var(--border-pcb)] bg-[var(--surface-glass)] text-[var(--text-muted)] hover:border-[var(--accent-bright)] hover:text-[var(--text)]'

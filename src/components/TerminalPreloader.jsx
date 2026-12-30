@@ -201,7 +201,7 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
       role="status"
       aria-live="polite"
       aria-label="Initializing portfolio"
-      className={`fixed inset-0 z-[9999] flex h-screen w-screen flex-col overflow-hidden bg-[#05060A] font-mono text-[10px] leading-[1.48] supports-[height:100dvh]:h-[100dvh] sm:text-[12.5px] sm:leading-[1.45] transition-opacity duration-200 ${
+      className={`fixed inset-0 z-[9999] flex h-screen w-screen flex-col overflow-hidden bg-[#05060A] font-mono text-[10px] leading-[1.48] supports-[height:100svh]:h-[100svh] sm:text-[12.5px] sm:leading-[1.45] transition-opacity duration-200 ${
         exiting ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
