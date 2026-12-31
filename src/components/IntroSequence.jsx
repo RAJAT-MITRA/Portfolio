@@ -47,6 +47,8 @@ const IntroSequence = ({
 }) => {
   const wrapperRef = useRef(null);
   const stageRef = useRef(null);
+  const lockedForegroundRef = useRef(null);
+  const lockedWidthRef = useRef(0);
   const heroStageRef = useRef(null);
   const flickerLayerRef = useRef(null);
   const flickerAuraRef = useRef(null);
@@ -59,6 +61,49 @@ const IntroSequence = ({
   const progressBarRef = useRef(null);
   const skipBtnRef = useRef(null);
   const bootPhaseRef = useRef(bootPhase);
+
+  // Lock foreground height on mobile to initial viewport height so URL bar & bottom toolbar
+  // collapsing never shifts the portrait, signature, or scroll cue vertically.
+  useLayoutEffect(() => {
+    const el = lockedForegroundRef.current;
+    if (!el) return;
+    let orientTimer = null;
+
+    const isMobileViewport = () =>
+      window.innerWidth < 768 ||
+      (window.matchMedia('(pointer: coarse)').matches &&
+        !window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+    const applyLockedHeight = () => {
+      lockedWidthRef.current = window.innerWidth;
+      if (isMobileViewport()) {
+        el.style.height = `${window.innerHeight}px`;
+      } else {
+        el.style.height = '';
+      }
+    };
+
+    const onResize = () => {
+      // Strictly ignore vertical-only resizes caused by dynamic mobile browser toolbars
+      if (window.innerWidth === lockedWidthRef.current) return;
+      applyLockedHeight();
+    };
+
+    const onOrientationChange = () => {
+      clearTimeout(orientTimer);
+      orientTimer = setTimeout(applyLockedHeight, 180);
+    };
+
+    applyLockedHeight();
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onOrientationChange, { passive: true });
+
+    return () => {
+      clearTimeout(orientTimer);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onOrientationChange);
+    };
+  }, []);
 
   useEffect(() => {
     bootPhaseRef.current = bootPhase;
@@ -159,7 +204,7 @@ const IntroSequence = ({
           end: 'bottom bottom',
           scrub: 0.4,
           pin: false,
-          invalidateOnRefresh: true,
+          invalidateOnRefresh: false,
           onLeave: () => syncStageVisibility(1),
           onLeaveBack: () => syncStageVisibility(0),
           onEnterBack: (self) => syncStageVisibility(self.progress),
@@ -309,7 +354,7 @@ const IntroSequence = ({
         {children}
       </div>
 
-      {/* Fixed Full-Viewport Intro Stage — expands with dynamic mobile URL bars, zero drift/bottom peek */}
+      {/* Full-Viewport Backdrop — expands seamlessly when mobile URL bar & bottom toolbar collapse */}
       <div
         ref={stageRef}
         id="intro-stage"
@@ -317,25 +362,6 @@ const IntroSequence = ({
           bootPhase === 'loading' ? 'invisible opacity-0' : 'visible opacity-100'
         }`}
       >
-        {/* Ambient Blurred Cobalt Aura behind Portrait (pure radial gradient — zero blur pass) */}
-        <div
-          ref={portraitGlowRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[92svh] w-[92svh] max-w-[110vw] -translate-x-1/2 -translate-y-1/2 will-change-transform"
-        >
-          <div
-            ref={flickerAuraRef}
-            className={`h-full w-full rounded-full ${
-              bootPhase === 'loading'
-                ? 'opacity-0'
-                : bootPhase === 'flicker'
-                  ? 'aura-flicker-in'
-                  : 'opacity-[0.72]'
-            }`}
-            style={{ background: 'var(--portrait-aura)' }}
-          />
-        </div>
-
         {/* Soft Container Edge Vignette */}
         <div
           aria-hidden="true"
@@ -346,60 +372,85 @@ const IntroSequence = ({
           }}
         />
 
-        {/* Minimal Top Intro Telemetry */}
+        {/* Locked-Height Foreground Wrapper — absolute inside fixed stage (no nested-fixed compositor jitter) */}
         <div
-          ref={introHudTopRef}
-          className="pointer-events-none absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1440px] items-center justify-between px-5 pt-6 font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase sm:px-8 lg:px-14"
+          ref={lockedForegroundRef}
+          id="intro-foreground"
+          className="absolute left-0 top-0 z-10 h-screen w-full overflow-hidden supports-[height:100svh]:h-[100svh]"
         >
-          <span className="flex items-center gap-2.5 border border-[var(--border-pcb)] bg-[var(--surface-glass)] py-1.5 pl-1.5 pr-3">
-            <span className="flex h-7 w-7 items-center justify-center border border-[#1E6BFF]/45 bg-[var(--bg)] font-display text-xs font-extrabold text-[var(--text)]">
-              {PROFILE.monogram}
-            </span>
-            <span className="hidden text-[var(--text)] sm:inline">IDENTITY // {PROFILE.name}</span>
-          </span>
-          <span className="flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3 py-2 text-[var(--accent-bright)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#1E6BFF] animate-led-pulse dark:bg-[#38BDF8]" />
-            <span>{PROFILE.status}</span>
-          </span>
-        </div>
-
-        {/* PHASE 1 & 2: Smoothly Feathered, Blended Portrait */}
-        <div
-          ref={portraitWrapRef}
-          className="pointer-events-none absolute inset-0 z-10 flex items-end justify-center will-change-transform"
-        >
+          {/* Ambient Blurred Cobalt Aura behind Portrait (pure radial gradient — zero blur pass) */}
           <div
-            ref={flickerLayerRef}
-            className={`relative flex h-full w-full items-end justify-center pb-[18svh] pt-14 [will-change:opacity] sm:pb-0 sm:pt-10 ${
-              bootPhase === 'loading'
-                ? 'opacity-0'
-                : bootPhase === 'flicker'
-                  ? 'portrait-flicker-in'
-                  : 'opacity-100'
-            }`}
+            ref={portraitGlowRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[92%] max-w-[110vw] -translate-x-1/2 -translate-y-1/2 will-change-transform"
           >
-            <div className="relative z-10 flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_66%,transparent_98%)]">
-              <img
-                ref={portraitImgRef}
-                src={portraitSrc}
-                alt="Rajat Mitra Portrait"
-                loading="eager"
-                decoding="async"
-                fetchPriority="high"
-                className="h-auto max-h-[clamp(300px,68dvh,800px)] w-[clamp(240px,68vw,560px)] max-w-[94vw] select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_68%_72%_at_50%_42%,black_52%,transparent_96%)]"
-                style={{ filter: 'var(--portrait-filter)', opacity: 1 }}
-              />
+            <div
+              ref={flickerAuraRef}
+              className={`h-full w-full rounded-full ${
+                bootPhase === 'loading'
+                  ? 'opacity-0'
+                  : bootPhase === 'flicker'
+                    ? 'aura-flicker-in'
+                    : 'opacity-[0.72]'
+              }`}
+              style={{ background: 'var(--portrait-aura)' }}
+            />
+          </div>
+
+          {/* Minimal Top Intro Telemetry */}
+          <div
+            ref={introHudTopRef}
+            className="pointer-events-none absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[1440px] items-center justify-between px-5 pt-6 font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase sm:px-8 lg:px-14"
+          >
+            <span className="flex items-center gap-2.5 border border-[var(--border-pcb)] bg-[var(--surface-glass)] py-1.5 pl-1.5 pr-3">
+              <span className="flex h-7 w-7 items-center justify-center border border-[#1E6BFF]/45 bg-[var(--bg)] font-display text-xs font-extrabold text-[var(--text)]">
+                {PROFILE.monogram}
+              </span>
+              <span className="hidden text-[var(--text)] sm:inline">IDENTITY // {PROFILE.name}</span>
+            </span>
+            <span className="flex items-center gap-2 border border-[var(--border-pcb)] bg-[var(--surface-glass)] px-3 py-2 text-[var(--accent-bright)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1E6BFF] animate-led-pulse dark:bg-[#38BDF8]" />
+              <span>{PROFILE.status}</span>
+            </span>
+          </div>
+
+          {/* PHASE 1 & 2: Smoothly Feathered, Blended Portrait (bottom/top % resolve strictly to locked height) */}
+          <div
+            ref={portraitWrapRef}
+            className="pointer-events-none absolute inset-0 z-10 flex items-end justify-center will-change-transform"
+          >
+            <div
+              ref={flickerLayerRef}
+              className={`absolute inset-x-0 bottom-[18%] top-0 flex items-end justify-center pt-14 [will-change:opacity] sm:bottom-0 sm:pt-10 ${
+                bootPhase === 'loading'
+                  ? 'opacity-0'
+                  : bootPhase === 'flicker'
+                    ? 'portrait-flicker-in'
+                    : 'opacity-100'
+              }`}
+            >
+              <div className="relative z-10 flex h-full w-full items-end justify-center [mask-image:linear-gradient(to_bottom,black_66%,transparent_98%)]">
+                <img
+                  ref={portraitImgRef}
+                  src={portraitSrc}
+                  alt="Rajat Mitra Portrait"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  className="h-auto max-h-[min(100%,800px)] w-[clamp(240px,68vw,560px)] max-w-[94vw] select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_68%_72%_at_50%_42%,black_52%,transparent_96%)]"
+                  style={{ filter: 'var(--portrait-filter)', opacity: 1 }}
+                />
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* PHASE 2: Handwritten Calligraphic Signature Directly Underneath the Face */}
-        <div
-          ref={sigWrapRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[13svh] z-20 flex flex-col items-center px-6 will-change-transform sm:bottom-[10svh] lg:bottom-[11svh]"
-          style={{ opacity: 0 }}
-        >
+          {/* PHASE 2: Handwritten Calligraphic Signature Directly Underneath the Face */}
+          <div
+            ref={sigWrapRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-[13%] z-20 flex flex-col items-center px-6 will-change-transform sm:bottom-[10%] lg:bottom-[11%]"
+            style={{ opacity: 0 }}
+          >
           <div className="relative w-[clamp(200px,58vw,520px)] max-w-full">
             <div
               aria-hidden="true"
@@ -500,8 +551,9 @@ const IntroSequence = ({
         >
           SKIP ↓
         </button>
+        </div>
 
-        {/* Thin Scrubbed Bottom Progress Trace */}
+        {/* Thin Scrubbed Bottom Progress Trace (stays pinned to true bottom edge of full-viewport backdrop) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-[2px] bg-[#1E6BFF]/12"

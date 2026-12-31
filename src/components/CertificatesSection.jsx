@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, ChevronLeft, ChevronRight, RotateCcw, RotateCw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { CERTIFICATES } from '../data/portfolioData';
+import { useMobileSwipe } from '../hooks/useMobileSwipe';
 import ImageWithSkeleton from './ImageWithSkeleton';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -60,6 +61,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
   const pinchRef = useRef({ active: false, startDist: 0, startZoom: 1, baseX: 0, baseY: 0, midX: 0, midY: 0 });
   const touchPanRef = useRef({ active: false, moved: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
   const lastTapRef = useRef({ time: 0, x: 0, y: 0 });
+  const wasOpenRef = useRef(false);
 
   const handleImgNode = useCallback((el) => {
     imgRef.current = el;
@@ -115,15 +117,24 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
     requestAnimationFrame(() => applyTransform(1, 0, 0, nextRot));
   }, [applyTransform]);
 
-  // Reset zoom, pan & rotation cleanly whenever certificate changes or modal opens/closes
+  // Reset zoom & pan cleanly on certificate change; reset rotation only when modal opens/closes
   useEffect(() => {
     zoomRef.current = 1;
     panRef.current = { x: 0, y: 0 };
-    rotatedRef.current = false;
     setZoom(1);
-    setRotated(false);
-    if (!cert) return;
-    requestAnimationFrame(() => applyTransform(1, 0, 0, false));
+    if (!cert) {
+      wasOpenRef.current = false;
+      rotatedRef.current = false;
+      setRotated(false);
+      return;
+    }
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      rotatedRef.current = false;
+      setRotated(false);
+    }
+    const keepRot = rotatedRef.current;
+    requestAnimationFrame(() => applyTransform(1, 0, 0, keepRot));
   }, [cert, applyTransform]);
 
   // Track lightbox viewport dimensions live for exact 90deg edge-to-edge fit & physical orientation changes
@@ -203,10 +214,14 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
     return () => vp.removeEventListener('wheel', onWheel);
   }, [cert, updateZoom]);
 
-  // Touch pinch-to-zoom (1x–3.5x), single-finger pan when zoomed, and double-tap toggle (1x <-> 2.5x)
+  // Touch pinch-to-zoom (1x–3.5x), 1x swipe-to-navigate (>50px), zoomed 1-finger pan & double-tap zoom
   useEffect(() => {
     const vp = viewportRef.current;
     if (!cert || !vp) return;
+
+    const SWIPE_THRESHOLD = 50;
+    const MAX_SWIPE_DRAG = 130;
+    const AXIS_LOCK = 10;
 
     const onTouchStart = (e) => {
       if (e.touches.length === 2) {
@@ -223,18 +238,23 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
           midY: (t1.clientY + t2.clientY) * 0.5 - (rect.top + rect.height * 0.5),
         };
         touchPanRef.current.active = false;
+        touchPanRef.current.canSwipe = false;
+        touchPanRef.current.axis = null;
         setIsDragging(true);
       } else if (e.touches.length === 1) {
         const t = e.touches[0];
         touchPanRef.current = {
           active: true,
           moved: false,
+          canSwipe: zoomRef.current <= 1.05,
+          axis: null,
+          dx: 0,
           startX: t.clientX,
           startY: t.clientY,
           baseX: panRef.current.x,
           baseY: panRef.current.y,
         };
-        if (zoomRef.current > 1.01) {
+        if (zoomRef.current > 1.05) {
           setIsDragging(true);
         }
       }
@@ -261,21 +281,36 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
         setZoom(nextZoom);
         applyTransform(nextZoom, clamped.x, clamped.y);
       } else if (e.touches.length === 1 && touchPanRef.current.active) {
+        const tp = touchPanRef.current;
         const t = e.touches[0];
-        const dx = t.clientX - touchPanRef.current.startX;
-        const dy = t.clientY - touchPanRef.current.startY;
+        const dx = t.clientX - tp.startX;
+        const dy = t.clientY - tp.startY;
+        tp.dx = dx;
         if (Math.hypot(dx, dy) > 8) {
-          touchPanRef.current.moved = true;
+          tp.moved = true;
         }
-        if (zoomRef.current > 1.01) {
+        if (zoomRef.current > 1.05) {
           e.preventDefault();
-          const clamped = clampPan(
-            touchPanRef.current.baseX + dx,
-            touchPanRef.current.baseY + dy,
-            zoomRef.current
-          );
+          tp.canSwipe = false;
+          const clamped = clampPan(tp.baseX + dx, tp.baseY + dy, zoomRef.current);
           panRef.current = clamped;
           applyTransform(zoomRef.current, clamped.x, clamped.y);
+        } else if (tp.canSwipe) {
+          if (tp.axis === null) {
+            const absX = Math.abs(dx);
+            const absY = Math.abs(dy);
+            if (absX > absY && absX > AXIS_LOCK) {
+              tp.axis = 'x';
+              if (imgRef.current) imgRef.current.style.transition = 'opacity 250ms ease-out';
+            } else if (absY >= absX && absY > AXIS_LOCK) {
+              tp.axis = 'y';
+            }
+          }
+          if (tp.axis === 'x') {
+            e.preventDefault();
+            const clampedDx = Math.max(-MAX_SWIPE_DRAG, Math.min(MAX_SWIPE_DRAG, dx));
+            applyTransform(1, clampedDx, 0, rotatedRef.current);
+          }
         }
       }
     };
@@ -294,11 +329,27 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
       }
 
       if (touchPanRef.current.active && e.touches.length === 0) {
-        const wasMoved = touchPanRef.current.moved;
-        const sx = touchPanRef.current.startX;
-        const sy = touchPanRef.current.startY;
+        const { moved: wasMoved, startX: sx, startY: sy, canSwipe, axis, dx } = touchPanRef.current;
         touchPanRef.current.active = false;
+        touchPanRef.current.canSwipe = false;
+        touchPanRef.current.axis = null;
         setIsDragging(false);
+
+        if (canSwipe && axis === 'x' && zoomRef.current <= 1.05) {
+          if (imgRef.current) {
+            imgRef.current.style.transition =
+              'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease-out';
+          }
+          if (e.type !== 'touchcancel' && Math.abs(dx) > SWIPE_THRESHOLD) {
+            panRef.current = { x: 0, y: 0 };
+            applyTransform(1, 0, 0, rotatedRef.current);
+            onStep(dx < 0 ? 1 : -1);
+          } else {
+            panRef.current = { x: 0, y: 0 };
+            applyTransform(1, 0, 0, rotatedRef.current);
+          }
+          return;
+        }
 
         if (!wasMoved) {
           const now = Date.now();
@@ -327,7 +378,7 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
       vp.removeEventListener('touchend', onTouchEnd);
       vp.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [cert, applyTransform, clampPan, resetZoom, updateZoom]);
+  }, [cert, applyTransform, clampPan, onStep, resetZoom, updateZoom]);
 
   const handlePointerDown = (e) => {
     if (e.pointerType === 'touch' || zoomRef.current <= 1) return;
@@ -527,8 +578,8 @@ const CertificateModal = ({ cert, index, total, onClose, onStep }) => {
               {zoom > 1
                 ? 'DRAG TO PAN · DOUBLE-TAP TO RESET'
                 : rotated
-                  ? 'LANDSCAPE 90° · PINCH OR DOUBLE-TAP'
-                  : 'PINCH OR DOUBLE-TAP TO ZOOM'}
+                  ? 'LANDSCAPE 90° · SWIPE · PINCH'
+                  : 'SWIPE · PINCH TO ZOOM'}
             </span>
             <span className="hidden sm:inline">
               {zoom > 1 ? 'DRAG TO PAN · SCROLL TO ZOOM' : 'SCROLL OR DOUBLE-CLICK · [R] ROTATE'}
@@ -884,6 +935,29 @@ const CertificatesSection = ({ onModalChange }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [shuffle]);
 
+  // Mobile-only horizontal swipe across certificate stack (preserves clean tap -> lightbox)
+  const swipeNext = useCallback(() => shuffle(1), [shuffle]);
+  const swipePrev = useCallback(() => shuffle(-1), [shuffle]);
+  const isSwipeDisabled = useCallback(() => animatingRef.current || modalOpen, [modalOpen]);
+  const handleSwipeDrag = useCallback((dx, rot) => {
+    const topCard = cardRefs.current[activeIndexRef.current];
+    if (!topCard) return;
+    gsap.set(topCard, { x: dx, rotation: rot });
+  }, []);
+  const handleSwipeDragEnd = useCallback((triggered) => {
+    const topCard = cardRefs.current[activeIndexRef.current];
+    if (!topCard || triggered) return;
+    gsap.to(topCard, { x: 0, rotation: 0, duration: 0.28, ease: 'power3.out' });
+  }, []);
+
+  const swipe = useMobileSwipe({
+    onSwipeLeft: swipeNext,
+    onSwipeRight: swipePrev,
+    onDrag: handleSwipeDrag,
+    onDragEnd: handleSwipeDragEnd,
+    disabled: isSwipeDisabled,
+  });
+
   const active = CERTIFICATES[activeIndex];
   const counterLabel = `${String(activeIndex + 1).padStart(2, '0')} OF ${String(TOTAL).padStart(2, '0')}`;
 
@@ -918,7 +992,8 @@ const CertificatesSection = ({ onModalChange }) => {
           <div data-cert-reveal className="lg:col-span-7">
             <div
               ref={deckRef}
-              className="relative mx-auto w-full max-w-[clamp(260px,84vw,600px)] pb-12 pr-9 sm:pb-16 sm:pr-14"
+              className="relative mx-auto w-full max-w-[clamp(260px,84vw,600px)] touch-pan-y pb-12 pr-9 sm:pb-16 sm:pr-14"
+              {...swipe.handlers}
             >
               <div className="relative aspect-[16/11] w-full">
                 {CERTIFICATES.map((cert, idx) => {
@@ -934,6 +1009,7 @@ const CertificatesSection = ({ onModalChange }) => {
                       data-active={isTop ? 'true' : 'false'}
                       data-depth={depth}
                       onClick={() => {
+                        if (swipe.shouldSuppressClick()) return;
                         if (isTop && !animatingRef.current) setModalOpen(true);
                       }}
                       role={isTop ? 'button' : undefined}
@@ -979,8 +1055,11 @@ const CertificatesSection = ({ onModalChange }) => {
               </div>
             </div>
 
-            {/* Mobile-only Controls: directly below the certificate deck, before the description */}
-            <div className="mt-2 flex flex-col items-center gap-4 lg:hidden">
+            {/* Mobile-only Swipe Cue + Controls: directly below the certificate deck, before the description */}
+            <div className="mt-2 flex flex-col items-center gap-3 lg:hidden">
+              <div className="font-mono text-[10px] tracking-[0.24em] text-[var(--text-muted)]/80 uppercase md:hidden">
+                ← SWIPE →
+              </div>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"

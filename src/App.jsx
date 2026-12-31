@@ -131,11 +131,16 @@ function App() {
     let lastH = window.innerHeight;
     let timer = null;
 
+    const isMobileViewport = () =>
+      window.innerWidth < 768 ||
+      (window.matchMedia('(pointer: coarse)').matches &&
+        !window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
     const scheduleRefresh = (force = false) => {
       const nextW = window.innerWidth;
       const nextH = window.innerHeight;
-      // Ignore tiny mobile URL-bar height-only jitters while scrolling
-      if (!force && nextW === lastW && Math.abs(nextH - lastH) < 120) return;
+      // Ignore mobile vertical-only resizes (collapsing top URL bar + bottom toolbar can exceed 120px)
+      if (!force && nextW === lastW && (isMobileViewport() || Math.abs(nextH - lastH) < 120)) return;
       lastW = nextW;
       lastH = nextH;
       clearTimeout(timer);

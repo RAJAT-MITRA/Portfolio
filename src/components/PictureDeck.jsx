@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { DECK_ITEMS } from '../data/portfolioData';
+import { useMobileSwipe } from '../hooks/useMobileSwipe';
 import ImageWithSkeleton from './ImageWithSkeleton';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,15 +18,121 @@ const SPREAD_LABELS = [
 ];
 
 const MemoryModal = ({ item, index, total, onClose, onPrev, onNext }) => {
+  const dragWrapRef = useRef(null);
+  const outgoingRef = useRef(null);
+  const zoomRef = useRef(1);
+  const swipeRef = useRef({ active: false, axis: null, startX: 0, startY: 0, dx: 0 });
+  const glideTimerRef = useRef(null);
+  const [glide, setGlide] = useState(null);
+
+  const triggerStep = useCallback(
+    (dir, dragStartX = 0) => {
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced || !item) {
+        if (dir === 1) onNext();
+        else onPrev();
+        return;
+      }
+      clearTimeout(glideTimerRef.current);
+      setGlide({ item, dir, startX: dragStartX, key: `${item.id}-${Date.now()}` });
+      if (dir === 1) onNext();
+      else onPrev();
+      glideTimerRef.current = setTimeout(() => setGlide(null), 320);
+    },
+    [item, onNext, onPrev]
+  );
+
+  useEffect(() => () => clearTimeout(glideTimerRef.current), []);
+
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowLeft') onPrev();
-      else if (e.key === 'ArrowRight') onNext();
+      else if (e.key === 'ArrowLeft') triggerStep(-1);
+      else if (e.key === 'ArrowRight') triggerStep(1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, onPrev, onNext]);
+  }, [onClose, triggerStep]);
+
+  // Depth-Zoom Crossfade Glide (outgoing recedes back, incoming glides in from opposite side)
+  useLayoutEffect(() => {
+    if (!glide) return;
+    const outEl = outgoingRef.current;
+    const inEl = dragWrapRef.current;
+    const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+    if (outEl) {
+      outEl.style.transition = 'none';
+      outEl.style.transform = `translate3d(${glide.startX}px, 0, 0) scale(1)`;
+      outEl.style.opacity = '1';
+      void outEl.offsetWidth;
+      outEl.style.transition = `transform 300ms ${ease}, opacity 300ms ${ease}`;
+      outEl.style.transform = `translate3d(${glide.dir === 1 ? '-40%' : '40%'}, 0, 0) scale(0.92)`;
+      outEl.style.opacity = '0';
+    }
+
+    if (inEl) {
+      inEl.style.transition = 'none';
+      inEl.style.transform = `translate3d(${glide.dir === 1 ? '30%' : '-30%'}, 0, 0) scale(0.96)`;
+      inEl.style.opacity = '0';
+      void inEl.offsetWidth;
+      inEl.style.transition = `transform 300ms ${ease}, opacity 300ms ${ease}`;
+      inEl.style.transform = 'translate3d(0px, 0, 0) scale(1)';
+      inEl.style.opacity = '1';
+    }
+  }, [glide]);
+
+  const handleTouchStart = (e) => {
+    if (e.touches.length !== 1 || zoomRef.current > 1.05) {
+      swipeRef.current.active = false;
+      return;
+    }
+    const t = e.touches[0];
+    swipeRef.current = { active: true, axis: null, startX: t.clientX, startY: t.clientY, dx: 0 };
+  };
+
+  const handleTouchMove = (e) => {
+    const s = swipeRef.current;
+    if (!s.active || e.touches.length !== 1 || zoomRef.current > 1.05) return;
+    const t = e.touches[0];
+    const dx = t.clientX - s.startX;
+    const dy = t.clientY - s.startY;
+    s.dx = dx;
+
+    if (s.axis === null) {
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
+        s.axis = 'x';
+        if (dragWrapRef.current) dragWrapRef.current.style.transition = 'none';
+      } else if (Math.abs(dy) >= Math.abs(dx) && Math.abs(dy) > 10) {
+        s.axis = 'y';
+      }
+    }
+
+    if (s.axis === 'x' && dragWrapRef.current) {
+      const clamped = Math.max(-130, Math.min(130, dx));
+      const scale = Math.max(0.94, 1 - Math.abs(clamped) * 0.00045);
+      dragWrapRef.current.style.transform = `translate3d(${clamped}px, 0, 0) scale(${scale.toFixed(4)})`;
+    }
+  };
+
+  const finishSwipe = (cancelled) => {
+    const s = swipeRef.current;
+    if (!s.active) return;
+    const { axis, dx } = s;
+    s.active = false;
+    s.axis = null;
+
+    if (axis !== 'x' || zoomRef.current > 1.05) return;
+    const clamped = Math.max(-130, Math.min(130, dx));
+    if (!cancelled && Math.abs(dx) > 50) {
+      triggerStep(dx < 0 ? 1 : -1, clamped);
+    } else if (dragWrapRef.current) {
+      dragWrapRef.current.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+      dragWrapRef.current.style.transform = 'translate3d(0px, 0, 0) scale(1)';
+    }
+  };
 
   if (!item) return null;
 
@@ -63,21 +170,55 @@ const MemoryModal = ({ item, index, total, onClose, onPrev, onNext }) => {
           </button>
         </div>
 
-        {/* Full uncropped image stage */}
-        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#05060A] p-3 sm:p-6">
-          <ImageWithSkeleton
-            src={item.image}
-            alt={item.title}
-            loading="eager"
-            decoding="async"
-            fallbackLabel="PHOTO UNAVAILABLE"
-            wrapperClassName="relative flex max-h-[62vh] min-h-[200px] w-full max-w-full items-center justify-center overflow-hidden sm:max-h-[68vh]"
-            className="max-h-[62vh] w-auto max-w-full object-contain sm:max-h-[68vh]"
-          />
+        {/* Full uncropped image stage (Depth-Zoom Crossfade Glide swipe at 1x) */}
+        <div
+          className="relative flex min-h-0 flex-1 touch-pan-y items-center justify-center overflow-hidden bg-[#05060A] p-3 sm:p-6"
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={() => finishSwipe(false)}
+          onTouchCancel={() => finishSwipe(true)}
+        >
+          {glide && (
+            <div
+              key={glide.key}
+              ref={outgoingRef}
+              aria-hidden="true"
+              data-memory-outgoing
+              className="pointer-events-none absolute inset-0 flex items-center justify-center p-3 will-change-[transform,opacity] sm:p-6"
+            >
+              <img
+                src={glide.item.image}
+                alt=""
+                draggable="false"
+                className="max-h-[62vh] w-auto max-w-full select-none object-contain sm:max-h-[68vh]"
+              />
+            </div>
+          )}
+
+          <div
+            ref={dragWrapRef}
+            data-memory-incoming
+            className="relative flex w-full items-center justify-center will-change-[transform,opacity]"
+          >
+            <ImageWithSkeleton
+              src={item.image}
+              alt={item.title}
+              loading="eager"
+              decoding="async"
+              draggable="false"
+              fallbackLabel="PHOTO UNAVAILABLE"
+              wrapperClassName="relative flex max-h-[62vh] min-h-[200px] w-full max-w-full items-center justify-center overflow-hidden sm:max-h-[68vh]"
+              className="max-h-[62vh] w-auto max-w-full select-none object-contain sm:max-h-[68vh]"
+            />
+          </div>
+
+          <span className="pointer-events-none absolute bottom-2.5 left-1/2 z-20 -translate-x-1/2 border border-[#1E6BFF]/40 bg-[#05060A]/88 px-2.5 py-0.5 font-mono text-[8.5px] tracking-[0.2em] text-[#CBD5E1] uppercase md:hidden">
+            ← SWIPE →
+          </span>
 
           <button
             type="button"
-            onClick={onPrev}
+            onClick={() => triggerStep(-1)}
             aria-label="Previous memory"
             className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[var(--border-pcb-strong)] bg-[#05060A]/80 text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] sm:left-5"
           >
@@ -85,7 +226,7 @@ const MemoryModal = ({ item, index, total, onClose, onPrev, onNext }) => {
           </button>
           <button
             type="button"
-            onClick={onNext}
+            onClick={() => triggerStep(1)}
             aria-label="Next memory"
             className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center border border-[var(--border-pcb-strong)] bg-[#05060A]/80 text-[#F8FAFC] transition-colors hover:border-[#38BDF8] hover:text-[#38BDF8] sm:right-5"
           >
@@ -169,14 +310,81 @@ const PictureDeck = ({ onModalChange }) => {
     return () => mm.revert();
   }, []);
 
-  // Gentle spread swap fade/lift when switching between the 3 sets of 5
-  useEffect(() => {
-    if (!deckWrapRef.current) return;
+  // Physical Photo Fling & Shuffle choreography refs (mobile swipe only)
+  const dragStateRef = useRef({ top: null, next: null });
+  const flingBusyRef = useRef(false);
+  const flingTimerRef = useRef(null);
+  const pendingSwipeAnimRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(flingTimerRef.current), []);
+
+  // Coordinate spread entrance after a physical fling/shuffle (falls back to gentle fade for button clicks)
+  useLayoutEffect(() => {
+    const wrap = deckWrapRef.current;
+    if (!wrap) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const swipeDir = pendingSwipeAnimRef.current;
+    pendingSwipeAnimRef.current = null;
     if (reduced) return;
 
+    const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+    if (swipeDir === 'prev') {
+      const incoming = wrap.querySelector('[data-deck-card][data-slot="0"]');
+      const settling = wrap.querySelector('[data-deck-card][data-slot="1"]');
+      if (incoming) {
+        incoming.style.transition = 'none';
+        incoming.style.zIndex = '42';
+        incoming.style.opacity = '0.9';
+        incoming.style.transform = 'translate3d(-110%, 10px, 0) scale(0.96) rotate(-10deg)';
+        void incoming.offsetWidth;
+        incoming.style.transition = `transform 320ms ${ease}, opacity 320ms ${ease}`;
+        incoming.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+        incoming.style.opacity = '1';
+      }
+      if (settling) {
+        const restTransform = `translate3d(${settling.dataset.tx}px, ${settling.dataset.ty}px, 0) scale(${settling.dataset.scale}) rotate(${settling.dataset.rot}deg)`;
+        settling.style.transition = 'none';
+        settling.style.zIndex = '32';
+        settling.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+        void settling.offsetWidth;
+        settling.style.transition = `transform 320ms ${ease}`;
+        settling.style.transform = restTransform;
+      }
+      clearTimeout(flingTimerRef.current);
+      flingTimerRef.current = setTimeout(() => {
+        if (incoming) {
+          incoming.style.transition = '';
+          incoming.style.zIndex = '';
+          incoming.style.opacity = '';
+        }
+        if (settling) {
+          settling.style.transition = '';
+          settling.style.zIndex = '';
+        }
+        flingBusyRef.current = false;
+      }, 340);
+      return;
+    }
+
+    if (swipeDir === 'next') {
+      const incoming = wrap.querySelector('[data-deck-card][data-slot="0"]');
+      if (incoming) {
+        incoming.style.transition = 'none';
+        incoming.style.transform = 'translate3d(0px, 6px, 0) scale(0.96) rotate(2deg)';
+        void incoming.offsetWidth;
+        incoming.style.transition = `transform 300ms ${ease}`;
+        incoming.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+      }
+      clearTimeout(flingTimerRef.current);
+      flingTimerRef.current = setTimeout(() => {
+        if (incoming) incoming.style.transition = '';
+        flingBusyRef.current = false;
+      }, 320);
+      return;
+    }
+
     gsap.fromTo(
-      deckWrapRef.current,
+      wrap,
       { opacity: 0.35, y: 12 },
       { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out', clearProps: 'transform,opacity' }
     );
@@ -200,6 +408,133 @@ const PictureDeck = ({ onModalChange }) => {
     },
     [totalSpreads]
   );
+
+  const readPose = (el) => ({
+    x: Number(el.dataset.tx) || 0,
+    y: Number(el.dataset.ty) || 0,
+    s: Number(el.dataset.scale) || 1,
+    r: Number(el.dataset.rot) || 0,
+    z: el.dataset.z || '',
+  });
+
+  const handleSwipeDrag = useCallback((dx) => {
+    const wrap = deckWrapRef.current;
+    if (!wrap || flingBusyRef.current) return;
+    const ds = dragStateRef.current;
+    const topCard =
+      ds.top ||
+      wrap.querySelector('[data-deck-card][data-hovered="true"]') ||
+      wrap.querySelector('[data-deck-card][data-slot="0"]');
+    if (!topCard) return;
+    ds.top = topCard;
+
+    const nextSlot = dx < 0 ? '1' : '-1';
+    const nextCard = wrap.querySelector(`[data-deck-card][data-slot="${nextSlot}"]`);
+    if (ds.next && ds.next !== nextCard) {
+      const prevPose = readPose(ds.next);
+      ds.next.style.transition = '';
+      ds.next.style.transform = `translate3d(${prevPose.x}px, ${prevPose.y}px, 0) scale(${prevPose.s}) rotate(${prevPose.r}deg)`;
+    }
+    ds.next = nextCard;
+
+    const tp = readPose(topCard);
+    const dipY = Math.abs(dx) * 0.08;
+    const tilt = dx * 0.06;
+    topCard.style.transition = 'none';
+    topCard.style.zIndex = '45';
+    topCard.style.transform = `translate3d(${tp.x + dx}px, ${tp.y + dipY}px, 0) scale(${tp.s}) rotate(${(tp.r + tilt).toFixed(2)}deg)`;
+
+    if (nextCard) {
+      const np = readPose(nextCard);
+      const progress = Math.min(1, Math.abs(dx) / 140);
+      const liftScale = np.s + (Math.max(np.s, 0.98) - np.s) * progress;
+      const straightRot = np.r * (1 - progress * 0.72);
+      const liftY = np.y * (1 - progress * 0.5);
+      const pullX = np.x * (1 - progress * 0.28);
+      nextCard.style.transition = 'none';
+      nextCard.style.transform = `translate3d(${pullX.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) scale(${liftScale.toFixed(3)}) rotate(${straightRot.toFixed(2)}deg)`;
+    }
+  }, []);
+
+  const handleSwipeDragEnd = useCallback(
+    (triggered, dx) => {
+      const ds = dragStateRef.current;
+      const topCard = ds.top;
+      const nextCard = ds.next;
+      ds.top = null;
+      ds.next = null;
+      const ease = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+      if (!topCard) return;
+
+      if (!triggered) {
+        const tp = readPose(topCard);
+        topCard.style.transition = `transform 250ms ${ease}`;
+        topCard.style.transform = `translate3d(${tp.x}px, ${tp.y}px, 0) scale(${tp.s}) rotate(${tp.r}deg)`;
+        topCard.style.zIndex = tp.z;
+        if (nextCard) {
+          const np = readPose(nextCard);
+          nextCard.style.transition = `transform 250ms ${ease}`;
+          nextCard.style.transform = `translate3d(${np.x}px, ${np.y}px, 0) scale(${np.s}) rotate(${np.r}deg)`;
+        }
+        return;
+      }
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        goSpread(dx < 0 ? spreadIndex + 1 : spreadIndex - 1);
+        return;
+      }
+
+      if (dx < 0) {
+        // Swipe Left (Next): fling top card out on curved left arc while next card springs to 1/0°
+        flingBusyRef.current = true;
+        topCard.style.transition = `transform 320ms ${ease}, opacity 320ms ${ease}`;
+        topCard.style.transform = 'translate3d(-120%, 24px, 0) rotate(-14deg)';
+        topCard.style.opacity = '0';
+        if (nextCard) {
+          nextCard.style.zIndex = '35';
+          nextCard.style.transition = `transform 320ms ${ease}`;
+          nextCard.style.transform = 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)';
+        }
+        clearTimeout(flingTimerRef.current);
+        flingTimerRef.current = setTimeout(() => {
+          topCard.style.transition = '';
+          topCard.style.opacity = '';
+          topCard.style.zIndex = '';
+          if (nextCard) {
+            nextCard.style.transition = '';
+            nextCard.style.zIndex = '';
+          }
+          pendingSwipeAnimRef.current = 'next';
+          goSpread(spreadIndex + 1);
+        }, 320);
+      } else {
+        // Swipe Right (Previous): reset drag inline styles and pull previous photo in from left edge
+        flingBusyRef.current = true;
+        const tp = readPose(topCard);
+        topCard.style.transition = '';
+        topCard.style.zIndex = '';
+        topCard.style.transform = `translate3d(${tp.x}px, ${tp.y}px, 0) scale(${tp.s}) rotate(${tp.r}deg)`;
+        if (nextCard) {
+          const np = readPose(nextCard);
+          nextCard.style.transition = '';
+          nextCard.style.transform = `translate3d(${np.x}px, ${np.y}px, 0) scale(${np.s}) rotate(${np.r}deg)`;
+        }
+        pendingSwipeAnimRef.current = 'prev';
+        goSpread(spreadIndex - 1);
+      }
+    },
+    [goSpread, spreadIndex]
+  );
+
+  const isDeckSwipeDisabled = useCallback(() => flingBusyRef.current, []);
+
+  const swipe = useMobileSwipe({
+    onDrag: handleSwipeDrag,
+    onDragEnd: handleSwipeDragEnd,
+    disabled: isDeckSwipeDisabled,
+  });
 
   const openModal = (globalIdx) => {
     setActiveModalIndex(globalIdx);
@@ -310,8 +645,9 @@ const PictureDeck = ({ onModalChange }) => {
           <div
             ref={deckWrapRef}
             data-deck-reveal
-            className="relative mx-auto mt-10 flex h-[clamp(320px,54vw,500px)] w-full items-center justify-center"
+            className="relative mx-auto mt-10 flex h-[clamp(320px,54vw,500px)] w-full items-center justify-center touch-pan-y"
             onPointerLeave={() => setHoveredSlot(null)}
+            {...swipe.handlers}
           >
             {visibleItems.map((item, slotIdx) => {
               const globalIdx = startIdx + slotIdx;
@@ -342,6 +678,11 @@ const PictureDeck = ({ onModalChange }) => {
                   aria-label={`Open memory: ${item.title}`}
                   data-deck-card
                   data-slot={offset}
+                  data-tx={translateX}
+                  data-ty={translateY}
+                  data-scale={scale}
+                  data-rot={rotate}
+                  data-z={zIndex}
                   data-hovered={isHovered ? 'true' : 'false'}
                   data-cursor-label="OPEN"
                   onPointerEnter={(e) => {
@@ -353,14 +694,13 @@ const PictureDeck = ({ onModalChange }) => {
                     }
                   }}
                   onClick={() => {
+                    if (swipe.shouldSuppressClick()) return;
                     const isTouchOnly =
                       typeof window !== 'undefined' &&
                       window.matchMedia('(pointer: coarse)').matches &&
                       !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-                    if (isTouchOnly && hoveredSlot !== slotIdx) {
+                    if (isTouchOnly && slotIdx !== centerSlot && hoveredSlot !== slotIdx) {
                       setHoveredSlot(slotIdx);
-                    } else if (isTouchOnly && hoveredSlot === slotIdx && slotIdx !== centerSlot) {
-                      setHoveredSlot(null);
                     } else {
                       openModal(globalIdx);
                     }
@@ -425,6 +765,11 @@ const PictureDeck = ({ onModalChange }) => {
                 </button>
               );
             })}
+          </div>
+
+          {/* Subtle Mobile-Only Swipe Cue */}
+          <div className="mt-3 flex items-center justify-center font-mono text-[10px] tracking-[0.24em] text-[var(--text-muted)]/80 uppercase md:hidden">
+            ← SWIPE →
           </div>
 
           {/* Active / Hovered Card Caption & All-15 Progress Strip */}
