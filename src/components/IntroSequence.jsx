@@ -382,7 +382,7 @@ const IntroSequence = ({
           <div
             ref={portraitGlowRef}
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[92%] max-w-[110vw] -translate-x-1/2 -translate-y-1/2 will-change-transform"
+            className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[98%] max-w-[125vw] -translate-x-1/2 -translate-y-1/2 will-change-transform"
           >
             <div
               ref={flickerAuraRef}
@@ -421,7 +421,7 @@ const IntroSequence = ({
           >
             <div
               ref={flickerLayerRef}
-              className={`absolute inset-x-0 bottom-[18%] top-0 flex items-end justify-center pt-14 [will-change:opacity] sm:bottom-0 sm:pt-10 ${
+              className={`absolute inset-x-0 bottom-[13%] top-0 flex items-end justify-center pt-10 [will-change:opacity] sm:bottom-0 sm:pt-6 ${
                 bootPhase === 'loading'
                   ? 'opacity-0'
                   : bootPhase === 'flicker'
@@ -429,7 +429,7 @@ const IntroSequence = ({
                     : 'opacity-100'
               }`}
             >
-              <div className="relative z-10 flex h-full w-full items-end justify-center [mask-image:linear-gradient(to_bottom,black_66%,transparent_98%)]">
+              <div className="relative z-10 flex h-full w-full items-end justify-center [mask-image:linear-gradient(to_bottom,black_68%,transparent_98%)]">
                 <img
                   ref={portraitImgRef}
                   src={portraitSrc}
@@ -437,7 +437,7 @@ const IntroSequence = ({
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
-                  className="h-auto max-h-[min(100%,800px)] w-[clamp(240px,68vw,560px)] max-w-[94vw] select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_68%_72%_at_50%_42%,black_52%,transparent_96%)]"
+                  className="h-auto max-h-[min(100%,920px)] w-[clamp(340px,104vw,760px)] max-w-none select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_70%_74%_at_50%_42%,black_54%,transparent_96%)]"
                   style={{ filter: 'var(--portrait-filter)', opacity: 1 }}
                 />
               </div>
