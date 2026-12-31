@@ -113,30 +113,29 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
     scheduleTilt();
   };
 
-      // Scroll-driven layer lift once pinned stage releases into main content
+      // Subtle scroll-driven layer lift on desktop only (mobile stays tightly framed inside square card)
   useEffect(() => {
     if (videoSrc || !explodeRef.current) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) return;
+    const introRunway = document.getElementById('top');
+    if (!introRunway) return;
 
-    const introStage = document.getElementById('intro-stage');
-    if (!introStage) return;
-
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia(explodeRef);
+    mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
       const layers = explodeRef.current.querySelectorAll('[data-chip-layer]');
+      const liftZ = [-18, 0, 22, 46, 50];
       gsap.to(layers, {
-        z: (i) => i * 24 + 14,
+        z: (i) => liftZ[i] ?? i * 16,
         ease: 'none',
         scrollTrigger: {
-          trigger: introStage,
+          trigger: introRunway,
           start: 'top top',
-          end: '+=250%',
-          scrub: 0.8,
+          end: 'bottom bottom',
+          scrub: 0.6,
         },
       });
-    }, explodeRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [videoSrc]);
 
   return (
@@ -146,10 +145,10 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
       onPointerMove={handleMove}
       onPointerLeave={handleLeave}
       data-cursor-label={videoSrc ? '3D' : 'CORE'}
-      className="relative flex aspect-square w-full max-w-[clamp(196px,48vw,470px)] items-center justify-center corner-ticks border border-[var(--border-pcb)] bg-[var(--stage-bg)] transition-colors duration-300 [contain:layout_paint]"
+      className="relative mx-auto flex aspect-square w-full max-w-[clamp(148px,min(56vw,23.5dvh),320px)] items-center justify-center corner-ticks border border-[var(--border-pcb)] bg-[var(--stage-bg)] p-2 transition-colors duration-300 [contain:layout_paint] sm:p-4 lg:mx-0 lg:max-w-[440px]"
     >
-      {/* Corner fiducial telemetry */}
-      <div className="pointer-events-none absolute inset-x-3 top-2.5 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-4 sm:top-3 sm:text-[9px] sm:tracking-[0.2em]">
+      {/* Corner fiducial telemetry (always above 3D chip layers) */}
+      <div className="pointer-events-none absolute inset-x-2.5 top-2 z-20 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-4 sm:top-3 sm:text-[9px] sm:tracking-[0.2em]">
         <span className="flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] animate-led-pulse" />
           <span className="sm:hidden">{videoSrc ? 'WEBM' : 'RM-X76'}</span>
@@ -161,16 +160,16 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
         </span>
       </div>
 
-      {/* Bottom stage spec bar */}
-      <div className="pointer-events-none absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-4 sm:bottom-3 sm:text-[9px] sm:tracking-[0.18em]">
+      {/* Bottom stage spec bar (always above 3D chip layers) */}
+      <div className="pointer-events-none absolute inset-x-2.5 bottom-2 z-20 flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[8px] tracking-[0.14em] text-[var(--text-muted)] uppercase sm:inset-x-4 sm:bottom-3 sm:text-[9px] sm:tracking-[0.18em]">
         <span>SLOT: WEBM_3D</span>
         <span className="text-[#1E6BFF]">READY</span>
       </div>
 
       {/* Faint crosshair reticles */}
-      <div className="pointer-events-none absolute inset-5 border border-dashed border-[#1E6BFF]/14 sm:inset-6" />
-      <div className="pointer-events-none absolute left-1/2 top-5 bottom-5 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#1E6BFF]/20 to-transparent sm:top-6 sm:bottom-6" />
-      <div className="pointer-events-none absolute inset-x-5 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-[#1E6BFF]/20 to-transparent sm:inset-x-6" />
+      <div className="pointer-events-none absolute inset-4 border border-dashed border-[#1E6BFF]/14 sm:inset-6" />
+      <div className="pointer-events-none absolute left-1/2 top-4 bottom-4 w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#1E6BFF]/20 to-transparent sm:top-6 sm:bottom-6" />
+      <div className="pointer-events-none absolute inset-x-4 top-1/2 h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-[#1E6BFF]/20 to-transparent sm:inset-x-6" />
 
       {/* Center Cobalt Backlight (pure radial gradient — zero blur pass) */}
       <div
@@ -183,21 +182,32 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
       />
 
       {videoSrc ? (
-        <video
-          ref={videoRef}
-          src={videoSrc}
-          muted
-          playsInline
-          preload="auto"
-          className="relative z-10 h-[82%] w-[82%] object-contain drop-shadow-[0_24px_48px_rgba(30,107,255,0.35)]"
-        />
+        <div className="relative z-10 flex h-full w-full items-center justify-center p-2 sm:p-4">
+          <video
+            ref={videoRef}
+            src={videoSrc}
+            poster="/rbpi5.png"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            className="h-full w-full object-contain drop-shadow-[0_24px_48px_rgba(30,107,255,0.35)]"
+          >
+            <img
+              src="/rbpi5.png"
+              alt="RM-76 3D Hardware Preview"
+              className="h-full w-full object-contain"
+            />
+          </video>
+        </div>
       ) : (
-        /* Animated Isometric 3D Geometric Chip Placeholder */
-        <div className="relative flex h-full w-full items-center justify-center overflow-hidden">
+        /* Animated Isometric 3D Geometric Chip Placeholder (sized natively — no raster scale blur) */
+        <div className="relative z-10 flex h-full w-full items-center justify-center p-2 sm:p-4">
           {/* Flat Orbital Telemetry Rings */}
           <svg
             viewBox="0 0 400 400"
-            className="pointer-events-none absolute h-[88%] w-[88%] opacity-75"
+            className="pointer-events-none absolute h-[92%] w-[92%] opacity-75"
             fill="none"
             aria-hidden="true"
           >
@@ -240,10 +250,10 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
           </svg>
 
           {/* True CSS preserve-3d stacked silicon die assembly */}
-          <div className="animate-chip-float relative z-10 flex scale-[0.76] items-center justify-center [perspective:1200px] sm:scale-100">
+          <div className="animate-chip-float relative z-10 flex items-center justify-center [perspective:1200px]">
             <div
               ref={tiltRef}
-              className="relative h-[154px] w-[154px] will-change-transform [transform-style:preserve-3d] sm:h-[208px] sm:w-[208px] lg:h-[224px] lg:w-[224px]"
+              className="relative h-[clamp(84px,13.5svh,112px)] w-[clamp(84px,13.5svh,112px)] will-change-transform [transform-style:preserve-3d] sm:h-[188px] sm:w-[188px] lg:h-[216px] lg:w-[216px]"
               style={{
                 transform: 'rotateX(56deg) rotateZ(-34deg)',
               }}
@@ -252,8 +262,8 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
                 {/* Layer 0: Base Substrate Shadow / Ground Pad */}
                 <div
                   data-chip-layer
-                  className="absolute inset-0 border border-[#1E6BFF]/30 bg-[#05060A]/90 shadow-[0_32px_65px_rgba(0,71,171,0.55)]"
-                  style={{ transform: 'translateZ(-28px)' }}
+                  className="absolute inset-0 border border-[#1E6BFF]/30 bg-[#05060A]/90 shadow-[0_24px_52px_rgba(0,71,171,0.52)]"
+                  style={{ transform: 'translateZ(-16px)' }}
                 />
 
                 {/* Layer 1: PCB Carrier Substrate with Pin Array */}
@@ -263,24 +273,24 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
                   style={{ transform: 'translateZ(0px)' }}
                 >
                   {/* Pin header array around all 4 edges */}
-                  <div className="absolute -top-2 inset-x-3 flex justify-between sm:-top-2.5 sm:inset-x-4">
+                  <div className="absolute -top-1.5 inset-x-2 flex justify-between sm:-top-2.5 sm:inset-x-4">
                     {Array.from({ length: 9 }).map((_, idx) => (
-                      <span key={`pt-${idx}`} className="h-2 w-1 bg-[#1E6BFF]/80 shadow-[0_0_6px_rgba(30,107,255,0.65)] sm:h-2.5 sm:w-1.5" />
+                      <span key={`pt-${idx}`} className="h-1.5 w-1 bg-[#1E6BFF]/80 shadow-[0_0_6px_rgba(30,107,255,0.65)] sm:h-2.5 sm:w-1.5" />
                     ))}
                   </div>
-                  <div className="absolute -bottom-2 inset-x-3 flex justify-between sm:-bottom-2.5 sm:inset-x-4">
+                  <div className="absolute -bottom-1.5 inset-x-2 flex justify-between sm:-bottom-2.5 sm:inset-x-4">
                     {Array.from({ length: 9 }).map((_, idx) => (
-                      <span key={`pb-${idx}`} className="h-2 w-1 bg-[#1E6BFF]/80 shadow-[0_0_6px_rgba(30,107,255,0.65)] sm:h-2.5 sm:w-1.5" />
+                      <span key={`pb-${idx}`} className="h-1.5 w-1 bg-[#1E6BFF]/80 shadow-[0_0_6px_rgba(30,107,255,0.65)] sm:h-2.5 sm:w-1.5" />
                     ))}
                   </div>
-                  <div className="absolute -left-2 inset-y-3 flex flex-col justify-between sm:-left-2.5 sm:inset-y-4">
+                  <div className="absolute -left-1.5 inset-y-2 flex flex-col justify-between sm:-left-2.5 sm:inset-y-4">
                     {Array.from({ length: 9 }).map((_, idx) => (
-                      <span key={`pl-${idx}`} className="h-1 w-2 bg-[#38BDF8]/80 shadow-[0_0_6px_rgba(56,189,248,0.65)] sm:h-1.5 sm:w-2.5" />
+                      <span key={`pl-${idx}`} className="h-1 w-1.5 bg-[#38BDF8]/80 shadow-[0_0_6px_rgba(56,189,248,0.65)] sm:h-1.5 sm:w-2.5" />
                     ))}
                   </div>
-                  <div className="absolute -right-2 inset-y-3 flex flex-col justify-between sm:-right-2.5 sm:inset-y-4">
+                  <div className="absolute -right-1.5 inset-y-2 flex flex-col justify-between sm:-right-2.5 sm:inset-y-4">
                     {Array.from({ length: 9 }).map((_, idx) => (
-                      <span key={`pr-${idx}`} className="h-1 w-2 bg-[#38BDF8]/80 shadow-[0_0_6px_rgba(56,189,248,0.65)] sm:h-1.5 sm:w-2.5" />
+                      <span key={`pr-${idx}`} className="h-1 w-1.5 bg-[#38BDF8]/80 shadow-[0_0_6px_rgba(56,189,248,0.65)] sm:h-1.5 sm:w-2.5" />
                     ))}
                   </div>
 
@@ -305,10 +315,10 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
                 {/* Layer 2: Interposer Cobalt Bus Ring */}
                 <div
                   data-chip-layer
-                  className="absolute inset-4 border border-[#38BDF8]/45 bg-[#0047AB]/22 sm:inset-6"
-                  style={{ transform: 'translateZ(26px)' }}
+                  className="absolute inset-2 border border-[#38BDF8]/45 bg-[#0047AB]/22 sm:inset-5"
+                  style={{ transform: 'translateZ(15px)' }}
                 >
-                  <div className="absolute inset-1.5 border border-dashed border-[#38BDF8]/35 sm:inset-2" />
+                  <div className="absolute inset-1 border border-dashed border-[#38BDF8]/35 sm:inset-2" />
                   <svg viewBox="0 0 160 160" className="h-full w-full" fill="none">
                     <path
                       d="M0 40 H35 L50 55 M160 40 H125 L110 55 M0 120 H35 L50 105 M160 120 H125 L110 105"
@@ -320,32 +330,35 @@ const Chip3DStage = ({ videoSrc = null, stageRef }) => {
                   </svg>
                 </div>
 
-                {/* Layer 3: Silicon Core Die (Heatspreader Lid) */}
+                {/* Layer 3: Silicon Core Die (Heatspreader Lid — crisp unobstructed text, zero Z-fighting) */}
                 <div
                   data-chip-layer
-                  className="absolute inset-7 flex flex-col items-center justify-center border border-[#38BDF8]/80 bg-gradient-to-br from-[#0F172A] via-[#091124] to-[#0047AB]/70 shadow-[0_0_32px_rgba(30,107,255,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] sm:inset-11"
-                  style={{ transform: 'translateZ(56px)' }}
+                  className="absolute inset-2.5 flex flex-col items-center justify-center border border-[#38BDF8]/80 bg-gradient-to-br from-[#0F172A] via-[#091124] to-[#0047AB]/70 shadow-[0_0_24px_rgba(30,107,255,0.48),inset_0_1px_0_rgba(255,255,255,0.18)] [backface-visibility:hidden] sm:inset-9"
+                  style={{ transform: 'translateZ(30px)' }}
                 >
-                  <div className="absolute inset-1 border border-[#1E6BFF]/40 sm:inset-1.5" />
-                  <Cpu className="mb-1 h-4 w-4 text-[#38BDF8] sm:mb-1.5 sm:h-6 sm:w-6" />
-                  <span className="whitespace-nowrap font-display text-sm font-extrabold tracking-[0.1em] text-[#F8FAFC] sm:text-xl sm:tracking-[0.14em]">
+                  <div className="pointer-events-none absolute inset-1 border border-[#1E6BFF]/40 sm:inset-1.5" />
+                  <Cpu className="mb-0.5 h-3.5 w-3.5 text-[#38BDF8] sm:mb-1.5 sm:h-6 sm:w-6" />
+                  <span className="whitespace-nowrap font-display text-[13px] font-extrabold leading-none tracking-[0.06em] text-[#F8FAFC] sm:text-xl sm:tracking-[0.14em]">
                     RM-76
                   </span>
-                  <span className="mt-0.5 whitespace-nowrap font-mono text-[6.5px] tracking-[0.18em] text-[#38BDF8] uppercase sm:text-[8px] sm:tracking-[0.22em]">
+                  <span className="mt-1 hidden whitespace-nowrap font-mono text-[8px] font-semibold leading-none tracking-[0.18em] text-[#38BDF8] uppercase sm:block">
                     AI // IOT // 3D
+                  </span>
+                  <span className="mt-0.5 whitespace-nowrap font-mono text-[7px] font-semibold leading-none tracking-[0.1em] text-[#7DD3FC] uppercase sm:hidden">
+                    AI·IOT·3D
                   </span>
                 </div>
 
-                {/* Layer 4: Holographic Bounding Wireframe */}
+                {/* Layer 4: Outer Holographic Corner Brackets */}
                 <div
                   data-chip-layer
-                  className="pointer-events-none absolute inset-5 border border-[#38BDF8]/40 sm:inset-8"
-                  style={{ transform: 'translateZ(84px)' }}
+                  className="pointer-events-none absolute inset-0.5 sm:inset-5"
+                  style={{ transform: 'translateZ(34px)' }}
                 >
-                  <span className="absolute -left-[2px] -top-[2px] h-2 w-2 border-l-2 border-t-2 border-[#38BDF8]" />
-                  <span className="absolute -right-[2px] -top-[2px] h-2 w-2 border-r-2 border-t-2 border-[#38BDF8]" />
-                  <span className="absolute -bottom-[2px] -left-[2px] h-2 w-2 border-b-2 border-l-2 border-[#38BDF8]" />
-                  <span className="absolute -bottom-[2px] -right-[2px] h-2 w-2 border-b-2 border-r-2 border-[#38BDF8]" />
+                  <span className="absolute left-0 top-0 h-2 w-2 border-l-2 border-t-2 border-[#38BDF8]/85 sm:h-2.5 sm:w-2.5" />
+                  <span className="absolute right-0 top-0 h-2 w-2 border-r-2 border-t-2 border-[#38BDF8]/85 sm:h-2.5 sm:w-2.5" />
+                  <span className="absolute bottom-0 left-0 h-2 w-2 border-b-2 border-l-2 border-[#38BDF8]/85 sm:h-2.5 sm:w-2.5" />
+                  <span className="absolute bottom-0 right-0 h-2 w-2 border-b-2 border-r-2 border-[#38BDF8]/85 sm:h-2.5 sm:w-2.5" />
                 </div>
               </div>
             </div>
@@ -369,13 +382,13 @@ const Hero = ({ onNavigate }) => {
     <section
       id="hero-main"
       ref={heroRef}
-      className="relative z-10 flex h-full w-full flex-col justify-between pt-[76px] sm:pt-[84px]"
+      className="relative z-20 flex h-full w-full flex-col justify-between bg-[var(--bg)] pt-20 md:pt-24"
     >
-      <div id="hero" className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-[var(--space-section-x)] py-[clamp(0.5rem,2.4vh,3rem)]">
+      <div id="hero" className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-[var(--space-section-x)] py-[clamp(0.35rem,2vh,2.5rem)]">
         {/* Top Telemetry Bar */}
         <div
           data-hero-eyebrow
-          className="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-pcb)] pb-2 font-mono text-[9.5px] tracking-[0.2em] text-[var(--text-muted)] uppercase sm:mb-7 sm:pb-4 sm:text-[11px] sm:tracking-[0.22em]"
+          className="mb-1.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-pcb)] pb-1.5 font-mono text-[9.5px] tracking-[0.2em] text-[var(--text-muted)] uppercase sm:mb-6 sm:gap-3 sm:pb-4 sm:text-[11px] sm:tracking-[0.22em]"
         >
           <div className="flex items-center gap-3">
             <span className="h-1.5 w-1.5 rounded-full bg-[#38BDF8] shadow-[0_0_8px_#38BDF8]" />
@@ -388,14 +401,14 @@ const Hero = ({ onNavigate }) => {
         </div>
 
         {/* Main Hero Editorial Split */}
-        <div className="grid grid-cols-1 items-center gap-4 sm:gap-10 lg:grid-cols-12 lg:gap-8">
+        <div className="grid grid-cols-1 items-center gap-2 sm:gap-8 lg:grid-cols-12 lg:gap-8">
           {/* Left Typography Column */}
           <div className="min-w-0 lg:col-span-7">
-            <h1 className="font-display font-extrabold uppercase tracking-[-0.04em] leading-[0.9] text-[var(--text)]">
+            <h1 className="font-display font-extrabold uppercase tracking-[-0.04em] leading-[0.88] text-[var(--text)]">
               <span className="block overflow-hidden">
                 <span
                   data-hero-line
-                  className="block text-[clamp(2.25rem,8vw,6.25rem)]"
+                  className="block text-[clamp(1.85rem,7.8vw,6.25rem)]"
                 >
                   RAJAT
                 </span>
@@ -403,12 +416,12 @@ const Hero = ({ onNavigate }) => {
               <span className="block overflow-hidden">
                 <span
                   data-hero-line
-                  className="flex items-baseline gap-[clamp(0.5rem,1.2vw,1rem)] text-[clamp(2.25rem,8vw,6.25rem)]"
+                  className="flex items-baseline gap-[clamp(0.45rem,1.2vw,1rem)] text-[clamp(1.85rem,7.8vw,6.25rem)]"
                 >
                   <span>MITRA</span>
                   <span
                     aria-hidden="true"
-                    className="inline-block h-[clamp(0.45rem,1.4vw,1.05rem)] w-[clamp(0.45rem,1.4vw,1.05rem)] shrink-0 bg-[#1E6BFF] shadow-[0_0_24px_rgba(30,107,255,0.9)]"
+                    className="inline-block h-[clamp(0.4rem,1.4vw,1.05rem)] w-[clamp(0.4rem,1.4vw,1.05rem)] shrink-0 bg-[#1E6BFF] shadow-[0_0_24px_rgba(30,107,255,0.9)]"
                   />
                 </span>
               </span>
@@ -417,20 +430,20 @@ const Hero = ({ onNavigate }) => {
             {/* Positioning sub-headline */}
             <p
               data-hero-meta
-              className="mt-[clamp(0.75rem,2vh,1.75rem)] max-w-xl border-l-2 border-[#1E6BFF] pl-3.5 text-[clamp(0.84rem,1.35vw,1.25rem)] font-medium leading-snug text-[var(--text)]/90 sm:pl-5 sm:leading-relaxed"
+              className="mt-[clamp(0.5rem,1.8vh,1.75rem)] max-w-xl border-l-2 border-[#1E6BFF] pl-3 text-[clamp(0.76rem,1.35vw,1.25rem)] font-medium leading-snug text-[var(--text)]/90 sm:pl-5 sm:leading-relaxed"
             >
               {PROFILE.roleLine}
             </p>
 
             <p
               data-hero-meta
-              className="mt-2 max-w-xl pl-3.5 font-mono text-[clamp(0.64rem,0.9vw,0.8rem)] leading-relaxed tracking-[0.02em] text-[var(--text-muted)] sm:mt-3 sm:pl-5 sm:tracking-[0.04em]"
+              className="mt-1 max-w-xl pl-3 font-mono text-[clamp(0.6rem,0.88vw,0.8rem)] leading-[1.38] tracking-[0.015em] text-[var(--text-muted)] sm:mt-3 sm:pl-5 sm:leading-relaxed sm:tracking-[0.04em]"
             >
               B.Tech AI/ML major, team leader &amp; IoT developer at {PROFILE.institution} — building emergency traffic systems, bio-inspired robotics, and real-time 3D worlds in Blender and Unreal Engine. Driven to unite hardware, ML, documentation, and teamwork.
             </p>
 
             {/* Primary CTA Buttons */}
-            <div data-hero-meta className="mt-4 flex flex-wrap items-center gap-2 sm:mt-8 sm:gap-3">
+            <div data-hero-meta className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-7 sm:gap-3">
               <a
                 href="#projects"
                 onClick={(e) => handleCta(e, '#projects')}
@@ -485,13 +498,13 @@ const Hero = ({ onNavigate }) => {
         </div>
       </div>
 
-      {/* Bottom Scroll Indicator with Animated Circuit Pulse */}
-      <div className="mx-auto flex w-full max-w-[1440px] items-end justify-between px-4 pb-3 sm:px-8 sm:pb-8 lg:px-14">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="relative h-9 w-[2px] overflow-hidden bg-[#1E6BFF]/20 sm:h-14">
-            <span className="animate-scroll-drop absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-transparent via-[#38BDF8] to-[#1E6BFF]" />
+      {/* Bottom Scroll Indicator with generous clearance above the marquee & progress bar */}
+      <div className="mx-auto mb-1 flex w-full max-w-[1440px] shrink-0 items-end justify-center px-4 pb-5 sm:mb-0 sm:px-8 sm:pb-8 md:justify-between lg:px-14">
+        <div className="flex flex-col items-center gap-1 text-center md:flex-row md:items-center md:gap-4 md:text-left">
+          <div className="relative h-4 w-[2px] overflow-hidden bg-[#1E6BFF]/20 sm:h-12 md:h-14">
+            <span className="animate-scroll-drop absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-transparent via-[#38BDF8] to-[#1E6BFF] sm:h-5" />
           </div>
-          <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--text-muted)] uppercase">
+          <div className="font-mono text-[9.5px] leading-tight tracking-[0.2em] text-[var(--text-muted)] uppercase sm:text-[10px] sm:tracking-[0.22em]">
             <div className="text-[var(--text)]">SCROLL TO ROUTE</div>
             <div className="mt-0.5 text-[var(--accent-bright)]">CHAPTER 01 — 06</div>
           </div>

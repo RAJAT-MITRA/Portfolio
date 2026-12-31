@@ -146,7 +146,7 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
       }, grantAt)
     );
 
-    // Fade-cut out -> ignite portrait flicker light reveal
+    // Abrupt cut-out -> ignite portrait flicker light reveal right after overlay hides
     const exitAt = grantAt + (isMobile ? 280 : 420);
     timers.push(
       setTimeout(() => {
@@ -156,8 +156,8 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
       }, exitAt)
     );
 
-    // Unmount cleanly after portrait flicker settles
-    const completeAt = exitAt + 720;
+    // Unmount cleanly after full 850ms portrait flicker animation settles
+    const completeAt = exitAt + 920;
     timers.push(
       setTimeout(() => {
         if (finishedRef.current) return;
@@ -191,7 +191,7 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
     };
   }, []);
 
-  if (done) return null;
+  if (done || exiting) return null;
 
   // All rows are pre-laid-out statically so toggling opacity causes zero CLS (0.000)
   const overflowRows = Math.max(0, visibleCount - 28);
@@ -201,9 +201,7 @@ const TerminalPreloader = ({ onRevealStart, onComplete }) => {
       role="status"
       aria-live="polite"
       aria-label="Initializing portfolio"
-      className={`fixed inset-0 z-[9999] flex h-screen w-screen flex-col overflow-hidden bg-[#05060A] font-mono text-[10px] leading-[1.48] supports-[height:100svh]:h-[100svh] sm:text-[12.5px] sm:leading-[1.45] transition-opacity duration-200 ${
-        exiting ? 'pointer-events-none opacity-0' : 'opacity-100'
-      }`}
+      className="fixed inset-0 z-[99998] flex h-screen w-screen flex-col overflow-hidden bg-[#05060A] font-mono text-[10px] leading-[1.48] supports-[height:100svh]:h-[100svh] sm:text-[12.5px] sm:leading-[1.45]"
     >
       {/* Subtle CRT scanlines + radial screen vignette */}
       <div

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PROFILE } from '../data/portfolioData';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 /**
  * Calligraphic inline SVG strokes for the "R Mitra" signature with an underline flourish.
@@ -46,80 +47,42 @@ const IntroSequence = ({
 }) => {
   const wrapperRef = useRef(null);
   const stageRef = useRef(null);
+  const heroStageRef = useRef(null);
   const flickerLayerRef = useRef(null);
   const flickerAuraRef = useRef(null);
   const portraitWrapRef = useRef(null);
+  const portraitImgRef = useRef(null);
   const portraitGlowRef = useRef(null);
   const introHudTopRef = useRef(null);
   const scrollCueRef = useRef(null);
   const sigWrapRef = useRef(null);
-  const heroLayerRef = useRef(null);
   const progressBarRef = useRef(null);
   const skipBtnRef = useRef(null);
-  const hasFlickeredRef = useRef(false);
+  const bootPhaseRef = useRef(bootPhase);
 
-  // One-shot flickering light power-on animation (pure opacity + transform, zero filter passes)
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const layer = flickerLayerRef.current;
-    const aura = flickerAuraRef.current;
-    if (!layer) return;
-
-    if (reduced) {
-      gsap.set(layer, { opacity: 1 });
-      if (aura) gsap.set(aura, { opacity: 0.7, scale: 1 });
-      return;
+    bootPhaseRef.current = bootPhase;
+    if (stageRef.current && bootPhase === 'flicker') {
+      stageRef.current.style.visibility = 'visible';
+      stageRef.current.style.opacity = '1';
     }
-
-    if (bootPhase === 'loading') {
-      gsap.set(layer, { opacity: 0 });
-      if (aura) gsap.set(aura, { opacity: 0, scale: 0.9 });
-      return;
-    }
-
-    let ftl;
-    let atl;
-
-    if (bootPhase === 'flicker' && !hasFlickeredRef.current) {
-      hasFlickeredRef.current = true;
-      ftl = gsap.timeline();
-      ftl
-        .to(layer, { opacity: 0.85, duration: 0.06, ease: 'none' })
-        .to(layer, { opacity: 0.1, duration: 0.07, ease: 'none' })
-        .to(layer, { opacity: 1, duration: 0.09, ease: 'none' })
-        .to(layer, { opacity: 0.35, duration: 0.08, ease: 'none' })
-        .to(layer, { opacity: 0.94, duration: 0.06, ease: 'none' })
-        .to(layer, { opacity: 0.52, duration: 0.05, ease: 'none' })
-        .to(layer, { opacity: 1, duration: 0.29, ease: 'power2.out' });
-
-      if (aura) {
-        atl = gsap.timeline();
-        atl
-          .to(aura, { opacity: 0.95, scale: 1.12, duration: 0.06, ease: 'none' })
-          .to(aura, { opacity: 0.12, scale: 0.96, duration: 0.07, ease: 'none' })
-          .to(aura, { opacity: 1.0, scale: 1.18, duration: 0.09, ease: 'none' })
-          .to(aura, { opacity: 0.3, scale: 1.0, duration: 0.08, ease: 'none' })
-          .to(aura, { opacity: 0.92, scale: 1.12, duration: 0.06, ease: 'none' })
-          .to(aura, { opacity: 0.72, scale: 1.0, duration: 0.34, ease: 'power2.out' });
-      }
-    } else if (bootPhase === 'ready' && !hasFlickeredRef.current) {
-      hasFlickeredRef.current = true;
-      gsap.set(layer, { opacity: 1 });
-      if (aura) gsap.set(aura, { opacity: 0.72, scale: 1 });
-    }
-
-    return () => {
-      ftl?.kill();
-      atl?.kill();
-    };
   }, [bootPhase]);
 
-  // Pinned reversible ScrollTrigger timeline wrapped in gsap.matchMedia()
-  // Desktop: +=250% pin distance; Mobile: shorter +=180% distance for natural touch scroll
+  // Fixed full-viewport intro overlay + normal-flow scroll track (pin: false):
+  // Immune to mobile address-bar collapse/expand & momentum scroll drift.
   useLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    if (window.scrollY !== 0) {
+      window.scrollTo(0, 0);
+    }
+    if (portraitWrapRef.current) gsap.set(portraitWrapRef.current, { opacity: 1, scale: 1, y: 0 });
+    if (portraitImgRef.current) gsap.set(portraitImgRef.current, { opacity: 1 });
+
     const mm = gsap.matchMedia(wrapperRef);
 
-    const buildPinnedTimeline = (pinEnd) => {
+    const buildTrackTimeline = () => {
       const strokePaths = sigWrapRef.current?.querySelectorAll('[data-sig-stroke]') || [];
       const glowPaths = sigWrapRef.current?.querySelectorAll('[data-sig-glow]') || [];
       const haloPaths = sigWrapRef.current?.querySelectorAll('[data-sig-halo]') || [];
@@ -133,62 +96,103 @@ const IntroSequence = ({
         });
       });
 
-      gsap.set(heroLayerRef.current, {
-        opacity: 0,
-        y: 28,
-        scale: 0.985,
-        pointerEvents: 'none',
+      gsap.set(stageRef.current, {
+        opacity: bootPhaseRef.current === 'loading' ? 0 : 1,
+        visibility: bootPhaseRef.current === 'loading' ? 'hidden' : 'visible',
+        pointerEvents: bootPhaseRef.current === 'loading' ? 'none' : 'auto',
       });
+      gsap.set(heroStageRef.current, { pointerEvents: 'none' });
       if (navRef?.current) {
         gsap.set(navRef.current, { opacity: 0, pointerEvents: 'none' });
       }
-      gsap.set(sigWrapRef.current, { opacity: 0, y: 12 });
+      gsap.set(sigWrapRef.current, { opacity: 0, visibility: 'visible', y: 12, scale: 1 });
       gsap.set(progressBarRef.current, { scaleX: 0 });
-      gsap.set(portraitWrapRef.current, { opacity: 1, scale: 1, y: 0 });
+      gsap.set(portraitWrapRef.current, { opacity: 1, visibility: 'visible', scale: 1, y: 0 });
+      gsap.set(portraitGlowRef.current, { opacity: 1, visibility: 'visible', scale: 1 });
+      gsap.set([scrollCueRef.current, introHudTopRef.current], {
+        opacity: 1,
+        visibility: 'visible',
+        y: 0,
+      });
+      gsap.set(skipBtnRef.current, { opacity: 1, visibility: 'visible', pointerEvents: 'auto' });
+      if (portraitImgRef.current) gsap.set(portraitImgRef.current, { opacity: 1 });
+
+      // Only toggle visibility & pointerEvents outside GSAP so scrub tweens keep exact start/end opacity
+      const syncStageVisibility = (p) => {
+        const stageHidden = p >= 0.96;
+        const actorsHidden = p >= 0.8;
+        const heroActive = p >= 0.7;
+
+        if (stageRef.current && bootPhaseRef.current !== 'loading') {
+          stageRef.current.style.visibility = stageHidden ? 'hidden' : 'visible';
+          stageRef.current.style.pointerEvents = !stageHidden && p < 0.66 ? 'auto' : 'none';
+        }
+
+        for (const el of [
+          portraitWrapRef.current,
+          sigWrapRef.current,
+          portraitGlowRef.current,
+          scrollCueRef.current,
+          introHudTopRef.current,
+        ]) {
+          if (el) el.style.visibility = actorsHidden ? 'hidden' : 'visible';
+        }
+
+        if (skipBtnRef.current) {
+          skipBtnRef.current.style.visibility = actorsHidden ? 'hidden' : 'visible';
+          skipBtnRef.current.style.pointerEvents = !actorsHidden && p < 0.58 ? 'auto' : 'none';
+        }
+
+        if (heroStageRef.current) {
+          heroStageRef.current.style.pointerEvents = heroActive ? 'auto' : 'none';
+        }
+
+        if (navRef?.current) {
+          navRef.current.style.pointerEvents = heroActive ? 'auto' : 'none';
+        }
+      };
 
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: stageRef.current,
+          trigger: wrapperRef.current,
           start: 'top top',
-          end: pinEnd,
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
+          end: 'bottom bottom',
+          scrub: 0.4,
+          pin: false,
           invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const heroActive = self.progress >= 0.72;
-            if (heroLayerRef.current) {
-              heroLayerRef.current.style.pointerEvents = heroActive ? 'auto' : 'none';
-            }
-            if (navRef?.current) {
-              navRef.current.style.pointerEvents = heroActive ? 'auto' : 'none';
-            }
-            if (skipBtnRef.current) {
-              skipBtnRef.current.style.pointerEvents = self.progress < 0.58 ? 'auto' : 'none';
-            }
-          },
+          onLeave: () => syncStageVisibility(1),
+          onLeaveBack: () => syncStageVisibility(0),
+          onEnterBack: (self) => syncStageVisibility(self.progress),
+          onUpdate: (self) => syncStageVisibility(self.progress),
         },
       });
 
+      // Sync initial visibility immediately at mount
+      syncStageVisibility(0);
+
       tl.to(progressBarRef.current, { scaleX: 1, duration: 1.0, ease: 'none' }, 0);
-      tl.to(
+      tl.fromTo(
         [scrollCueRef.current, introHudTopRef.current],
-        { opacity: 0, y: -10, duration: 0.1, ease: 'power2.in' },
+        { opacity: 1, y: 0 },
+        { opacity: 0, y: -10, duration: 0.1, ease: 'power2.in', immediateRender: false },
         0.04
       );
-      tl.to(
+      tl.fromTo(
         portraitWrapRef.current,
-        { opacity: 0.88, scale: 0.98, duration: 0.4, ease: 'power2.inOut' },
+        { opacity: 1, scale: 1, y: 0 },
+        { opacity: 0.88, scale: 0.98, y: 0, duration: 0.4, ease: 'power2.inOut', immediateRender: false },
         0.1
       );
-      tl.to(
+      tl.fromTo(
         portraitGlowRef.current,
-        { opacity: 0.9, scale: 1.08, duration: 0.45, ease: 'sine.inOut' },
+        { opacity: 1, scale: 1 },
+        { opacity: 0.9, scale: 1.08, duration: 0.45, ease: 'sine.inOut', immediateRender: false },
         0.1
       );
-      tl.to(
+      tl.fromTo(
         sigWrapRef.current,
-        { opacity: 1, y: 0, duration: 0.06, ease: 'power2.out' },
+        { opacity: 0, y: 12, scale: 1 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.06, ease: 'power2.out', immediateRender: false },
         0.1
       );
 
@@ -212,29 +216,47 @@ const IntroSequence = ({
         cursor += segDur;
       });
 
-      tl.to(skipBtnRef.current, { opacity: 0, duration: 0.1, ease: 'power2.in' }, 0.59);
-      tl.to(
+      // Phase 3a: Portrait, signature & glow clear completely before the fixed stage dissolves
+      tl.fromTo(
+        skipBtnRef.current,
+        { opacity: 1 },
+        { opacity: 0, duration: 0.08, ease: 'power2.in', immediateRender: false },
+        0.58
+      );
+      tl.fromTo(
         sigWrapRef.current,
-        { opacity: 0, y: -26, scale: 1.02, duration: 0.25, ease: 'power2.inOut' },
+        { opacity: 1, y: 0, scale: 1 },
+        { opacity: 0, y: -24, scale: 1.02, duration: 0.18, ease: 'power2.inOut', immediateRender: false },
         0.6
       );
-      tl.to(
+      tl.fromTo(
         portraitWrapRef.current,
-        { opacity: 0, y: -24, scale: 0.94, duration: 0.26, ease: 'power2.inOut' },
+        { opacity: 0.88, y: 0, scale: 0.98 },
+        { opacity: 0, y: -22, scale: 0.94, duration: 0.18, ease: 'power2.inOut', immediateRender: false },
         0.6
       );
-      tl.to(
+      tl.fromTo(
         portraitGlowRef.current,
-        { opacity: 0.1, scale: 0.82, duration: 0.28, ease: 'power2.inOut' },
+        { opacity: 0.9, scale: 1.08 },
+        { opacity: 0, scale: 0.82, duration: 0.18, ease: 'power2.inOut', immediateRender: false },
         0.6
       );
-      tl.to(
-        heroLayerRef.current,
-        { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: 'power3.out' },
-        0.64
+
+      // Phase 3b: Fade entire fixed intro stage to 0 to reveal Hero sitting directly underneath
+      tl.fromTo(
+        stageRef.current,
+        { opacity: 1 },
+        { opacity: 0, duration: 0.29, ease: 'power2.inOut', immediateRender: false },
+        0.66
       );
+
       if (navRef?.current) {
-        tl.to(navRef.current, { opacity: 1, duration: 0.26, ease: 'power2.out' }, 0.72);
+        tl.fromTo(
+          navRef.current,
+          { opacity: 0 },
+          { opacity: 1, duration: 0.22, ease: 'power2.out', immediateRender: false },
+          0.72
+        );
       }
     };
 
@@ -245,23 +267,14 @@ const IntroSequence = ({
         reduced: '(prefers-reduced-motion: reduce)',
       },
       (context) => {
-        const { isDesktop, reduced } = context.conditions;
+        const { reduced } = context.conditions;
         if (reduced) {
-          gsap.set(
-            [
-              portraitWrapRef.current,
-              sigWrapRef.current,
-              scrollCueRef.current,
-              introHudTopRef.current,
-              skipBtnRef.current,
-            ],
-            { autoAlpha: 0, display: 'none' }
-          );
-          gsap.set(heroLayerRef.current, { opacity: 1, y: 0, scale: 1, pointerEvents: 'auto' });
+          gsap.set(stageRef.current, { autoAlpha: 0, display: 'none' });
+          gsap.set(heroStageRef.current, { pointerEvents: 'auto' });
           if (navRef?.current) gsap.set(navRef.current, { opacity: 1, pointerEvents: 'auto' });
           return;
         }
-        buildPinnedTimeline(isDesktop ? '+=250%' : '+=180%');
+        buildTrackTimeline();
       }
     );
 
@@ -269,22 +282,40 @@ const IntroSequence = ({
   }, [navRef]);
 
   const handleSkip = () => {
-    const target = ScrollTrigger.getAll().find(
-      (st) => st.trigger === stageRef.current
-    );
-    if (onSkipToMain && target) {
-      onSkipToMain(target.end);
-    } else if (target) {
-      window.scrollTo({ top: target.end, behavior: 'smooth' });
+    const wrapper = wrapperRef.current;
+    const endPos = wrapper
+      ? Math.max(0, wrapper.offsetTop + wrapper.offsetHeight - window.innerHeight)
+      : Math.round(window.innerHeight * 2.5);
+    if (onSkipToMain) {
+      onSkipToMain(endPos);
+    } else {
+      window.scrollTo({ top: endPos, behavior: 'smooth' });
     }
   };
 
   return (
-    <div id="top" ref={wrapperRef} className="relative z-20 w-full">
+    <section
+      id="top"
+      ref={wrapperRef}
+      className="relative h-[260vh] w-full bg-[var(--bg)] supports-[height:100svh]:h-[260svh] md:h-[300vh] motion-reduce:h-auto"
+    >
+      {/* Underlying Hero Stage (sits cleanly beneath the fixed intro overlay and un-sticks naturally past 100%) */}
+      <div
+        ref={heroStageRef}
+        className={`sticky top-0 z-20 flex h-screen w-full flex-col bg-[var(--bg)] supports-[height:100dvh]:h-[100dvh] motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-svh ${
+          bootPhase === 'ready' ? 'visible' : 'invisible'
+        }`}
+      >
+        {children}
+      </div>
+
+      {/* Fixed Full-Viewport Intro Stage — expands with dynamic mobile URL bars, zero drift/bottom peek */}
       <div
         ref={stageRef}
         id="intro-stage"
-        className="relative h-screen w-full overflow-hidden bg-[var(--bg)] supports-[height:100svh]:h-[100svh] transition-colors duration-300"
+        className={`fixed inset-0 z-30 h-full w-full overflow-hidden bg-[var(--bg)] will-change-[opacity] transition-colors duration-300 ${
+          bootPhase === 'loading' ? 'invisible opacity-0' : 'visible opacity-100'
+        }`}
       >
         {/* Ambient Blurred Cobalt Aura behind Portrait (pure radial gradient — zero blur pass) */}
         <div
@@ -294,7 +325,13 @@ const IntroSequence = ({
         >
           <div
             ref={flickerAuraRef}
-            className="h-full w-full rounded-full opacity-0"
+            className={`h-full w-full rounded-full ${
+              bootPhase === 'loading'
+                ? 'opacity-0'
+                : bootPhase === 'flicker'
+                  ? 'aura-flicker-in'
+                  : 'opacity-[0.72]'
+            }`}
             style={{ background: 'var(--portrait-aura)' }}
           />
         </div>
@@ -333,18 +370,24 @@ const IntroSequence = ({
         >
           <div
             ref={flickerLayerRef}
-            className="relative flex h-full w-full items-end justify-center pb-[18svh] pt-14 [will-change:opacity] sm:pb-0 sm:pt-10"
-            style={{ opacity: bootPhase === 'loading' ? 0 : 1 }}
+            className={`relative flex h-full w-full items-end justify-center pb-[18svh] pt-14 [will-change:opacity] sm:pb-0 sm:pt-10 ${
+              bootPhase === 'loading'
+                ? 'opacity-0'
+                : bootPhase === 'flicker'
+                  ? 'portrait-flicker-in'
+                  : 'opacity-100'
+            }`}
           >
             <div className="relative z-10 flex items-end justify-center [mask-image:linear-gradient(to_bottom,black_66%,transparent_98%)]">
               <img
+                ref={portraitImgRef}
                 src={portraitSrc}
                 alt="Rajat Mitra Portrait"
                 loading="eager"
                 decoding="async"
                 fetchPriority="high"
                 className="h-auto max-h-[clamp(300px,68dvh,800px)] w-[clamp(240px,68vw,560px)] max-w-[94vw] select-none object-contain object-bottom [mask-image:radial-gradient(ellipse_68%_72%_at_50%_42%,black_52%,transparent_96%)]"
-                style={{ filter: 'var(--portrait-filter)' }}
+                style={{ filter: 'var(--portrait-filter)', opacity: 1 }}
               />
             </div>
           </div>
@@ -458,15 +501,6 @@ const IntroSequence = ({
           SKIP ↓
         </button>
 
-        {/* PHASE 3: Main Portfolio Hero Crossfade Target */}
-        <div
-          ref={heroLayerRef}
-          className="absolute inset-0 z-30 flex flex-col will-change-transform"
-          style={{ opacity: 0, pointerEvents: 'none' }}
-        >
-          {children}
-        </div>
-
         {/* Thin Scrubbed Bottom Progress Trace */}
         <div
           aria-hidden="true"
@@ -479,7 +513,7 @@ const IntroSequence = ({
           />
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

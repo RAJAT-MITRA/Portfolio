@@ -42,7 +42,7 @@
   --surface: #ffffff;
   --surface-elevated: #f1f5f9;
   --surface-glass: rgba(255, 255, 255, 0.9);
-  --nav-glass: rgba(248, 250, 252, 0.88);
+  --nav-glass: rgba(248, 250, 252, 0.94);
   --border-pcb: rgba(0, 71, 171, 0.16);
   --border-pcb-soft: rgba(0, 71, 171, 0.11);
   --border-pcb-strong: rgba(0, 71, 171, 0.48);
@@ -82,7 +82,7 @@
   --surface: #0c101a;
   --surface-elevated: #111726;
   --surface-glass: rgba(12, 16, 26, 0.92);
-  --nav-glass: rgba(5, 6, 10, 0.84);
+  --nav-glass: rgba(5, 6, 10, 0.94);
   --border-pcb: rgba(30, 107, 255, 0.2);
   --border-pcb-soft: rgba(30, 107, 255, 0.14);
   --border-pcb-strong: rgba(56, 189, 248, 0.58);
@@ -375,6 +375,80 @@
   animation: compilePulse 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* Holographic power-on flicker (pure GPU compositor opacity/transform — rock-solid on mobile) */
+@keyframes portraitPowerOn {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.92;
+  }
+  20% {
+    opacity: 0.05;
+  }
+  33% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.14;
+  }
+  58% {
+    opacity: 0.96;
+  }
+  70% {
+    opacity: 0.28;
+  }
+  84% {
+    opacity: 0.98;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes auraPowerOn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  10% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+  20% {
+    opacity: 0.08;
+    transform: scale(0.96);
+  }
+  33% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+  46% {
+    opacity: 0.18;
+    transform: scale(0.98);
+  }
+  58% {
+    opacity: 0.94;
+    transform: scale(1.1);
+  }
+  70% {
+    opacity: 0.34;
+    transform: scale(1.0);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+
+.portrait-flicker-in {
+  animation: portraitPowerOn 0.85s linear forwards;
+}
+
+.aura-flicker-in {
+  animation: auraPowerOn 0.85s linear forwards;
+}
+
 /* Hide scrollbars cleanly where used */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -459,7 +533,9 @@
   .animate-scroll-drop,
   .animate-marquee,
   .skeleton-shimmer-sweep,
-  .animate-compile-pulse {
+  .animate-compile-pulse,
+  .portrait-flicker-in,
+  .aura-flicker-in {
     animation: none !important;
   }
 }

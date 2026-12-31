@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -15,6 +15,11 @@ const BelowFoldSections = lazy(() => import('./components/BelowFoldSections'));
 const SectionFallback = () => <div className="min-h-[400px] w-full" aria-hidden="true" />;
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+  window.history.scrollRestoration = 'manual';
+  ScrollTrigger.clearScrollMemory('manual');
+}
 
 const readInitialTheme = () => {
   if (typeof window === 'undefined') return 'dark';
@@ -53,11 +58,21 @@ function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
+  // Force scroll strictly to 0 on every refresh so mobile browsers never restore mid-intro opacity
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+  }, []);
+
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isCoarseTouch =
       window.matchMedia('(pointer: coarse)').matches &&
       !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    window.scrollTo(0, 0);
 
     if (reducedMotion || isCoarseTouch) {
       document.body.style.overflow = reducedMotion ? '' : 'hidden';
@@ -83,6 +98,8 @@ function App() {
     lenisRef.current = lenis;
     lenis.on('scroll', ScrollTrigger.update);
 
+    lenis.scrollTo(0, { immediate: true });
+    window.scrollTo(0, 0);
     lenis.stop();
     document.body.style.overflow = 'hidden';
 
@@ -151,6 +168,11 @@ function App() {
     setBootPhase('ready');
     if (!modalOpenRef.current) {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      if (window.scrollY !== 0) {
+        window.scrollTo(0, 0);
+      }
+      lenisRef.current?.scrollTo(0, { immediate: true });
       lenisRef.current?.resize();
       lenisRef.current?.start();
     }
@@ -158,6 +180,7 @@ function App() {
       lenisRef.current?.resize();
       ScrollTrigger.refresh(true);
     });
+    setTimeout(() => ScrollTrigger.refresh(true), 120);
   }, []);
 
   const handleSkipToMain = useCallback((scrollPos) => {

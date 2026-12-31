@@ -11,6 +11,9 @@
     <meta name="theme-color" content="#05060A" />
     <script>
       (function () {
+        if ('scrollRestoration' in window.history) {
+          window.history.scrollRestoration = 'manual';
+        }
         try {
           var saved = localStorage.getItem('rm-theme');
           var theme = saved === 'light' ? 'light' : 'dark';

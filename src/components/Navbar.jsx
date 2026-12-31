@@ -75,9 +75,9 @@ const Navbar = ({ onNavigate, theme = 'dark', onToggleTheme }) => {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         mobileOpen
-          ? 'border-b border-[var(--border-pcb)] bg-[var(--surface)]'
+          ? 'border-b border-black/10 bg-[var(--surface)] dark:border-white/10'
           : scrolled
-            ? 'border-b border-[var(--border-pcb)] bg-[var(--nav-glass)] md:backdrop-blur-[4px]'
+            ? 'border-b border-black/10 bg-[var(--nav-glass)] backdrop-blur-md dark:border-white/10'
             : 'border-b border-transparent bg-transparent'
       }`}
     >
