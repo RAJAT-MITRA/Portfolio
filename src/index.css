@@ -361,6 +361,20 @@
   animation: skeletonShimmer 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+/* Indeterminate cobalt compile/progress bar for ComingSoonPage (GPU transform only) */
+@keyframes compilePulse {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  100% {
+    transform: translate3d(260%, 0, 0);
+  }
+}
+
+.animate-compile-pulse {
+  animation: compilePulse 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 /* Hide scrollbars cleanly where used */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -444,7 +458,8 @@
   .animate-led-pulse,
   .animate-scroll-drop,
   .animate-marquee,
-  .skeleton-shimmer-sweep {
+  .skeleton-shimmer-sweep,
+  .animate-compile-pulse {
     animation: none !important;
   }
 }

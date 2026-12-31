@@ -2,13 +2,107 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Github, Play, X } from 'lucide-react';
+import { ArrowUpRight, Clock, Github, Play, X } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS } from '../data/portfolioData';
 import ProjectVisuals from './ProjectVisuals';
+import ComingSoonPage from './ComingSoonPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ProjectModal = ({ project, onClose }) => {
+const isValidExternalUrl = (url) => {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed === '#') return false;
+  return trimmed.startsWith('http://') || trimmed.startsWith('https://');
+};
+
+const getProjectActions = (project) => {
+  const actions = [];
+  const hasYoutubeKey = Object.prototype.hasOwnProperty.call(project, 'youtubeUrl');
+  const hasGithubKey =
+    Object.prototype.hasOwnProperty.call(project, 'githubUrl') ||
+    Object.prototype.hasOwnProperty.call(project, 'repoUrl');
+
+  if (hasYoutubeKey) {
+    actions.push({
+      key: 'youtube',
+      label: 'WATCH ON YOUTUBE',
+      compactLabel: 'YOUTUBE',
+      resourceType: 'YouTube Showcase',
+      url: project.youtubeUrl,
+      isValid: isValidExternalUrl(project.youtubeUrl),
+      Icon: Play,
+      cursorLabel: 'WATCH',
+    });
+  }
+
+  if (hasGithubKey || !hasYoutubeKey) {
+    const rawUrl = project.githubUrl ?? project.repoUrl;
+    actions.push({
+      key: 'github',
+      label: 'VIEW ON GITHUB',
+      compactLabel: 'GITHUB',
+      resourceType: 'GitHub Repository',
+      url: rawUrl,
+      isValid: isValidExternalUrl(rawUrl),
+      Icon: Github,
+      cursorLabel: 'OPEN',
+    });
+  }
+
+  return actions;
+};
+
+const ProjectActionButton = ({ action, project, onComingSoon, compact = false }) => {
+  const { Icon } = action;
+
+  if (action.isValid) {
+    return (
+      <a
+        href={action.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-cursor-label={action.cursorLabel}
+        onClick={(e) => e.stopPropagation()}
+        className={
+          compact
+            ? 'inline-flex min-h-[44px] items-center gap-1.5 border border-[#1E6BFF]/45 bg-[#1E6BFF]/10 px-2.5 py-1 font-mono text-[9px] font-semibold tracking-[0.14em] text-[var(--accent-bright)] uppercase transition-all hover:border-[#1E6BFF] hover:bg-[#1E6BFF] hover:text-[#F8FAFC] sm:min-h-0'
+            : 'inline-flex min-h-[44px] items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC] sm:min-h-0'
+        }
+      >
+        <Icon size={compact ? 11 : 14} />
+        <span>{compact ? action.compactLabel : action.label}</span>
+        <ArrowUpRight size={compact ? 11 : 14} />
+      </a>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      data-cursor-label="SOON"
+      data-coming-soon-trigger={`${project.id}-${action.key}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        onComingSoon(project, action.resourceType);
+      }}
+      className={
+        compact
+          ? 'inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-pcb)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[9px] tracking-[0.14em] text-[var(--text-muted)] uppercase transition-all hover:border-[#1E6BFF] hover:text-[var(--text)] sm:min-h-0'
+          : 'inline-flex min-h-[44px] items-center gap-2 border border-[var(--border-pcb)] bg-[var(--bg)] px-4 py-2.5 font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--text-muted)] uppercase transition-all hover:border-[#1E6BFF] hover:bg-[#1E6BFF]/10 hover:text-[var(--text)] sm:min-h-0'
+      }
+    >
+      <Icon size={compact ? 11 : 14} className="opacity-75" />
+      <span>{compact ? action.compactLabel : action.label}</span>
+      <span className="inline-flex items-center gap-1 border border-[#1E6BFF]/35 bg-[#1E6BFF]/10 px-1.5 py-0.5 text-[8px] tracking-[0.14em] text-[var(--accent-bright)]">
+        <Clock size={compact ? 8 : 9} />
+        <span>SOON</span>
+      </span>
+    </button>
+  );
+};
+
+const ProjectModal = ({ project, onClose, onComingSoon }) => {
   useEffect(() => {
     if (!project) return;
     const onKey = (e) => {
@@ -114,7 +208,7 @@ const ProjectModal = ({ project, onClose }) => {
               ))}
             </div>
 
-            {/* Stack & Repo Link */}
+            {/* Stack & External / Coming Soon Actions */}
             <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-pcb)] pt-6">
               <div className="flex flex-wrap gap-2">
                 {project.stack.map((tech) => (
@@ -127,31 +221,16 @@ const ProjectModal = ({ project, onClose }) => {
                 ))}
               </div>
 
-              {project.youtubeUrl ? (
-                <a
-                  href={project.youtubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor-label="WATCH"
-                  className="inline-flex min-h-[44px] items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC] sm:min-h-0"
-                >
-                  <Play size={14} />
-                  <span>WATCH ON YOUTUBE</span>
-                  <ArrowUpRight size={14} />
-                </a>
-              ) : (
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor-label="OPEN"
-                  className="inline-flex min-h-[44px] items-center gap-2 border border-[#1E6BFF] bg-[#1E6BFF]/10 px-5 py-2.5 font-mono text-[11px] font-semibold tracking-[0.16em] text-[var(--text)] uppercase transition-all hover:bg-[#1E6BFF] hover:text-[#F8FAFC] sm:min-h-0"
-                >
-                  <Github size={14} />
-                  <span>VIEW ON GITHUB</span>
-                  <ArrowUpRight size={14} />
-                </a>
-              )}
+              <div className="flex flex-wrap items-center gap-2.5">
+                {getProjectActions(project).map((action) => (
+                  <ProjectActionButton
+                    key={action.key}
+                    action={action}
+                    project={project}
+                    onComingSoon={onComingSoon}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -164,8 +243,55 @@ const ProjectModal = ({ project, onClose }) => {
 const Projects = ({ onModalChange }) => {
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedProject, setSelectedProject] = useState(null);
+  const [comingSoonInfo, setComingSoonInfo] = useState(null);
+  const pushedHistoryRef = useRef(false);
   const sectionRef = useRef(null);
   const gridRef = useRef(null);
+
+  const openComingSoon = (project, resourceType) => {
+    const slug = `${project.id}-${resourceType.toLowerCase().replace(/\s+/g, '-')}`;
+    const info = {
+      id: project.id,
+      code: project.code,
+      title: project.title,
+      categoryLabel: project.categoryLabel,
+      resourceType,
+      slug,
+    };
+    setSelectedProject(null);
+    setComingSoonInfo(info);
+    if (typeof window !== 'undefined' && window.history?.pushState) {
+      window.history.pushState({ comingSoon: info }, '', `#coming-soon/${encodeURIComponent(slug)}`);
+      pushedHistoryRef.current = true;
+    }
+  };
+
+  const closeComingSoon = () => {
+    if (pushedHistoryRef.current && typeof window !== 'undefined' && window.history?.state?.comingSoon) {
+      pushedHistoryRef.current = false;
+      window.history.back();
+      return;
+    }
+    pushedHistoryRef.current = false;
+    setComingSoonInfo(null);
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#coming-soon/')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (window.history.state?.comingSoon) {
+        setSelectedProject(null);
+        setComingSoonInfo(window.history.state.comingSoon);
+      } else {
+        pushedHistoryRef.current = false;
+        setComingSoonInfo(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'all') return PROJECTS;
@@ -183,8 +309,8 @@ const Projects = ({ onModalChange }) => {
   }, []);
 
   useEffect(() => {
-    onModalChange?.(Boolean(selectedProject));
-  }, [selectedProject, onModalChange]);
+    onModalChange?.(Boolean(selectedProject) || Boolean(comingSoonInfo));
+  }, [selectedProject, comingSoonInfo, onModalChange]);
 
   // Initial scroll reveal for section header
   useEffect(() => {
@@ -385,7 +511,7 @@ const Projects = ({ onModalChange }) => {
                     </p>
                   </div>
 
-                  {/* Tech Stack Chips */}
+                  {/* Tech Stack Chips & Direct Resource / Coming Soon Actions */}
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-pcb-soft)] pt-4">
                     <div className="flex flex-wrap gap-1.5">
                       {project.stack.slice(0, 4).map((tech) => (
@@ -397,9 +523,20 @@ const Projects = ({ onModalChange }) => {
                         </span>
                       ))}
                     </div>
-                    <span className="font-mono text-[9px] tracking-[0.16em] text-[var(--accent-bright)] uppercase">
-                      {String(idx + 1).padStart(2, '0')} // OPEN
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {getProjectActions(project).map((action) => (
+                        <ProjectActionButton
+                          key={action.key}
+                          action={action}
+                          project={project}
+                          onComingSoon={openComingSoon}
+                          compact
+                        />
+                      ))}
+                      <span className="font-mono text-[9px] tracking-[0.16em] text-[var(--accent-bright)] uppercase">
+                        {String(idx + 1).padStart(2, '0')} // SPEC
+                      </span>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -411,7 +548,10 @@ const Projects = ({ onModalChange }) => {
       <ProjectModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
+        onComingSoon={openComingSoon}
       />
+
+      <ComingSoonPage info={comingSoonInfo} onReturn={closeComingSoon} />
     </section>
   );
 };

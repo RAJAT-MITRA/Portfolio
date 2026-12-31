@@ -114,7 +114,7 @@ export const PROJECTS = [
       { label: 'PAYLOAD', value: 'SWAPPABLE POD' },
       { label: 'TARGET', value: 'AGRI-TECH' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: null,
   },
   {
     id: 'furyfly',
@@ -137,7 +137,7 @@ export const PROJECTS = [
       { label: 'AIRFRAME', value: 'CUSTOM X-FRAME' },
       { label: 'CONTROL', value: 'IMU + PID' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: null,
   },
   {
     id: 'no-fake-ai',
@@ -206,7 +206,7 @@ export const PROJECTS = [
       { label: 'INPUT', value: 'WEBCAM CV' },
       { label: 'METRIC', value: 'FEAR SCORE' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: null,
   },
   {
     id: 'slipstream',
@@ -229,7 +229,7 @@ export const PROJECTS = [
       { label: 'SYSTEM', value: 'RACE REWIND' },
       { label: 'AUDIO', value: 'PROCEDURAL V8' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: null,
   },
   {
     id: 'blender-assets',
@@ -252,7 +252,7 @@ export const PROJECTS = [
       { label: 'TYPE', value: 'CAD + CHARACTERS' },
       { label: 'OUTPUT', value: 'PRINT & RENDER' },
     ],
-    repoUrl: 'https://github.com/RAJAT-MITRA',
+    repoUrl: null,
   },
 ];
 
